@@ -1,0 +1,6 @@
+data/bookings.csv
+.DS_Store
+node_modules/
+dist/
+google-my-maps.csv
+.env.local

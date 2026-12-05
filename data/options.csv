@@ -1,0 +1,19 @@
+type,for_date,nights,name,area,price_total,currency,rating,reviews,breakfast,free_cancellation,notes,url,checked
+stay,2026-12-17,1,Kaiserkrone Chalet & Spa,Dimaro (Val di Sole),97.07,EUR,9.0,90,no,no,Booked. Deluxe King Suite with its own sauna.,https://www.booking.com/hotel/it/chalet-kaiserkrone.html,2026-12-05
+stay,2026-12-17,1,Hotel Garni Sottobosco,Dimaro (Val di Sole),130,EUR,9.1,164,yes,no,10 min to the Cercen dairy. Price was for Fri 18: check Thu 17. Not needed: Kaiserkrone is booked for this night.,https://www.booking.com/hotel/it/garni-sottobosco.html,2026-11-30
+stay,2026-12-17,1,La Stua,Vermiglio (Val di Sole),124,EUR,9.6,54,yes,yes,Price was for Fri 18: check Thu 17. Not needed: Kaiserkrone is booked for this night.,https://www.booking.com/hotel/it/la-stua-vermiglio.html,2026-11-30
+stay,2026-12-17,1,Hotel Garni Zanella,Near Vermiglio,130,EUR,8.9,303,yes,yes,Price was for Fri 18: check Thu 17. Not needed: Kaiserkrone is booked for this night.,https://www.booking.com/hotel/it/garna-zanella.html,2026-11-30
+stay,2026-12-17,1,La Canonica di Termenago,Termenago (Val di Sole),111,EUR,8.7,77,yes,no,Twin beds. Price was for Fri 18: check Thu 17. Not needed: Kaiserkrone is booked for this night.,https://www.booking.com/hotel/it/la-canonica-di-termenago.html,2026-11-30
+stay,2026-12-17,1,Hotel Garni Cristallo,Ponte di Legno,132,EUR,8.9,621,yes,no,"Before Passo del Tonale, 50 min short of Dimaro. Price was for Fri 18: check Thu 17. Not needed: Kaiserkrone is booked for this night.",https://www.booking.com/hotel/it/cristallo-ponte-di-legno.html,2026-11-30
+stay,2026-12-17,1,Hotel Sorriso,Ponte di Legno,140,EUR,8.9,221,yes,yes,Price was for Fri 18: check Thu 17. Not needed: Kaiserkrone is booked for this night.,https://www.booking.com/hotel/it/sorriso-ponte-di-legno1.html,2026-11-30
+stay,2026-12-17,1,Villa Luzzago,Ponte di Legno,89,EUR,8.1,406,yes,no,Cheapest that night. Price was for Fri 18: check Thu 17. Not needed: Kaiserkrone is booked for this night.,https://www.booking.com/hotel/it/villa-luzzago.html,2026-11-30
+stay,2026-12-18,1,Gasthof Falkenstein,"Naturno area, about 12 km from Merano",145,EUR,9.0,472,yes,yes,Pay at the property. Price was for Sat 19: check Fri 18.,https://www.booking.com/hotel/it/gasthof-falkenstein.html,2026-11-30
+stay,2026-12-18,1,Bad Kochenmoos,"Naturno area, about 15 km from Merano",125,EUR,8.7,421,no,yes,Pay at the property. Price was for Sat 19: check Fri 18.,https://www.booking.com/hotel/it/bad-kochenmoos.html,2026-11-30
+stay,2026-12-18,1,Garni Birkenau,About 14 km from Merano,127,EUR,9.0,177,no,no,Price was for Sat 19: check Fri 18.,https://www.booking.com/hotel/it/garni-birkenau.html,2026-11-30
+stay,2026-12-18,1,Martinerhof's Brauhotel,"Passeier valley, about 14 km from Merano",150,EUR,8.7,487,yes,yes,Brewery hotel. Price was for Sat 19: check Fri 18.,https://www.booking.com/hotel/it/brauhotel-martinerhof.html,2026-11-30
+stay,2026-12-18,1,Gasthof Innerwalten,"Passeier valley, about 21 km from Merano",114,EUR,9.2,1564,no,yes,Mountain road at night. Price was for Sat 19: check Fri 18.,https://www.booking.com/hotel/it/gasthof-innerwalten.html,2026-11-30
+stay,2026-12-19,1,Hotel Venezia,Trento centre,134,EUR,9.2,1801,yes,no,Price was for Sun 20: check Sat 19.,https://www.booking.com/hotel/it/venezia-trento.html,2026-11-30
+stay,2026-12-19,1,Hotel Garni Villa Fontana,Trento,99,EUR,8.6,1611,yes,no,Price was for Sun 20: check Sat 19.,https://www.booking.com/hotel/it/garni-villa-fontana.html,2026-11-30
+stay,2026-12-20,1,Casa Alla Lega,Arco centre,144,EUR,9.5,364,yes,no,,https://www.booking.com/hotel/it/casa-alla-lega.html,2026-11-30
+stay,2026-12-20,1,Hotel Olivo,Arco centre,113,EUR,8.9,972,yes,yes,,https://www.booking.com/hotel/it/olivo.html,2026-11-30
+stay,2026-12-20,1,On The Rock,Arco,102,EUR,9.3,1112,yes,yes,,https://www.booking.com/hotel/it/on-the-rock.html,2026-11-30

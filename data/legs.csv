@@ -1,0 +1,15 @@
+from,to,dep_day,dep_time,mode,note,km_est,min_est
+moz,lov,2,09:00,drive,"A4 east to Bergamo, then the SS42 along Lake Iseo. Any A36 Pedemontana stretch has no booths: pay online within 15 days. Google expects 1 h 40 to 2 h 50 at 9:00 on a Thursday: if the A4 is slow, skip the coffee, Naquane's last entry is 13:30",116,93
+lov,cdp,2,11:05,drive,SS42 up Valle Camonica,36,33
+cdp,ton,2,13:45,drive,SS42 to Ponte di Legno and the pass,49,54
+ton,vds,2,15:15,drive,SS42 down into Val di Sole to Pellizzano,19,27
+vds,tret,3,10:20,drive,From Cles up the Val di Non to St. Felix,27,38
+tret,lan,3,11:50,drive,Over Passo Palade to Lana (check road status),25,32
+lan,mer,3,12:50,drive,To the Merano 2000 valley station. Google expects up to 25 min at midday,11,14
+mer,boz,4,10:00,drive,SS38 and the MeBo expressway. Google expects 45 min to 1 h 5 on a Saturday morning,45,41
+boz,tre,4,15:30,drive,"A22 south, or the free SS12. Google expects 45 min to 1 h 10 on a Saturday afternoon",59,48
+tre,rov,5,09:30,drive,A22 south to Rovereto Nord,28,26
+rov,arc,5,14:00,drive,SS240 via Mori and Nago. Google expects 35 to 50 min on a Sunday afternoon,28,34
+arc,ver,6,10:00,drive,"SS240 to Rovereto Sud, then the A22 south. Google expects 1 h 15 to 2 h on a Monday morning",92,81
+ver,mil,6,14:30,drive,A4 west to Milano Est. Google expects 1 h 40 to 2 h 40 on a Monday afternoon,167,107
+mil,mxp,7,09:15,drive,"Ring road and the A8, then the SS336. Refuel near the airport. Google expects 45 min to 1 h 20 on a Tuesday morning",52,53

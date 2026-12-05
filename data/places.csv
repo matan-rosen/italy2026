@@ -1,0 +1,16 @@
+id,name,kind,stay,dates,lat,lng,blurb,park_name,park_note,park_lat,park_lng,park_query
+moz,Mozzate,base,1 night,Wed 16 to Thu 17 Dec,45.6743129,8.9584589,"Small town 30 min east of Malpensa, already on the way north-east. A self check-in apartment for the late arrival.",,,,,
+lov,Lovere,stop,30 min,Thu 17 Dec,45.8163262,10.0749471,"Small lake town at the north end of Lake Iseo, on the way into Valle Camonica.",,,,,
+cdp,Capo di Ponte,stop,1 h 30,Thu 17 Dec,46.0283408,10.3507878,"Prehistoric rock engravings in Valle Camonica, Italy's first UNESCO site. Winter hours end at 14:00.",,,,,
+ton,Passo del Tonale,stop,1 h,Thu 17 Dec,46.2564381,10.5808235,"The pass between Lombardy and Trentino at 1883 m. Snow, sledding, a hot chocolate.",,,,,
+vds,Val di Sole (Dimaro),base,1 night,Thu 17 to Fri 18 Dec,46.3257956,10.8742869,"Mountain valley with cooperative cheese dairies. A horse-drawn sled ride, the Ossana nativity scenes, and a night in Dimaro, 10 min from the Cercen dairy.",,,,,
+tret,Cascata di Tret,stop,45 min,Fri 18 Dec,46.482791,11.132185,"Waterfall in the Novella gorge, on the border between Trentino and South Tyrol, just off the road to Passo Palade.",Parkplatz Wasserfall von St. Felix,"Car park in St. Felix, Via Holz 9, 5 min on foot from the falls.",46.4861402,11.1313998,Parkplatz Wasserfall von St. Felix
+lan,Lana,stop,2 h,Fri 18 Dec,46.6149684,11.1469495,"Village below Merano. Small Christmas market in the Capuchin garden, weekends only, open from Friday 18.",,,,,
+mer,Merano,base,1 night,Fri 18 to Sat 19 Dec,46.6702096,11.1609023,"Spa town with the market along the river and Terme Merano open to 21:00. Sleep in Naturno, 27 min west, or in Merano if a Friday price fits.",,Old town is a limited traffic zone (ZTL). Parking to look up.,,,
+boz,Bolzano,stop,3 h,Sat 19 Dec,46.4996198,11.3525282,Capital of South Tyrol: the Ötzi museum and the largest Christmas market in Italy.,,Old town is a limited traffic zone (ZTL). Parking to look up.,,,
+tre,Trento,base,1 night,Sat 19 to Sun 20 Dec,46.0653648,11.1238945,The market in Piazza Fiera is open to 20:00. Sleep in the old town.,,Old town is a limited traffic zone (ZTL). Parking to look up.,,,
+rov,Rovereto,stop,3 h,Sun 20 Dec,45.89361,11.04366,"Home of the Mart, one of Italy's main museums of modern and contemporary art. Weekend crafts market at Palazzo Todeschi.",,,,,
+arc,Arco,base,1 night,Sun 20 to Mon 21 Dec,45.9190492,10.885429,"Old town under a castle rock, 10 min from Lake Garda. The Christmas market is open on Sunday 20, its last weekend day.",,,,,
+ver,Verona,stop,3 h,Mon 21 Dec,45.4429473,10.9981077,The market in the old squares and the Arena. Then about 2 h west to Milan.,,Old town is a limited traffic zone (ZTL). Parking to look up.,,,
+mil,Milan,base,1 night,Mon 21 to Tue 22 Dec,45.4642035,9.189982,Last night. On Monday Fondazione Prada is open; Brera and the Last Supper are closed. The car stays with us until MXP on Tuesday.,Hotel parking (to choose),"Area C, the paid zone in the centre, runs Mon-Fri 7:30-19:30 and costs €7.50 a day. Pick a hotel outside it, with parking.",,,
+mxp,Malpensa Airport,stop,flight 13:05,Tue 22 Dec,45.6250262,8.7185837,"Return the car at T1 car park B by 11:00, fly at 13:05.",,,,,

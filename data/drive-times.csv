@@ -1,0 +1,33 @@
+key,from,to,day,depart,mode,km,min_no_traffic,google_typical_at_depart,checked
+r03,Malpensa T1,"Villa dei Ricordi, Mozzate",1,23:00,car,29.4,28,35 min,2026-12-05
+moz-lov,"Villa dei Ricordi, Mozzate","Bar Centrale, Lovere",2,09:00,car,116,93,1 h 40 to 2 h 50,2026-12-05
+lov-cdp,"Bar Centrale, Lovere",Naquane rock art park,2,11:05,car,36.4,33,35 to 45 min,2026-12-05
+cdp-ton,Naquane rock art park,Passo del Tonale,2,13:45,car,49.3,54,55 min to 1 h 10,2026-12-05
+ton-vds,Passo del Tonale,"Agritur Bontempelli, Pellizzano",2,15:15,car,19.3,27,35 min,2026-12-05
+r42,Agritur Bontempelli,"Ossana, Castel San Michele",2,,car,4.2,9,,2026-12-05
+r07,Ossana,"Kaiserkrone, Dimaro",2,,car,11.8,13,,2026-12-05
+r43,"Kaiserkrone, Dimaro","Caseificio Presanella, Mezzana",3,08:20,car,6.3,7,,2026-12-05
+r08,Caseificio Presanella,"Caseificio Cercen, Terzolas",3,09:00,car,12.0,12,,2026-12-05
+r44,Caseificio Cercen,"Lake view terrace, Cles",3,09:45,car,14.1,18,,2026-12-05
+vds-tret,"Lake view terrace, Cles",Parkplatz Wasserfall von St. Felix,3,10:20,car,27.1,38,,2026-12-05
+walk-tret,Parkplatz Wasserfall von St. Felix,Cascata di Tret viewpoint,3,,walk,0.4,5,,2026-12-05
+tret-lan,Parkplatz Wasserfall von St. Felix,"Polvere di Stelle market, Lana",3,11:50,car,25.2,32,35 min,2026-12-05
+ref,"Lake view terrace, Cles","Polvere di Stelle market, Lana (direct, for reference)",3,,car,48.1,60,,2026-12-05
+lan-mer,"Polvere di Stelle market, Lana",Merano 2000 valley station,3,12:50,car,10.8,14,16 to 26 min,2026-12-05
+r11,Merano 2000 valley station,Terme Merano,3,15:50,car,4.4,9,,2026-12-05
+r46,Terme Merano,Trauttmansdorff (LUMAGICA),3,19:20,car,3.8,7,,2026-12-05
+r12,Trauttmansdorff,"Gasthof Falkenstein, Naturno",3,21:00,car,22.7,27,,2026-12-05
+mer-boz,"Gasthof Falkenstein, Naturno","Ötzi museum, Bolzano",4,10:00,car,45.1,41,45 min to 1 h 5,2026-12-05
+r16,Bolzano market,Bressanone market (option),4,,car,42.1,41,,2026-12-05
+r17,Bolzano market,Ortisei market (option),4,,car,36.5,44,,2026-12-05
+boz-tre,Bolzano market,"Hotel Venezia, Trento",4,15:30,car,59.1,48,45 min to 1 h 10,2026-12-05
+r20,"Hotel Venezia, Trento",Rango market (option),5,,car,37.1,47,,2026-12-05
+rango-arco,Rango market,"Casa Alla Lega, Arco",5,,car,27.5,39,,2026-12-05
+tre-rov,"Hotel Venezia, Trento","Mart, Rovereto",5,09:30,car,28.2,26,28 to 35 min,2026-12-05
+rov-arc,"Mart, Rovereto","Casa Alla Lega, Arco",5,14:00,car,27.7,34,35 to 50 min,2026-12-05
+r25,"Casa Alla Lega, Arco","Rocca, Riva del Garda (option)",6,,car,6.2,13,,2026-12-05
+arc-ver,"Casa Alla Lega, Arco","Verona market, Cortile Mercato Vecchio",6,10:00,car,92.2,81,1 h 15 to 2 h,2026-12-05
+r28,Verona market,Bardolino (option),6,,car,33.5,41,,2026-12-05
+r29,Verona market,Villaggio di Natale Flover (option),6,,car,17.9,24,,2026-12-05
+ver-mil,Verona market,"Fondazione Prada, Milan",6,14:30,car,167,107,1 h 40 to 2 h 40,2026-12-05
+mil-mxp,Milan centre,Malpensa T1,7,09:15,car,51.5,53,45 min to 1 h 20,2026-12-05

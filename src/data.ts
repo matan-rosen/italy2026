@@ -1,0 +1,178 @@
+import Papa from 'papaparse';
+
+export type Status = 'booked' | 'list' | 'sugg' | 'opt' | 'skip';
+
+export interface Place {
+  id: string; name: string; kind: string; stay: string; dates: string;
+  lat: string; lng: string; blurb: string;
+  park_name: string; park_note: string; park_lat: string; park_lng: string; park_query: string;
+}
+
+export interface Row {
+  id: string; place: string; track: string; day: string; date: string; time: string;
+  kind: string; title: string; note: string; more: string; status: Status;
+  go_mode: string; go_dist: string; go_time: string; go_note: string;
+  lat: string; lng: string; query: string; url: string; hours: string; price: string;
+  source: string; booking: string;
+  /** position in stops.csv, for stable ordering */
+  idx: number;
+}
+
+export interface DaySum { place: string; day: string; track: string; title: string; summary: string }
+export interface Leg { from: string; to: string; dep_day: string; dep_time: string; mode: string; note: string; km_est: string; min_est: string }
+export interface Option {
+  type: string; for_date: string; nights: string; name: string; area: string; price_total: string;
+  currency: string; rating: string; reviews: string; breakfast: string; free_cancellation: string;
+  notes: string; url: string; checked: string;
+}
+export interface Booking { key: string; label: string; details: string; email: string; doc: string }
+
+export interface Raw {
+  places: Place[]; stops: Omit<Row, 'idx'>[]; days: DaySum[]; legs: Leg[]; options: Option[];
+}
+
+export const FILES = ['places', 'stops', 'days', 'legs', 'options'] as const;
+
+export function parseCsv<T>(text: string): T[] {
+  const res = Papa.parse<Record<string, string>>(text.replace(/^﻿/, ''), {
+    header: true, skipEmptyLines: 'greedy', transformHeader: h => h.trim(),
+  });
+  return res.data.map(r => {
+    const o: Record<string, string> = {};
+    for (const k in r) o[k] = (r[k] ?? '').trim();
+    return o as T;
+  });
+}
+
+export async function loadRaw(base: string): Promise<Raw> {
+  const texts = await Promise.all(FILES.map(async f => {
+    const res = await fetch(`${base}data/${f}.csv`, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`Could not load ${f}.csv (${res.status})`);
+    return res.text();
+  }));
+  const [places, stops, days, legs, options] = texts;
+  return {
+    places: parseCsv<Place>(places), stops: parseCsv<Omit<Row, 'idx'>>(stops), days: parseCsv<DaySum>(days),
+    legs: parseCsv<Leg>(legs), options: parseCsv<Option>(options),
+  };
+}
+
+export interface Day { n: number; date: string; label: string; rows: Row[] }
+
+export interface Trip {
+  places: Map<string, Place>;
+  /** all rows from stops.csv, skipped included, in file order */
+  all: Row[];
+  byId: Map<string, Row>;
+  days: Day[];
+  legs: Leg[];
+  sums: DaySum[];
+  options: Option[];
+}
+
+const dayFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+export const dayLabel = (iso: string) => dayFmt.format(new Date(iso + 'T12:00:00Z')).replace(',', '');
+
+/**
+ * Order inside a day: rows with a time by time, then file order.
+ * Rows with no time keep their place in the file, right after the row before them.
+ */
+export function orderDay(rows: Row[]): Row[] {
+  const byFile = [...rows].sort((a, b) => a.idx - b.idx);
+  const timed = byFile.filter(r => r.time).sort((a, b) => a.time.localeCompare(b.time) || a.idx - b.idx);
+  const out = [...timed];
+  for (const r of byFile) {
+    if (r.time) continue;
+    const prev = byFile.slice(0, byFile.indexOf(r)).reverse().find(x => out.includes(x));
+    out.splice(prev ? out.indexOf(prev) + 1 : 0, 0, r);
+  }
+  return out;
+}
+
+export function buildTrip(raw: Raw): Trip {
+  const all: Row[] = raw.stops.map((s, idx) => ({ ...s, status: (s.status || 'sugg') as Status, idx }));
+  const shown = all.filter(r => r.status !== 'skip' && r.day);
+  const nums = [...new Set(shown.map(r => +r.day))].sort((a, b) => a - b);
+  const days: Day[] = nums.map(n => {
+    const rows = orderDay(shown.filter(r => +r.day === n));
+    const date = rows.find(r => r.date)?.date ?? '';
+    return { n, date, label: date ? dayLabel(date) : `Day ${n}`, rows };
+  });
+  return {
+    places: new Map(raw.places.map(p => [p.id, p])),
+    all, byId: new Map(all.map(r => [r.id, r])), days,
+    legs: raw.legs, sums: raw.days, options: raw.options,
+  };
+}
+
+export const hasCoords = (r: { lat: string; lng: string }) => r.lat !== '' && r.lng !== '' && !isNaN(+r.lat) && !isNaN(+r.lng);
+export const ll = (r: { lat: string; lng: string }) => `${r.lat},${r.lng}`;
+
+/** Rows that the day's drive goes through: booked, list or sugg, with coordinates, not reached on foot. */
+export const isDrivingStop = (r: Row) =>
+  (r.status === 'booked' || r.status === 'list' || r.status === 'sugg') && hasCoords(r) && r.go_mode !== 'walk';
+
+/** The bed of the night before day n: the last bed row of the previous day that is on the route. */
+export function prevBed(trip: Trip, n: number): Row | undefined {
+  const prev = trip.days.find(d => d.n === n - 1);
+  return prev?.rows.filter(r => r.kind === 'bed' && isDrivingStop(r)).pop();
+}
+
+/** Points of the day's drive, in order: last night's bed, then the driving stops. Repeated points are merged. */
+export function dayPoints(trip: Trip, n: number): Row[] {
+  const day = trip.days.find(d => d.n === n);
+  if (!day) return [];
+  const pts: Row[] = [];
+  const bed = prevBed(trip, n);
+  for (const r of [...(bed ? [bed] : []), ...day.rows.filter(isDrivingStop)]) {
+    if (!pts.length || ll(pts[pts.length - 1]) !== ll(r)) pts.push(r);
+  }
+  return pts;
+}
+
+/** Google Maps directions through the day's stops, at most 10 points (Google's limit). */
+export function dayMapsUrl(trip: Trip, n: number): string {
+  let pts = dayPoints(trip, n);
+  if (pts.length < 2) return '';
+  if (pts.length > 10) pts = [...pts.slice(0, 9), pts[pts.length - 1]];
+  return 'https://www.google.com/maps/dir/' + pts.map(ll).join('/');
+}
+
+export const searchUrl = (r: Row) =>
+  r.query || hasCoords(r)
+    ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.query || ll(r))
+    : '';
+
+export const dirUrl = (from: { lat: string; lng: string }, to: { lat: string; lng: string }, walk = false) =>
+  `https://www.google.com/maps/dir/?api=1&origin=${ll(from)}&destination=${ll(to)}&travelmode=${walk ? 'walking' : 'driving'}`;
+
+/** "1 h 33", "1 h", "53 min" */
+export function mins(m: number): string {
+  if (!isFinite(m)) return '';
+  m = Math.round(m);
+  return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}` : `${m} min`;
+}
+
+/** Today's date in Italy, as YYYY-MM-DD. */
+export const romeToday = (now = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(now);
+
+/** Other hotels for the night of a bed row that is not booked yet. */
+export function hotelOptions(trip: Trip, r: Row): Option[] {
+  if (r.kind !== 'bed' || r.status === 'booked' || !r.date) return [];
+  return trip.options.filter(o => o.type === 'stay' && o.for_date === r.date && o.url !== r.url);
+}
+
+export function findLeg(trip: Trip, from: string, to: string) {
+  return trip.legs.find(l => l.from === from && l.to === to);
+}
+
+const BOOKINGS_KEY = 'italy2026.bookings';
+export function loadBookings(): Map<string, Booking> {
+  try {
+    const text = localStorage.getItem(BOOKINGS_KEY);
+    return new Map(text ? parseCsv<Booking>(text).map(b => [b.key, b]) : []);
+  } catch { return new Map(); }
+}
+export function saveBookings(text: string) { localStorage.setItem(BOOKINGS_KEY, text); }
+export function clearBookings() { localStorage.removeItem(BOOKINGS_KEY); }

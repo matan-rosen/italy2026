@@ -1,0 +1,94 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { buildTrip, dayMapsUrl, dayPoints, parseCsv, romeToday, type Raw } from '../src/data';
+import { buildItems } from '../src/list';
+
+const read = (f: string) => readFileSync(new URL(`../data/${f}.csv`, import.meta.url), 'utf8');
+const raw: Raw = {
+  places: parseCsv(read('places')), stops: parseCsv(read('stops')), days: parseCsv(read('days')),
+  legs: parseCsv(read('legs')), options: parseCsv(read('options')),
+};
+const trip = buildTrip(raw);
+const items = buildItems(trip, '2026-12-05');
+
+describe('acceptance 1: counts', () => {
+  it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
+  it('shows 43 rows and hides the 5 skipped', () => {
+    const rows = items.filter(i => i.t === 'row');
+    expect(rows).toHaveLength(43);
+    expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(5);
+    expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
+  });
+  it('has 14 drive lines, one per leg', () => {
+    const drives = items.filter(i => i.t === 'drive');
+    expect(drives).toHaveLength(14);
+    expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(14);
+  });
+  it('row ids are unique and the next free id is r49', () => {
+    const ids = trip.all.map(r => r.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(49);
+  });
+});
+
+describe('acceptance 2: today', () => {
+  it('on Fri 18 Dec only Day 3 is open and marked today', () => {
+    const days = buildItems(trip, '2026-12-18').filter(i => i.t === 'day');
+    expect(days.filter(d => d.t === 'day' && d.open).map(d => d.t === 'day' && d.n)).toEqual([3]);
+    expect(days.filter(d => d.t === 'day' && d.today).map(d => d.t === 'day' && d.n)).toEqual([3]);
+  });
+  it('on 5 Dec all days are open', () => {
+    const days = items.filter(i => i.t === 'day');
+    expect(days.every(d => d.t === 'day' && d.open && !d.today)).toBe(true);
+  });
+  it('uses Europe/Rome for today', () => {
+    expect(romeToday(new Date('2026-12-17T23:30:00Z'))).toBe('2026-12-18');
+  });
+});
+
+describe('acceptance 3: Day 3 route', () => {
+  it('goes from Kaiserkrone through the driving stops to Falkenstein', () => {
+    expect(dayPoints(trip, 3).map(r => r.title)).toEqual([
+      'Kaiserkrone Chalet & Spa, Dimaro', 'Caseificio Sociale Presanella', 'Caseificio Cercen',
+      'Lake view terrace, Cles', 'Parkplatz Wasserfall von St. Felix', 'Polvere di Stelle',
+      'Merano 2000 cable car and Alpin Bob', 'Terme Merano', 'LUMAGICA light park, Trauttmansdorff Gardens',
+      'Gasthof Falkenstein, Naturno',
+    ]);
+  });
+});
+
+describe('acceptance 4: go lines', () => {
+  it('Cles terrace shows 18 min · 14 km', () => {
+    const i = items.findIndex(x => x.t === 'row' && x.row.id === 'r44');
+    expect(items[i - 1]).toMatchObject({ t: 'go', text: '18 min · 14 km' });
+  });
+  it('the first drive reads 1 h 33 · 116 km', () => {
+    expect(items.find(i => i.t === 'drive')).toMatchObject({ text: '1 h 33 · 116 km' });
+  });
+});
+
+describe('parity with the reference page', () => {
+  const ref = readFileSync(new URL('../reference/spots-page.html', import.meta.url), 'utf8');
+  const line = ref.split('\n').find(l => l.startsWith('const D='))!;
+  const days = JSON.parse(line.match(/"days": (\[.*?\]), "legs"/)![1]) as { n: number; gm: string }[];
+  it('builds the same Day in Google Maps links', () => {
+    for (const d of days) expect(dayMapsUrl(trip, d.n)).toBe(d.gm);
+  });
+  it('lists the same hotel options', () => {
+    const opts = Object.fromEntries(items.flatMap(i => (i.t === 'row' && i.opts.length ? [[i.row.id, i.opts.map(o => o.name)]] : [])));
+    expect(opts).toEqual({
+      r12: ['Bad Kochenmoos', 'Garni Birkenau', "Martinerhof's Brauhotel", 'Gasthof Innerwalten'],
+      r18: ['Hotel Garni Villa Fontana'],
+      r23: ['Hotel Olivo', 'On The Rock'],
+    });
+  });
+});
+
+describe('privacy', () => {
+  it('bookings.csv is not in the repo', () => {
+    // It may exist locally, but must be ignored by git; checked in CI by git ls-files too.
+    const gi = readFileSync(new URL('../.gitignore', import.meta.url), 'utf8');
+    expect(gi.split('\n')).toContain('data/bookings.csv');
+    expect(existsSync(new URL('../src/bookings.csv', import.meta.url))).toBe(false);
+  });
+});

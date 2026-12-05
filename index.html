@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9e8e4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+<title>Italy, 16 to 22 Dec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<h1 class="vh">Italy, 16 to 22 Dec</h1>
+<div class="app">
+  <main class="map" aria-label="Map">
+    <div id="gmap"></div>
+    <p class="msg" id="msg">Loading the map</p>
+    <section class="card" id="card" hidden aria-live="polite"></section>
+  </main>
+  <section class="sheet" id="sheet" aria-label="Trip plan">
+    <button class="grab" id="grab" type="button" aria-label="Resize the plan"></button>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+import {
+  type Trip, type Row, type Place, type Leg, type Option,
+  dayMapsUrl, dirUrl, findLeg, hasCoords, hotelOptions, mins, romeToday,
+} from './data';
+import { icon } from './icons';
+
+export const STATUS: Record<string, string> = {
+  booked: 'Booked', list: 'Your list', sugg: 'Suggested', opt: 'Optional', skip: 'Dropped',
+};
+
+export type Item =
+  | { t: 'day'; n: number; label: string; date: string; today: boolean; open: boolean; gm: string }
+  | { t: 'place'; day: number; place: Place; summary: string }
+  | { t: 'drive'; day: number; leg: Leg; from: Row; to: Row; text: string }
+  | { t: 'go'; day: number; row: Row; walk: boolean; text: string }
+  | { t: 'row'; day: number; row: Row; opts: Option[] };
+
+/** Live times from the Routes API, keyed by row id (go lines) or "from>to" (drive lines). */
+export type Live = Map<string, { min: number; km: number }>;
+
+const km = (k: number) => (k < 1 ? `${Math.round(k * 1000)} m` : `${Math.round(k)} km`);
+
+/** The whole list as a flat sequence, following the reference page. */
+export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map()): Item[] {
+  const todayN = trip.days.find(d => d.date === today)?.n ?? 0;
+  const items: Item[] = [];
+  let prevPlace: string | null = null;
+  let prevRow: Row | null = null;
+  for (const d of trip.days) {
+    items.push({
+      t: 'day', n: d.n, label: d.label, date: d.date, today: d.n === todayN,
+      open: todayN ? d.n === todayN : true, gm: dayMapsUrl(trip, d.n),
+    });
+    let cur: string | null = null;
+    let afterLeg = false;
+    for (const r of d.rows) {
+      if (r.place !== cur) {
+        if (prevPlace && r.place !== prevPlace) {
+          const leg = findLeg(trip, prevPlace, r.place);
+          if (leg && prevRow) {
+            const lv = live.get(`${prevPlace}>${r.place}`);
+            const text = lv
+              ? `${mins(lv.min)} · ${km(lv.km)}`
+              : `${mins(+leg.min_est)} · ${leg.km_est} km`;
+            items.push({ t: 'drive', day: d.n, leg, from: prevRow, to: r, text });
+            afterLeg = true;
+          }
+        }
+        const place = trip.places.get(r.place);
+        if (place) {
+          const s = trip.sums.find(x => x.place === r.place && +x.day === d.n);
+          items.push({ t: 'place', day: d.n, place, summary: s?.summary ?? '' });
+        }
+        cur = r.place;
+      }
+      const lv = live.get(r.id);
+      const hop = lv ? `${mins(lv.min)} · ${km(lv.km)}` : [r.go_time, r.go_dist].filter(Boolean).join(' · ');
+      if (hop && !afterLeg) items.push({ t: 'go', day: d.n, row: r, walk: r.go_mode === 'walk', text: hop });
+      items.push({ t: 'row', day: d.n, row: r, opts: hotelOptions(trip, r) });
+      afterLeg = false;
+      prevPlace = r.place;
+      if (hasCoords(r)) prevRow = r;
+    }
+  }
+  return items;
+}
+
+export const esc = (s: unknown) =>
+  String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+
+function rowHtml(r: Row, opts: Option[], sel: string | null): string {
+  const small = r.note || r.price
+    ? `<small>${esc(r.note)}${r.note && r.price ? ' · ' : ''}${r.price ? `<span class="pr">${esc(r.price)}</span>` : ''}</small>`
+    : '';
+  let h = `<button class="row${r.id === sel ? ' on' : ''}" data-id="${esc(r.id)}" type="button">`
+    + `<span class="t">${esc(r.time)}</span>${icon(r.kind)}`
+    + `<span><b>${esc(r.title)}<span class="tag s-${esc(r.status)}">${STATUS[r.status] ?? ''}</span></b>${small}</span></button>`;
+  if (opts.length) {
+    h += `<details class="opts"><summary>${opts.length} other hotel${opts.length > 1 ? 's' : ''} for this night</summary><ul>`
+      + opts.map(o => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.name)}</a> <span>${esc(o.area)}. About €${esc(o.price_total)}, ${esc(o.rating)} from ${esc(o.reviews)} reviews${o.breakfast === 'yes' ? ', breakfast' : ''}${o.free_cancellation === 'yes' ? ', free cancellation' : ''}. ${esc(o.notes)}</span></li>`).join('')
+      + '</ul></details>';
+  }
+  return h;
+}
+
+function parkHtml(p: Place): string {
+  if (!p.park_lat || !p.park_lng) return '';
+  const q = encodeURIComponent(p.park_query || `${p.park_lat},${p.park_lng}`);
+  return `<a class="leg park" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener"><span></span>${icon('park')}<span>${esc(p.park_name)}${p.park_note ? ' · ' + esc(p.park_note) : ''}</span></a>`;
+}
+
+export function renderList(items: Item[], open: Set<number>, sel: string | null): string {
+  let html = '';
+  let inDay = false;
+  for (const it of items) {
+    switch (it.t) {
+      case 'day': {
+        if (inDay) html += '</div></section>';
+        inDay = true;
+        const op = open.has(it.n);
+        html += `<section id="d${it.n}" class="day"><header class="dh"><button class="dt" type="button" aria-expanded="${op}" aria-controls="db${it.n}" data-day="${it.n}">${icon('chev')}<span><h2>${esc(it.label)} - Day ${it.n}</h2>${it.today ? '<p><span class="today">Today</span></p>' : ''}</span></button>`
+          + (it.gm ? `<a href="${esc(it.gm)}" target="_blank" rel="noopener"><span class="lw">Day in </span>Google Maps</a>` : '')
+          + `</header><div class="db" id="db${it.n}"${op ? '' : ' hidden'}>`;
+        break;
+      }
+      case 'place':
+        html += `<div class="pl"><h3>${esc(it.place.name)}</h3>${it.summary ? `<p>${esc(it.summary)}</p>` : ''}</div>${parkHtml(it.place)}`;
+        break;
+      case 'drive':
+        html += `<a class="leg drive" href="${esc(dirUrl(it.from, it.to))}" target="_blank" rel="noopener" data-from="${esc(it.leg.from)}" data-to="${esc(it.leg.to)}"><span></span>${icon('car')}<span>${esc(it.text)}</span></a>`;
+        break;
+      case 'go':
+        html += `<div class="leg"><span></span>${icon(it.walk ? 'walk' : 'car')}<span>${esc(it.text)}</span></div>`;
+        break;
+      case 'row':
+        html += rowHtml(it.row, it.opts, sel);
+        break;
+    }
+  }
+  if (inDay) html += '</div></section>';
+  return html;
+}

@@ -138,6 +138,9 @@ async function compute(s: Seg, key: string): Promise<RouteResult> {
       'X-Goog-FieldMask': 'routes.duration,routes.staticDuration,routes.distanceMeters,routes.polyline.encodedPolyline',
     },
     body: JSON.stringify(body),
+    // The key allows https://matan-rosen.github.io/italy2026/*. By default a browser sends only
+    // the origin to another site, which the key refuses, so send the full page address.
+    referrerPolicy: 'no-referrer-when-downgrade',
   });
   if (!res.ok) throw new Error(`Routes ${res.status}`);
   const r = (await res.json()).routes?.[0];

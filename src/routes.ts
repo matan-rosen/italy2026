@@ -1,4 +1,4 @@
-import { type Trip, type Row, dayPoints, hasCoords, ll } from './data';
+import { type Trip, type Row, dayPoints, hasCoords, ll, parseMins } from './data';
 import type { Item, Live } from './list';
 
 /** One drive or walk between two points, shared by every place that needs it. */
@@ -34,11 +34,7 @@ export interface Plan {
 const segKey = (a: Row, b: Row, walk: boolean) => `${ll(a)}>${ll(b)}|${walk ? 'w' : 'd'}`;
 
 /** "18 min", "1 h 33", "1 h" to minutes. */
-export function parseMins(s: string): number {
-  const h = /(\d+)\s*h/.exec(s), m = /(\d+)\s*min/.exec(s), hm = /(\d+)\s*h\s*(\d+)\s*$/.exec(s.trim());
-  if (hm) return +hm[1] * 60 + +hm[2];
-  return (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0);
-}
+export { parseMins };
 
 /** "1281s" to minutes. */
 export const durMins = (d: string | undefined) => (d ? parseFloat(d) / 60 : NaN);

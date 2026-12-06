@@ -1,6 +1,6 @@
 import {
   type Trip, type Row, type Place, type Leg, type Option,
-  dayMapsUrl, findLeg, hasCoords, hotelOptions, mins, romeToday,
+  dayMapsUrl, findLeg, hasCoords, hotelOptions, mins, parseMins, romeToday,
 } from './data';
 import { icon } from './icons';
 
@@ -9,7 +9,7 @@ export const STATUS: Record<string, string> = {
 };
 
 export type Item =
-  | { t: 'day'; n: number; label: string; date: string; today: boolean; open: boolean; gm: string }
+  | { t: 'day'; n: number; label: string; date: string; today: boolean; open: boolean; gm: string; km: number; min: number }
   | { t: 'place'; day: number; place: Place; summary: string }
   | { t: 'drive'; day: number; leg: Leg; from: Row; to: Row; text: string }
   | { t: 'go'; day: number; row: Row; walk: boolean; text: string }
@@ -17,6 +17,14 @@ export type Item =
 
 /** Live times from the Routes API, keyed by row id (go lines) or "from>to" (drive lines). */
 export type Live = Map<string, { min: number; km: number }>;
+
+/** "14 km" or "400 m" to km. */
+const goKm = (s: string) => {
+  const m = /([\d.,]+)\s*(km|m)\b/.exec(s);
+  if (!m) return 0;
+  const v = parseFloat(m[1].replace(',', '.'));
+  return m[2] === 'km' ? v : v / 1000;
+};
 
 const km = (k: number) => (k < 1 ? `${Math.round(k * 1000)} m` : `${Math.round(k)} km`);
 
@@ -30,10 +38,11 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
   let prevRow: Row | null = null;
   let prevAny: Row | null = null;
   for (const d of trip.days) {
-    items.push({
+    const day: Extract<Item, { t: 'day' }> = {
       t: 'day', n: d.n, label: d.label, date: d.date, today: d.n === todayN,
-      open: todayN ? d.n === todayN : true, gm: dayMapsUrl(trip, d.n),
-    });
+      open: todayN ? d.n === todayN : true, gm: dayMapsUrl(trip, d.n), km: 0, min: 0,
+    };
+    items.push(day);
     let cur: string | null = null;
     let afterLeg = false;
     for (const r of d.rows) {
@@ -47,6 +56,8 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
               ? `${mins(lv.min)} · ${km(lv.km)}`
               : `${mins(+leg.min_est)} · ${leg.km_est} km`;
             items.push({ t: 'drive', day: d.n, leg, from, to: r, text });
+            day.km += lv ? lv.km : +leg.km_est;
+            day.min += lv ? lv.min : +leg.min_est;
             afterLeg = true;
           }
         }
@@ -59,7 +70,14 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
       }
       const lv = live.get(r.id);
       const hop = lv ? `${mins(lv.min)} · ${km(lv.km)}` : [r.go_time, r.go_dist].filter(Boolean).join(' · ');
-      if (hop && !afterLeg) items.push({ t: 'go', day: d.n, row: r, walk: r.go_mode === 'walk', text: hop });
+      if (hop && !afterLeg) {
+        items.push({ t: 'go', day: d.n, row: r, walk: r.go_mode === 'walk', text: hop });
+        // The day's driving: drive lines and car go lines of the main plan, not optional side trips.
+        if (r.go_mode !== 'walk' && r.status !== 'opt') {
+          day.km += lv ? lv.km : goKm(r.go_dist);
+          day.min += lv ? lv.min : parseMins(r.go_time);
+        }
+      }
       items.push({ t: 'row', day: d.n, row: r, opts: hotelOptions(trip, r) });
       afterLeg = false;
       prevPlace = r.place;
@@ -103,7 +121,7 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null)
         if (inDay) html += '</div></section>';
         inDay = true;
         const op = open.has(it.n);
-        html += `<section id="d${it.n}" class="day"><header class="dh"><button class="dt" type="button" aria-expanded="${op}" aria-controls="db${it.n}" data-day="${it.n}">${icon('chev')}<span><h2>${esc(it.label)} - Day ${it.n}</h2>${it.today ? '<p><span class="today">Today</span></p>' : ''}</span></button>`
+        html += `<section id="d${it.n}" class="day"><header class="dh"><button class="dt" type="button" aria-expanded="${op}" aria-controls="db${it.n}" data-day="${it.n}">${icon('chev')}<span><h2>${esc(it.label)} - Day ${it.n}</h2>${it.today || it.km ? `<p>${it.today ? '<span class="today">Today</span> ' : ''}${it.km >= 1 ? `<span class="dk">${icon('car')}${Math.round(it.km)} km · ${mins(it.min)} driving</span>` : ''}</p>` : ''}</span></button>`
           + (it.gm ? `<a href="${esc(it.gm)}" target="_blank" rel="noopener"><span class="lw">Day in </span>Google Maps</a>` : '')
           + `</header><div class="db" id="db${it.n}"${op ? '' : ' hidden'}>`;
         break;

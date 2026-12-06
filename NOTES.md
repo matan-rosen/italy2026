@@ -106,6 +106,7 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Sat 19 | 12:30 | Bolzano Christmas market | Daily 10:00-19:00 | Free |  |
 | Sat 19 |  | Renon cable car at sunset | Sat 7:00-21:48 |  | https://www.ritten.com |
 | Sat 19 | 13:30 | Loacker Café, Waltherplatz | Sat 7:30-19:00 |  | https://www.loacker.com/int/en/experience-loacker/loacker-cafe/loacker-cafes/loacker-cafe-bolzano-piazza-walther |
+| Sat 19 | 14:00 | Chocolate & more by Loacker | Sat 9:00-12:30, 14:00-17:00 |  | http://www.loacker.com/ |
 | Sat 19 |  | Bressanone market | Fri-Sun 10:00-19:00 | Free |  |
 | Sat 19 |  | Ortisei market |  | Free |  |
 | Sat 19 |  | Reinbach waterfalls, Campo Tures | Open all hours | Free | https://www.ahrntal.com/reinbach-waterfalls |
@@ -154,6 +155,7 @@ Matan added places to the list. Each is now in `stops.csv`:
 | Tappeinerweg, Waalweg di Lagundo | r50, r51 | Fri 18, optional walks: dark by 16:40 |
 | Piramidi di Terra di Longomoso | r52 | Sat 19 at 9:40, by car from Naturno |
 | A. Loacker AG, Auna di Sotto | r54 | Closed on Saturdays, so the Loacker Café on Waltherplatz instead, Sat 19 at 13:30 |
+| Chocolate & more by Loacker, Bolzano (asked for on 6 Dec) | r63 | Sat 19 at 14:00, when it opens after lunch, then leave for Riva at 14:30 |
 | Funivia Renon, at sunset | r53 | Sat 19, optional: sunset clashes with the drive to Riva |
 | Mercatino di Natale, Bolzano | r15 | Same market, now pinned on Waltherplatz |
 | Riva's Waterfall (Reinbach, Campo Tures) | r55 | Sat 19, optional: 1 h 30 from Bolzano, does not fit |

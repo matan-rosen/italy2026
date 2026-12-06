@@ -176,3 +176,10 @@ export function loadBookings(): Map<string, Booking> {
 }
 export function saveBookings(text: string) { localStorage.setItem(BOOKINGS_KEY, text); }
 export function clearBookings() { localStorage.removeItem(BOOKINGS_KEY); }
+
+/** "1 h 33" or "18 min" to minutes. */
+export function parseMins(s: string): number {
+  const h = /(\d+)\s*h/.exec(s), m = /(\d+)\s*min/.exec(s), hm = /(\d+)\s*h\s*(\d+)\s*$/.exec(s.trim());
+  if (hm) return +hm[1] * 60 + +hm[2];
+  return (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0);
+}

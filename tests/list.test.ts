@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildTrip, dayMapsUrl, dayPoints, parseCsv, romeToday, type Raw } from '../src/data';
-import { buildItems } from '../src/list';
+import { buildItems, renderList } from '../src/list';
 
 const read = (f: string) => readFileSync(new URL(`../data/${f}.csv`, import.meta.url), 'utf8');
 const raw: Raw = {
@@ -13,9 +13,9 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 57 rows and hides the 5 skipped', () => {
+  it('shows 58 rows and hides the 5 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(57);
+    expect(rows).toHaveLength(58);
     expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(5);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
@@ -24,10 +24,10 @@ describe('acceptance 1: counts', () => {
     expect(drives).toHaveLength(16);
     expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(16);
   });
-  it('row ids are unique and the next free id is r63', () => {
+  it('row ids are unique and the next free id is r64', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(63);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(64);
   });
 });
 
@@ -91,5 +91,21 @@ describe('privacy', () => {
     const gi = readFileSync(new URL('../.gitignore', import.meta.url), 'utf8');
     expect(gi.split('\n')).toContain('data/bookings.csv');
     expect(existsSync(new URL('../src/bookings.csv', import.meta.url))).toBe(false);
+  });
+});
+
+describe('driving per day', () => {
+  const day = (n: number) => items.find(i => i.t === 'day' && i.n === n) as Extract<(typeof items)[number], { t: 'day' }>;
+  it('adds up the drive lines and car go lines of the main plan', () => {
+    // Day 1: MXP to Mozzate only. Day 7: Milan to MXP only.
+    expect(Math.round(day(1).km)).toBe(29);
+    expect(Math.round(day(7).km)).toBe(52);
+  });
+  it('leaves out walks and optional side trips', () => {
+    // Sat 19: Naturno 65, Renon down 20, Bolzano to Riva 105, Riva to Trento 48. No Bressanone or Reinbach.
+    expect(Math.round(day(4).km)).toBe(238);
+  });
+  it('shows the total in the day header', () => {
+    expect(renderList(items, new Set([4]), null)).toContain('238 km · 4 h 01 driving');
   });
 });

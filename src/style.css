@@ -43,6 +43,8 @@ a{color:inherit}
 .dt[aria-expanded=false] .ic{transform:rotate(-90deg)}
 .dh .today{font:600 13px/1 Barlow,sans-serif;color:var(--paper);background:var(--ink);border-radius:10px;padding:3px 7px;vertical-align:1px}
 .dh p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.dh .dk{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dh .dk svg{width:15px;height:15px}
 .dh a{font-size:14px;font-weight:600;white-space:nowrap;padding:12px 0;margin-left:auto}
 .pl{padding:12px 20px 2px}
 .pl h3{margin:0;font-size:18px;font-weight:600;line-height:1.2}

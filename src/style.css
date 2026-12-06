@@ -75,8 +75,8 @@ a.leg:hover span:last-child{text-decoration:underline}
 .pin{--c:var(--ink);position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--paper);color:var(--ink);
  border:2px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;transform:translate(var(--dx,0),var(--dy,0))}
 .pin .ic{width:16px;height:16px}
-.pin.booked{background:var(--ink);color:var(--paper)}
-.pin.opt{border-style:dashed;opacity:.8}
+.pin.st-booked{background:var(--ink);color:var(--paper)}
+.pin.st-opt{border-style:dashed;opacity:.8}
 .pin.park{border-radius:7px;width:26px;height:26px;background:#1c62c8;border-color:#fff;color:#fff}
 .pin.on{outline:4px solid var(--list);outline-offset:2px;z-index:2}
 .pin.hov{outline:3px solid var(--sugg);outline-offset:2px}
@@ -97,3 +97,5 @@ a.leg:hover span:last-child{text-decoration:underline}
 .card .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .card .links a,.card .links button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:var(--ink);color:var(--paper);text-decoration:none;font:600 15px Barlow,sans-serif;border:0;cursor:pointer}
 .card .links .sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#gmap:not(.zoomed) .pin:not(.on){width:24px;height:24px;border-width:1.5px}
+#gmap:not(.zoomed) .pin:not(.on) .ic{width:13px;height:13px}

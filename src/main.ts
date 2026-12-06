@@ -39,7 +39,7 @@ function select(id: string | null, from: 'list' | 'map') {
   const r = id ? trip.byId.get(id) : undefined;
   if (r?.day) open.add(+r.day);
   draw();
-  showCard();
+  if (from === 'map') showCard(); else card.hidden = true;
   if (from === 'list' && sheet.isPhone()) sheet.snap(25);
   map?.select(id, from === 'list');
 }

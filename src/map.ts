@@ -49,7 +49,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   for (const group of groups.values()) {
     group.forEach((r, i) => {
       const pin = document.createElement('div');
-      pin.className = `pin ${r.status}`;
+      pin.className = `pin st-${r.status}`;
       pin.dataset.id = r.id;
       pin.innerHTML = `${icon(r.kind)}<span class="lb">${escapeHtml(r.title)}</span>`;
       if (group.length > 1) {

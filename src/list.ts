@@ -25,7 +25,10 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
   const todayN = trip.days.find(d => d.date === today)?.n ?? 0;
   const items: Item[] = [];
   let prevPlace: string | null = null;
+  // Drives start from the last main row of the place we leave. Optional rows are side trips,
+  // so they are a start only when the whole place is optional (Lana).
   let prevRow: Row | null = null;
+  let prevAny: Row | null = null;
   for (const d of trip.days) {
     items.push({
       t: 'day', n: d.n, label: d.label, date: d.date, today: d.n === todayN,
@@ -37,12 +40,13 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
       if (r.place !== cur) {
         if (prevPlace && r.place !== prevPlace) {
           const leg = findLeg(trip, prevPlace, r.place);
-          if (leg && prevRow) {
+          const from = prevRow?.place === prevPlace ? prevRow : prevAny;
+          if (leg && from) {
             const lv = live.get(`${prevPlace}>${r.place}`);
             const text = lv
               ? `${mins(lv.min)} · ${km(lv.km)}`
               : `${mins(+leg.min_est)} · ${leg.km_est} km`;
-            items.push({ t: 'drive', day: d.n, leg, from: prevRow, to: r, text });
+            items.push({ t: 'drive', day: d.n, leg, from, to: r, text });
             afterLeg = true;
           }
         }
@@ -59,7 +63,8 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
       items.push({ t: 'row', day: d.n, row: r, opts: hotelOptions(trip, r) });
       afterLeg = false;
       prevPlace = r.place;
-      if (hasCoords(r)) prevRow = r;
+      if (hasCoords(r)) prevAny = r;
+      if (hasCoords(r) && r.status !== 'opt') prevRow = r;
     }
   }
   return items;

@@ -13,21 +13,21 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 43 rows and hides the 5 skipped', () => {
+  it('shows 57 rows and hides the 5 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(43);
+    expect(rows).toHaveLength(57);
     expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(5);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
-  it('has 14 drive lines, one per leg', () => {
+  it('has 16 drive lines, one per leg', () => {
     const drives = items.filter(i => i.t === 'drive');
-    expect(drives).toHaveLength(14);
-    expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(14);
+    expect(drives).toHaveLength(16);
+    expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(16);
   });
-  it('row ids are unique and the next free id is r49', () => {
+  it('row ids are unique and the next free id is r63', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(49);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(63);
   });
 });
 
@@ -50,7 +50,7 @@ describe('acceptance 3: Day 3 route', () => {
   it('goes from Kaiserkrone through the driving stops to Falkenstein', () => {
     expect(dayPoints(trip, 3).map(r => r.title)).toEqual([
       'Kaiserkrone Chalet & Spa, Dimaro', 'Caseificio Sociale Presanella', 'Caseificio Cercen',
-      'Lake view terrace, Cles', 'Parkplatz Wasserfall von St. Felix', 'Polvere di Stelle',
+      'Lake view terrace, Cles', 'Santuario di San Romedio', 'Parkplatz Wasserfall von St. Felix',
       'Merano 2000 cable car and Alpin Bob', 'Terme Merano', 'LUMAGICA light park, Trauttmansdorff Gardens',
       'Gasthof Falkenstein, Naturno',
     ]);
@@ -71,8 +71,9 @@ describe('parity with the reference page', () => {
   const ref = readFileSync(new URL('../reference/spots-page.html', import.meta.url), 'utf8');
   const line = ref.split('\n').find(l => l.startsWith('const D='))!;
   const days = JSON.parse(line.match(/"days": (\[.*?\]), "legs"/)![1]) as { n: number; gm: string }[];
-  it('builds the same Day in Google Maps links', () => {
-    for (const d of days) expect(dayMapsUrl(trip, d.n)).toBe(d.gm);
+  // The reference is frozen at the 5 Dec plan. Days 3 to 6 changed on 6 Dec (San Romedio, Riva Krampus).
+  it('builds the same Day in Google Maps links for the days that did not change', () => {
+    for (const d of days.filter(x => [1, 2, 7].includes(x.n))) expect(dayMapsUrl(trip, d.n)).toBe(d.gm);
   });
   it('lists the same hotel options', () => {
     const opts = Object.fromEntries(items.flatMap(i => (i.t === 'row' && i.opts.length ? [[i.row.id, i.opts.map(o => o.name)]] : [])));

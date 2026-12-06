@@ -1,6 +1,6 @@
 # Italy Christmas 2026: Notes for the build
 
-Everything gathered in Claude chat up to Sat 5 Dec 2026, so the app can be built without asking again. PRD.md says what to build; this file says where things stand.
+Everything gathered in Claude chat up to Sat 5 Dec 2026, plus the 6 Dec update from the Google Maps list (section 6), so the app can be built without asking again. PRD.md says what to build; this file says where things stand.
 
 NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or ticket links here.
 
@@ -16,7 +16,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 
 **Not booked yet** (candidates in `data/options.csv`)
 - Night 3, Fri 18: Gasthof Falkenstein in Naturno (about €145, price seen for Sat 19), or Merano.
-- Night 4, Sat 19: Hotel Venezia, Trento (about €134, price seen for Sun 20).
+- Night 4, Sat 19: Hotel Venezia, Trento (about €134, price seen for Sun 20). Arrival about 21:00, after the Krampus in Riva.
 - Night 5, Sun 20: Casa Alla Lega, Arco (€144).
 - Night 6, Mon 21: a Milan hotel with parking, outside Area C, ideally on the north-west side toward MXP. Nothing picked yet.
 
@@ -28,7 +28,10 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Ossana (Thu 17): is the Castel San Michele market open that day?
 - Cercen dairy (Fri 18): mornings 8:00 to 12:00 in December.
 - Alpin Bob (Fri 18): the winter schedule seen was for 2025/26, Fri to Sun 11:00 to 16:30.
-- Ötzi museum (Sat 19): Saturday hours.
+- Ötzi museum (Sat 19): Google lists Tue-Sun 10:00 to 18:00.
+- Krampus parade in Riva del Garda (Sat 19, 18:00): the exact square. Ask the Riva tourist office.
+- MUSE (Sun 20): book a time slot on muse.it.
+- San Romedio (Fri 18): the road from Sanzeno to the car park below the sanctuary is open in winter.
 - Road status the day before: Passo del Tonale (Thu 17), Passo Palade (Fri 18).
 - Car: winter tyres or chains in the boot.
 
@@ -57,6 +60,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - Skip wine tastings.
 - Trauttmansdorff Gardens are closed by day in December, so the plan uses the LUMAGICA evening light park there.
 - All copy: plain and short, no em dashes.
+- 6 Dec: the Krampus parade in Riva del Garda on Sat 19 at 18:00 is a must. Saturday now goes Renon, Bolzano, Riva, and the night stays in Trento, 50 min away. The Trento market moves to Sunday lunch.
 
 ## 4. Drive times
 
@@ -73,39 +77,63 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 
 | Day | Time | Stop | Hours | Price | Source |
 |---|---|---|---|---|---|
+| Wed 16 | 22:20 | Land at MXP T1 |  |  |  |
 | Wed 16 | 23:00 | Pick up the car, Sicily by Car | Listed 07:00-23:59 | Paid |  |
 | Wed 16 | 23:50 | Villa dei Ricordi, Mozzate | Check-in 15:00 on | Paid | https://www.booking.com/hotel/it/il-risveglio-del-ciliegio.html |
 | Thu 17 | 10:35 | Coffee at Bar Centrale, Lovere | Daily from 7:00 |  |  |
 | Thu 17 | 11:45 | Rock art park, Naquane | Tue-Sun 8:30-14:00 | €6 | https://museilombardia.cultura.gov.it |
+| Thu 17 | 14:45 | Snow at Passo del Tonale |  |  |  |
 | Thu 17 | 16:00 | Horse-drawn sled ride, Agritur Bontempelli |  | €100, paid | https://agriturbontempelli.com |
 | Thu 17 | 17:30 | Ossana nativity scenes |  | Free | https://visitvaldisole.it/en/events/ossana-nativity-scenes |
 | Thu 17 | 21:00 | Kaiserkrone Chalet & Spa, Dimaro | Check-in 21:00-22:00 | Paid | https://www.booking.com/hotel/it/chalet-kaiserkrone.html |
 | Fri 18 | 08:30 | Caseificio Sociale Presanella | Mon-Sat 8:30-12:00, 15:30-19:00 | Free to visit the shop | https://visitvaldisole.it/en/info/presanella-dairy |
 | Fri 18 | 09:15 | Caseificio Cercen | Mornings 8:00-12:00 | Free | https://visitvaldisole.it/it/info/caseificio-cercen |
 | Fri 18 | 10:05 | Lake view terrace, Cles | Open all hours | Free |  |
-| Fri 18 | 11:00 | Parkplatz Wasserfall von St. Felix | Open 24 hours |  |  |
-| Fri 18 | 11:05 | Cascata di Tret | Open all hours | Free |  |
-| Fri 18 | 12:25 | Polvere di Stelle | Fri-Sun 10:00-19:30 | Free |  |
-| Fri 18 | 13:15 | Merano 2000 cable car and Alpin Bob | Cable car 9:00-17:30, Alpin Bob Fri-Sun 11:00-16:30 | Cable car €27 return, Alpin Bob €6 a ride (2025/26 prices) | https://meran2000.com |
+| Fri 18 | 10:45 | Santuario di San Romedio | Daily 9:00-17:30 | Free | https://www.sanromedio.org/ |
+| Fri 18 | 12:05 | Parkplatz Wasserfall von St. Felix | Open 24 hours |  |  |
+| Fri 18 | 12:10 | Cascata di Tret | Open all hours | Free |  |
+| Fri 18 | 13:20 | Polvere di Stelle | Fri-Sun 10:00-19:30 | Free |  |
+| Fri 18 | 13:40 | Merano 2000 cable car and Alpin Bob | Cable car 9:00-17:30, Alpin Bob Fri-Sun 11:00-16:30 | Cable car €27 return, Alpin Bob €6 a ride (2025/26 prices) | https://meran2000.com |
 | Fri 18 | 16:00 | Terme Merano | Daily 9:00-21:00 | €19 for 2 h, €30 with sauna (weekday price) | https://www.termemerano.it |
+| Fri 18 |  | Walk the Tappeinerweg | Open all hours | Free |  |
+| Fri 18 |  | Waalweg Lagundo | Open all hours | Free |  |
 | Fri 18 | 18:00 | Walk Via Portici |  | Free |  |
 | Fri 18 | 18:30 | Merano Christmas market | Daily | Free |  |
 | Fri 18 | 19:30 | LUMAGICA light park, Trauttmansdorff Gardens | Daily 16:30-21:00 | €19.90 online | https://lumagica.com |
 | Fri 18 | 21:30 | Gasthof Falkenstein, Naturno |  | about €145 | https://www.booking.com/hotel/it/gasthof-falkenstein.html |
-| Sat 19 | 11:00 | Ötzi museum | Check hours |  | https://www.iceman.it |
+| Sat 19 | 09:40 | Earth pyramids of Longomoso | Open all hours | Free | https://erdpyramiden.it/ |
+| Sat 19 | 11:00 | Ötzi museum | Tue-Sun 10:00-18:00 |  | https://www.iceman.it |
 | Sat 19 | 12:30 | Bolzano Christmas market | Daily 10:00-19:00 | Free |  |
+| Sat 19 |  | Renon cable car at sunset | Sat 7:00-21:48 |  | https://www.ritten.com |
+| Sat 19 | 13:30 | Loacker Café, Waltherplatz | Sat 7:30-19:00 |  | https://www.loacker.com/int/en/experience-loacker/loacker-cafe/loacker-cafes/loacker-cafe-bolzano-piazza-walther |
 | Sat 19 |  | Bressanone market | Fri-Sun 10:00-19:00 | Free |  |
 | Sat 19 |  | Ortisei market |  | Free |  |
-| Sat 19 | 16:30 | Hotel Venezia, Trento |  | about €134 | https://www.booking.com/hotel/it/venezia-trento.html |
-| Sat 19 | 17:00 | Trento Christmas market | Daily 10:00-20:00 | Free |  |
+| Sat 19 |  | Reinbach waterfalls, Campo Tures | Open all hours | Free | https://www.ahrntal.com/reinbach-waterfalls |
+| Sat 19 | 16:15 | Riva del Garda lakefront and the Rocca |  |  |  |
+| Sat 19 |  | Ronzo-Chienis, Aspettando il Natale | Sat 19 Dec 16:30-20:30 | Free | https://www.gardatrentino.it/en/events/aspettando-il-natale_63457 |
+| Sat 19 | 18:00 | Krampus parade, Riva del Garda | Sat 19 Dec, 18:00 | Free | https://trentinoyouthsailing.com/en/events/the-krampus-are-coming_104775 |
+| Sat 19 | 19:00 | Dinner in Riva |  |  |  |
+| Sat 19 | 21:05 | Hotel Venezia, Trento |  | about €134 | https://www.booking.com/hotel/it/venezia-trento.html |
 | Sun 20 | 09:30 | Rango market | Sat-Sun 9:30-18:30 | Free |  |
-| Sun 20 | 10:00 | Mart | Tue-Sun 10:00-18:00 | €15 | https://www.mart.trento.it |
-| Sun 20 | 13:00 | Rovereto, Palazzo Todeschi | Weekends | Free |  |
-| Sun 20 | 14:45 | Casa Alla Lega |  | €144 | https://www.booking.com/hotel/it/casa-alla-lega.html |
-| Sun 20 | 15:15 | Arco Christmas market | 10:00-19:00 | Free |  |
-| Mon 21 | 11:30 | Verona Christmas market | Daily | Free |  |
+| Sun 20 | 10:00 | MUSE science museum | Tue-Fri 10:00-18:00, Sat-Sun 10:00-19:00 | €11 (check the 2026 price) | https://www.muse.it |
+| Sun 20 | 12:15 | Trento Christmas market | Daily 10:00-20:00 | Free |  |
+| Sun 20 | 13:45 | Mart | Tue-Sun 10:00-18:00 | €15 | https://www.mart.trento.it |
+| Sun 20 | 16:00 | Casa d'Arte Futurista Depero | Tue-Sun 10:00-18:00 | Included with the Mart ticket | https://www.mart.trento.it/casadepero |
+| Sun 20 |  | Rovereto, Palazzo Todeschi | Weekends | Free |  |
+| Sun 20 | 17:25 | Casa Alla Lega |  | €144 | https://www.booking.com/hotel/it/casa-alla-lega.html |
+| Sun 20 | 17:40 | Arco Christmas market | 10:00-19:00 | Free |  |
+| Mon 21 | 09:10 | Canale di Tenno | Open all hours | Free |  |
+| Mon 21 | 10:00 | Varone waterfall cave park | Daily 10:00-17:00 | About €7 (check) | https://www.cascata-varone.com |
+| Mon 21 | 12:30 | Verona Christmas market | Daily | Free |  |
+| Mon 21 | 13:45 | Arena di Verona |  |  |  |
+| Mon 21 |  | Bardolino |  |  |  |
+| Mon 21 |  | Il Villaggio di Natale Flover |  |  |  |
 | Mon 21 | 16:45 | Fondazione Prada | Wed-Mon 10:00-19:00 |  | https://www.fondazioneprada.org |
+| Mon 21 | 19:15 | Milan hotel with parking |  |  |  |
+| Mon 21 | 20:00 | Dinner near the hotel |  |  |  |
 | Tue 22 | 08:30 | Pinacoteca di Brera | Tue-Sun 8:30-19:20 | €15-20 | https://www.brerabooking.org |
+| Tue 22 | 10:30 | Return the car, T1 car park B |  |  |  |
+| Tue 22 | 13:05 | Fly to TLV |  |  |  |
 
 Checked in chat on 5 Dec 2026:
 - LUMAGICA Merano 2026: 19 Nov 2026 to 10 Jan 2027, 16:30 to 21:00, closed 24 Dec, adults €19.90 online. https://www.trauttmansdorff.it/en/index.php/detail/475764e2bdb64d1394f78ff08d57b3a9
@@ -113,3 +141,32 @@ Checked in chat on 5 Dec 2026:
 - Waterfall path at Tret: about 1 h, 4.3 km, 192 m up and down, easy. https://www.meranerland.org/en/leisure-activities/mountains-and-hiking/walking-paths/to-the-tret-waterfalls/
 - Cascata di Tret: 151 steps down to the foot of the falls (visitor reviews). https://wanderlog.com/place/details/663231/cascata-di-tret
 - Car park: Parkplatz Wasserfall von St. Felix, Via Holz 9, Senale-San Felice, 46.4861402, 11.1313998. Google Maps gives 5 min, 400 m on foot to the falls (46.482791, 11.132185).
+
+## 6. Update of 6 Dec from the Google Maps list
+
+Matan added places to the list. Each is now in `stops.csv`:
+
+| Place on the list | Row | Where it went |
+|---|---|---|
+| Riva del Garda, "The Krampus are coming" | r56, r25 | Sat 19: the lakefront at 16:15, the parade at 18:00, dinner, then Trento |
+| Ronzo-Chienis, Aspettando il Natale | r57 | Sat 19, optional: Sat 19 only, 16:30 to 20:30, lantern walk 17:30. Too tight with Riva at 18:00 |
+| Santuario di San Romedio | r49 | Fri 18 at 10:45, after Cles. Lana becomes optional to make room |
+| Tappeinerweg, Waalweg di Lagundo | r50, r51 | Fri 18, optional walks: dark by 16:40 |
+| Piramidi di Terra di Longomoso | r52 | Sat 19 at 9:40, by car from Naturno |
+| A. Loacker AG, Auna di Sotto | r54 | Closed on Saturdays, so the Loacker Café on Waltherplatz instead, Sat 19 at 13:30 |
+| Funivia Renon, at sunset | r53 | Sat 19, optional: sunset clashes with the drive to Riva |
+| Mercatino di Natale, Bolzano | r15 | Same market, now pinned on Waltherplatz |
+| Riva's Waterfall (Reinbach, Campo Tures) | r55 | Sat 19, optional: 1 h 30 from Bolzano, does not fit |
+| MUSE | r59 | Sun 20 at 10:00, then the Trento market at 12:15 |
+| Casa d'arte futurista Depero | r60 | Sun 20 at 16:00, after the Mart, same ticket |
+| Borgo medievale Canale di Tenno | r61 | Mon 21 at 9:10 |
+| Varone Waterfall Cave Park | r62 | Mon 21 at 10:00, then Verona at 12:30 |
+
+Not added, still notes on the list: Karersee, Kronplatz, Rifugio Friedrich August.
+
+Times come from the Routes API with traffic at the planned departure, checked 6 Dec. Hours come from Google Maps, checked 6 Dec. Event dates:
+- Krampus in Riva, Sat 19 Dec 2026 at 18:00, town centre: Garda Trentino events (https://www.garda-outdoors.com/en/the-krampus-are-coming/) and the 2026 list at https://www.iltrentinodeibambini.it/krampus-trentino-alto-adige/. In 2025 it was a Sunday at 18:00.
+- Ronzo-Chienis, Sat 19 Dec 2026, 16:30 to 20:30: https://www.gardatrentino.it/en/events/aspettando-il-natale_63457
+- Canale di Tenno market: weekends 28 Nov to 20 Dec 2026, 9:30 to 18:00: https://www.visittrentino.info/en/christmas-market-in-canale-di-tenno_e_109513991
+
+The Google Maps list notes still describe the 5 Dec plan. Update them by hand (no API).

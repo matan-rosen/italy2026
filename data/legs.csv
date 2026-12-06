@@ -3,13 +3,15 @@ moz,lov,2,09:00,drive,"A4 east to Bergamo, then the SS42 along Lake Iseo. Any A3
 lov,cdp,2,11:05,drive,SS42 up Valle Camonica,36,33
 cdp,ton,2,13:45,drive,SS42 to Ponte di Legno and the pass,49,54
 ton,vds,2,15:15,drive,SS42 down into Val di Sole to Pellizzano,19,27
-vds,tret,3,10:20,drive,From Cles up the Val di Non to St. Felix,27,38
-tret,lan,3,11:50,drive,Over Passo Palade to Lana (check road status),25,32
-lan,mer,3,12:50,drive,To the Merano 2000 valley station. Google expects up to 25 min at midday,11,14
-mer,boz,4,10:00,drive,SS38 and the MeBo expressway. Google expects 45 min to 1 h 5 on a Saturday morning,45,41
-boz,tre,4,15:30,drive,"A22 south, or the free SS12. Google expects 45 min to 1 h 10 on a Saturday afternoon",59,48
-tre,rov,5,09:30,drive,A22 south to Rovereto Nord,28,26
-rov,arc,5,14:00,drive,SS240 via Mori and Nago. Google expects 35 to 50 min on a Sunday afternoon,28,34
-arc,ver,6,10:00,drive,"SS240 to Rovereto Sud, then the A22 south. Google expects 1 h 15 to 2 h on a Monday morning",92,81
+vds,tret,3,11:30,drive,From San Romedio up the Val di Non to St. Felix,23,34
+tret,lan,3,12:50,drive,"Over Passo Palade to Lana (check road status). Lana is optional: skip it and drive straight to the Merano 2000 valley station, 49 min",25,32
+lan,mer,3,13:20,drive,To the Merano 2000 valley station. Google expects up to 25 min at midday,11,14
+mer,ren,4,08:30,drive,From Naturno past Bolzano and up the Renon road to the car park at Plattl. Google expects about 1 h 10 on a Saturday morning,65,70
+ren,boz,4,10:20,drive,Down the Renon road into Bolzano. Park at Bozen Mitte or the Walther Square garage,20,34
+boz,riv,4,14:30,drive,"A22 south to Rovereto Sud, then the SS240 via Mori and Nago. Google expects about 1 h 30 on a Saturday afternoon. Leave by 14:30 for the 18:00 parade",105,86
+riv,tre,4,20:15,drive,"Via Arco and Vezzano to Trento, about 50 min in the dark",48,51
+tre,rov,5,13:15,drive,A22 south to Rovereto Nord,27,29
+rov,arc,5,16:45,drive,SS240 via Mori and Nago. Google expects about 40 min on a Sunday afternoon,27,38
+arc,ver,6,10:50,drive,"From the Varone, SS240 to Rovereto Sud, then the A22 south. Google expects about 1 h 35 on a Monday morning",94,86
 ver,mil,6,14:30,drive,A4 west to Milano Est. Google expects 1 h 40 to 2 h 40 on a Monday afternoon,167,107
 mil,mxp,7,09:15,drive,"Ring road and the A8, then the SS336. Refuel near the airport. Google expects 45 min to 1 h 20 on a Tuesday morning",52,53

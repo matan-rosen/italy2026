@@ -40,7 +40,7 @@ describe('plan of drives', () => {
     expect(s.from.id).toBe('r47');
   });
   it('drive lines are keyed by place, one per leg', () => {
-    expect(plan.drive.size).toBe(14);
+    expect(plan.drive.size).toBe(16);
     expect(plan.drive.has('moz>lov')).toBe(true);
   });
   it('drives leave at the planned time, for traffic', () => {
@@ -54,7 +54,7 @@ describe('plan of drives', () => {
   });
   it('shares segments between the day route and the go lines', () => {
     expect(plan.days.get(3)).toContain(plan.go.get('r44'));
-    expect(plan.segs.size).toBeLessThan(60);
+    expect(plan.segs.size).toBeLessThan(70);
   });
 });
 
@@ -76,5 +76,17 @@ describe('polyline', () => {
     expect(decodePolyline('_p~iF~ps|U_ulLnnqC_mqNvxq`@')).toEqual([
       { lat: 38.5, lng: -120.2 }, { lat: 40.7, lng: -120.95 }, { lat: 43.252, lng: -126.453 },
     ]);
+  });
+});
+
+describe('optional rows are side trips', () => {
+  it('the Krampus hop starts at the lakefront, not at Ronzo-Chienis', () => {
+    expect(plan.segs.get(plan.go.get('r56')!)!.from.id).toBe('r25');
+  });
+  it('the drive to Riva leaves from the Loacker Café, not from an optional waterfall', () => {
+    expect(plan.segs.get(plan.drive.get('boz>riv')!)!.from.id).toBe('r54');
+  });
+  it('the drive on from Lana still starts at Lana, the optional place itself', () => {
+    expect(plan.segs.get(plan.drive.get('lan>mer')!)!.from.id).toBe('r09');
   });
 });

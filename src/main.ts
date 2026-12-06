@@ -210,6 +210,51 @@ whole.addEventListener('click', () => map?.setDay(null, true));
 
 /* ---------- start ---------- */
 
+/** The map needs a connection; the list does not. Offline, the list works and the map waits. */
+async function startMap(todayN: number | null) {
+  if (!navigator.onLine) { mapOffline(todayN); return; }
+  try {
+    map = await initMap($('#gmap'), trip, {
+      onPin: id => select(id, 'map'),
+      onPinHover: id => {
+        listEl.querySelectorAll('.row.hov').forEach(x => x.classList.remove('hov'));
+        if (id) listEl.querySelector(`.row[data-id="${CSS.escape(id)}"]`)?.classList.add('hov');
+      },
+      bottomInset: inset,
+      onDay: n => { whole.hidden = n === null; },
+    });
+    msg.hidden = true;
+    showNet();
+    map.setDay(todayN, !!todayN);
+    if (plan && routes.size) map.setRoutes(plan, routes);
+  } catch (err) {
+    if (!navigator.onLine) { mapOffline(todayN); return; }
+    msg.textContent = (err as Error).message === 'nokey' ? 'The map needs a Google Maps key.' : 'The map could not load. The plan still works.';
+    msg.hidden = false;
+  }
+}
+
+// A quiet notice while offline. Map tiles need a connection even when the map itself loaded.
+const net = $('#net');
+// When the map has not loaded, the message in its place already says so.
+const showNet = () => { net.hidden = navigator.onLine || !map; };
+addEventListener('online', showNet);
+addEventListener('offline', showNet);
+showNet();
+
+function mapOffline(todayN: number | null) {
+  msg.textContent = 'Map needs a connection. The plan still works.';
+  msg.hidden = false;
+  // Back online: load the map then. A failed Maps script cannot be retried, so reload in that case.
+  addEventListener('online', () => {
+    if (map) return;
+    if (document.querySelector('script[src*="maps.googleapis.com"]')) location.reload();
+    else startMap(todayN);
+  }, { once: true });
+}
+
+
+
 async function start() {
   try {
     trip = buildTrip(await loadRaw(import.meta.env.BASE_URL));
@@ -227,22 +272,7 @@ async function start() {
 
   plan = buildPlan(trip, items);
 
-  try {
-    map = await initMap($('#gmap'), trip, {
-      onPin: id => select(id, 'map'),
-      onPinHover: id => {
-        listEl.querySelectorAll('.row.hov').forEach(x => x.classList.remove('hov'));
-        if (id) listEl.querySelector(`.row[data-id="${CSS.escape(id)}"]`)?.classList.add('hov');
-      },
-      bottomInset: inset,
-      onDay: n => { whole.hidden = n === null; },
-    });
-    msg.hidden = true;
-    map.setDay(todayN, !!todayN);
-  } catch (err) {
-    msg.textContent = (err as Error).message === 'nokey' ? 'The map needs a Google Maps key.' : 'The map could not load. The plan still works.';
-    msg.hidden = false;
-  }
+  await startMap(todayN);
 
   if (MAPS_KEY && plan) {
     const p = plan;

@@ -113,6 +113,8 @@ export function decodePolyline(s: string): { lat: number; lng: number }[] {
 
 const CACHE = 'italy2026.routes.v1';
 const TTL = 6 * 3600 * 1000;
+/** Older routes are kept as a fallback: offline, the roads still draw, with the last known times. */
+const KEEP = 14 * 24 * 3600 * 1000;
 type Cache = Record<string, { at: number } & RouteResult>;
 const cacheId = (s: Seg) => `${s.key}@${s.depart ? s.depart.toISOString() : 'now'}`;
 
@@ -161,12 +163,19 @@ export async function loadRoutes(plan: Plan, key: string, onUpdate: (res: Map<st
   const cache = readCache();
   const now = Date.now();
   const todo: Seg[] = [];
+  const stale = new Map<string, RouteResult>();
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   for (const s of plan.segs.values()) {
     const c = cache[cacheId(s)];
-    if (c && now - c.at < TTL) out.set(s.key, c); else todo.push(s);
+    if (c && now - c.at < TTL) out.set(s.key, c);
+    else {
+      if (c) stale.set(s.key, c);
+      todo.push(s);
+    }
   }
+  if (offline || !key) for (const [k, r] of stale) out.set(k, r);
   if (out.size) onUpdate(out);
-  if (!key || !todo.length) return out;
+  if (offline || !key || !todo.length) return out;
 
   let changed = false, timer = 0;
   const flush = () => { timer = 0; onUpdate(out); };
@@ -178,13 +187,17 @@ export async function loadRoutes(plan: Plan, key: string, onUpdate: (res: Map<st
         cache[cacheId(s)] = { at: Date.now(), ...r };
         changed = true;
         if (!timer) timer = window.setTimeout(flush, 250);
-      } catch { /* keep the straight line and the CSV time */ }
+      } catch {
+        // Keep the last known route if there is one, otherwise the straight line and the CSV time.
+        const old = stale.get(s.key);
+        if (old) { out.set(s.key, old); if (!timer) timer = window.setTimeout(flush, 250); }
+      }
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   if (timer) { clearTimeout(timer); flush(); }
   if (changed) {
-    for (const k in cache) if (now - cache[k].at > TTL) delete cache[k];
+    for (const k in cache) if (now - cache[k].at > KEEP) delete cache[k];
     try { localStorage.setItem(CACHE, JSON.stringify(cache)); } catch { /* storage full: fine */ }
   }
   return out;

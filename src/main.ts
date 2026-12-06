@@ -1,22 +1,106 @@
 import './style.css';
-import { buildTrip, loadRaw, romeToday, searchUrl, type Trip } from './data';
-import { buildItems, esc, renderList, STATUS, type Item } from './list';
+import {
+  type Booking, type Trip, buildTrip, clearBookings, loadBookings, loadRaw, parseCsv, romeToday, saveBookings, searchUrl,
+} from './data';
+import { buildItems, esc, renderList, STATUS, type Item, type Live } from './list';
 import { icon } from './icons';
 import { initMap, type TripMap } from './map';
 import { initSheet } from './sheet';
+import { MAPS_KEY } from './config';
+import { buildPlan, liveTimes, loadRoutes, type Plan, type RouteResult } from './routes';
+import { bookingsDetails, legDetails, rowDetails } from './drawer';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
-const listEl = $('#list'), card = $('#card'), msg = $('#msg');
+const listEl = $('#list'), card = $('#card'), msg = $('#msg'), drawer = $('#drawer'), whole = $('#whole');
+const fileIn = $<HTMLInputElement>('#bkfile');
 const sheet = initSheet($('#sheet'), $('#grab'), listEl);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 let trip: Trip;
+let today = romeToday();
 let items: Item[] = [];
 let open = new Set<number>();
 let sel: string | null = null;
 let map: TripMap | null = null;
+let plan: Plan | null = null;
+let routes = new Map<string, RouteResult>();
+let live: Live = new Map();
+let bookings: Map<string, Booking> = loadBookings();
+/** what the drawer shows, so it can be redrawn when live times arrive */
+let shown: { t: 'row'; id: string } | { t: 'leg'; id: string } | { t: 'bookings' } | null = null;
+
+const isPhone = () => sheet.isPhone();
+const inset = () => (isPhone() && !drawer.hidden ? drawer.offsetHeight : sheet.inset());
 
 function draw() {
-  listEl.innerHTML = renderList(items, open, sel);
+  const n = bookings.size;
+  listEl.innerHTML = `<button class="leg bkline" type="button" data-bookings><span></span>${icon('activity')}<span>Bookings${n ? ` (${n})` : ''}</span></button>`
+    + renderList(items, open, sel);
+}
+
+/* ---------- drawer ---------- */
+
+function openDrawer(html: string) {
+  drawer.innerHTML = html;
+  drawer.hidden = false;
+  drawer.scrollTop = 0;
+  (drawer.querySelector('[data-close]') as HTMLElement | null)?.focus({ preventScroll: true });
+}
+function closeDrawer() {
+  drawer.hidden = true;
+  shown = null;
+}
+function redrawDrawer() {
+  if (!shown || drawer.hidden) return;
+  if (shown.t === 'row') { const r = trip.byId.get(shown.id); if (r) drawer.innerHTML = rowDetails(trip, r, live, bookings); }
+  if (shown.t === 'leg') { const h = legHtml(shown.id); if (h) drawer.innerHTML = h; }
+  if (shown.t === 'bookings') drawer.innerHTML = bookingsDetails(bookings);
+}
+
+function driveItem(id: string) {
+  return items.find((i): i is Extract<Item, { t: 'drive' }> => i.t === 'drive' && `${i.leg.from}>${i.leg.to}` === id);
+}
+function legHtml(id: string) {
+  const it = driveItem(id);
+  if (!it) return '';
+  const k = plan?.drive.get(id);
+  return legDetails(trip, it.leg, it.from, it.to, k ? routes.get(k) : undefined);
+}
+
+/* ---------- selection and map sync ---------- */
+
+/** The segment that reaches a row: its go line, or the drive line just before it. */
+function hopKey(id: string): string | undefined {
+  if (!plan) return undefined;
+  if (plan.go.has(id)) return plan.go.get(id);
+  const i = items.findIndex(x => x.t === 'row' && x.row.id === id);
+  const before = items[i - 1];
+  if (before?.t === 'drive') return plan.drive.get(`${before.leg.from}>${before.leg.to}`);
+  return undefined;
+}
+function segPath(k: string | undefined) {
+  const s = k ? plan?.segs.get(k) : undefined;
+  if (!s) return null;
+  const r = routes.get(s.key);
+  return { walk: s.walk, path: r?.path.length ? r.path : [{ lat: +s.from.lat, lng: +s.from.lng }, { lat: +s.to.lat, lng: +s.to.lng }] };
+}
+
+function select(id: string | null, from: 'list' | 'map') {
+  sel = id;
+  const r = id ? trip.byId.get(id) : undefined;
+  if (r?.day) open.add(+r.day);
+  draw();
+  if (r && map && map.day() !== +r.day && map.day() !== null) map.setDay(+r.day, false);
+  const hop = id ? segPath(hopKey(id)) : null;
+  map?.showHop(hop?.path ?? null, hop?.walk ?? false);
+  if (from === 'map') {
+    showCard();
+  } else {
+    card.hidden = true;
+    if (r) { shown = { t: 'row', id: r.id }; openDrawer(rowDetails(trip, r, live, bookings)); }
+    if (isPhone()) sheet.snap(25);
+  }
+  map?.select(id, from === 'list');
 }
 
 function showCard() {
@@ -34,41 +118,44 @@ function showCard() {
   card.hidden = false;
 }
 
-function select(id: string | null, from: 'list' | 'map') {
-  sel = id;
-  const r = id ? trip.byId.get(id) : undefined;
-  if (r?.day) open.add(+r.day);
-  draw();
-  if (from === 'map') showCard(); else card.hidden = true;
-  if (from === 'list' && sheet.isPhone()) sheet.snap(25);
-  map?.select(id, from === 'list');
-}
-
 function showInPlan(id: string) {
   const r = trip.byId.get(id);
   if (!r) return;
   if (r.day) open.add(+r.day);
   draw();
-  if (sheet.isPhone()) sheet.snap(55);
+  closeDrawer();
+  if (isPhone()) sheet.snap(55);
   requestAnimationFrame(() => {
     const el = listEl.querySelector<HTMLElement>(`.row[data-id="${CSS.escape(id)}"]`);
-    el?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el?.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' });
     el?.focus({ preventScroll: true });
   });
 }
 
+/* ---------- events ---------- */
+
 listEl.addEventListener('click', e => {
-  const t = (e.target as HTMLElement).closest<HTMLElement>('.dt');
-  if (t) {
-    const n = +t.dataset.day!;
-    const op = t.getAttribute('aria-expanded') !== 'true';
+  const t = e.target as HTMLElement;
+  const dt = t.closest<HTMLElement>('.dt');
+  if (dt) {
+    const n = +dt.dataset.day!;
+    const op = dt.getAttribute('aria-expanded') !== 'true';
     if (op) open.add(n); else open.delete(n);
-    t.setAttribute('aria-expanded', String(op));
+    dt.setAttribute('aria-expanded', String(op));
     $(`#db${n}`).hidden = !op;
+    if (op) map?.setDay(n, true);
     return;
   }
-  const b = (e.target as HTMLElement).closest<HTMLElement>('.row');
-  if (b) select(b.dataset.id!, 'list');
+  const row = t.closest<HTMLElement>('.row');
+  if (row) { select(row.dataset.id!, 'list'); return; }
+  const leg = t.closest<HTMLElement>('[data-leg]');
+  if (leg) {
+    const id = leg.dataset.leg!;
+    shown = { t: 'leg', id };
+    openDrawer(legHtml(id));
+    return;
+  }
+  if (t.closest('[data-bookings]')) { shown = { t: 'bookings' }; openDrawer(bookingsDetails(bookings)); }
 });
 listEl.addEventListener('pointerover', e => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('.row');
@@ -78,10 +165,50 @@ listEl.addEventListener('pointerleave', () => map?.hover(null));
 
 card.addEventListener('click', e => {
   const t = e.target as HTMLElement;
-  if (t.closest('.x')) { sel = null; card.hidden = true; draw(); map?.select(null, false); return; }
+  if (t.closest('.x')) { sel = null; card.hidden = true; draw(); map?.select(null, false); map?.showHop(null, false); return; }
   const s = t.closest<HTMLElement>('[data-show]');
   if (s) showInPlan(s.dataset.show!);
 });
+
+drawer.addEventListener('click', e => {
+  const t = e.target as HTMLElement;
+  if (t.closest('[data-close]')) { closeDrawer(); return; }
+  const sm = t.closest<HTMLElement>('[data-showmap]');
+  if (sm) { closeDrawer(); if (isPhone()) sheet.snap(25); map?.select(sm.dataset.showmap!, true); return; }
+  if (t.closest('[data-showleg]') && shown?.t === 'leg') {
+    const it = driveItem(shown.id);
+    const p = segPath(plan?.drive.get(shown.id));
+    closeDrawer();
+    if (isPhone()) sheet.snap(25);
+    if (it && map) { map.setDay(+it.leg.dep_day, false); map.showHop(p?.path ?? null, false); if (p) map.fitTo(p.path); }
+    return;
+  }
+  if (t.closest('[data-loadbk]')) { fileIn.value = ''; fileIn.click(); return; }
+  if (t.closest('[data-clearbk]')) { clearBookings(); bookings = new Map(); draw(); redrawDrawer(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!drawer.hidden) closeDrawer(); else if (!card.hidden) card.hidden = true;
+});
+
+fileIn.addEventListener('change', async () => {
+  const f = fileIn.files?.[0];
+  if (!f) return;
+  const text = await f.text();
+  const rows = parseCsv<Booking>(text);
+  if (!rows.length || !('key' in rows[0]) || !('label' in rows[0])) {
+    alert('That file does not look like bookings.csv. It needs the columns key, label, details, email, doc.');
+    return;
+  }
+  saveBookings(text);
+  bookings = loadBookings();
+  draw();
+  redrawDrawer();
+});
+
+whole.addEventListener('click', () => map?.setDay(null, true));
+
+/* ---------- start ---------- */
 
 async function start() {
   try {
@@ -90,12 +217,15 @@ async function start() {
     listEl.innerHTML = `<p class="pl">Could not load the plan. ${esc((err as Error).message)}</p>`;
     return;
   }
-  const today = romeToday();
+  today = romeToday();
   items = buildItems(trip, today);
   open = new Set(items.flatMap(i => (i.t === 'day' && i.open ? [i.n] : [])));
   draw();
-  const todaySection = listEl.querySelector<HTMLElement>(`#d${trip.days.find(d => d.date === today)?.n ?? 0}`);
+  const todayN = trip.days.find(d => d.date === today)?.n ?? null;
+  const todaySection = todayN ? listEl.querySelector<HTMLElement>(`#d${todayN}`) : null;
   if (todaySection) listEl.scrollTop = todaySection.offsetTop - listEl.offsetTop;
+
+  plan = buildPlan(trip, items);
 
   try {
     map = await initMap($('#gmap'), trip, {
@@ -104,15 +234,34 @@ async function start() {
         listEl.querySelectorAll('.row.hov').forEach(x => x.classList.remove('hov'));
         if (id) listEl.querySelector(`.row[data-id="${CSS.escape(id)}"]`)?.classList.add('hov');
       },
-      bottomInset: () => sheet.inset(),
+      bottomInset: inset,
+      onDay: n => { whole.hidden = n === null; },
     });
     msg.hidden = true;
-    const todayN = trip.days.find(d => d.date === today)?.n;
-    if (todayN) map.showDay(todayN);
+    map.setDay(todayN, !!todayN);
   } catch (err) {
     msg.textContent = (err as Error).message === 'nokey' ? 'The map needs a Google Maps key.' : 'The map could not load. The plan still works.';
     msg.hidden = false;
   }
+
+  if (MAPS_KEY && plan) {
+    const p = plan;
+    loadRoutes(p, MAPS_KEY, res => {
+      routes = res;
+      live = liveTimes(p, res);
+      const top = listEl.scrollTop;
+      items = buildItems(trip, today, live);
+      draw();
+      listEl.scrollTop = top;
+      map?.setRoutes(p, res);
+      redrawDrawer();
+    });
+  }
 }
+
+// Keep "today" right when the app stays open past midnight in Italy.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && trip && romeToday() !== today) location.reload();
+});
 
 start();

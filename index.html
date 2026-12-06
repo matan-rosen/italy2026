@@ -15,6 +15,7 @@
   <main class="map" aria-label="Map">
     <div id="gmap"></div>
     <p class="msg" id="msg">Loading the map</p>
+    <button class="whole" id="whole" type="button" hidden>Whole trip</button>
     <section class="card" id="card" hidden aria-live="polite"></section>
   </main>
   <section class="sheet" id="sheet" aria-label="Trip plan">
@@ -22,6 +23,8 @@
     <div class="list" id="list"></div>
   </section>
 </div>
+<section class="drawer" id="drawer" hidden aria-label="Details" aria-live="polite"></section>
+<input type="file" id="bkfile" accept=".csv,text/csv" hidden>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

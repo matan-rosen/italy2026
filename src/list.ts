@@ -1,6 +1,6 @@
 import {
   type Trip, type Row, type Place, type Leg, type Option,
-  dayMapsUrl, dirUrl, findLeg, hasCoords, hotelOptions, mins, romeToday,
+  dayMapsUrl, findLeg, hasCoords, hotelOptions, mins, romeToday,
 } from './data';
 import { icon } from './icons';
 
@@ -107,7 +107,7 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null)
         html += `<div class="pl"><h3>${esc(it.place.name)}</h3>${it.summary ? `<p>${esc(it.summary)}</p>` : ''}</div>${parkHtml(it.place)}`;
         break;
       case 'drive':
-        html += `<a class="leg drive" href="${esc(dirUrl(it.from, it.to))}" target="_blank" rel="noopener" data-from="${esc(it.leg.from)}" data-to="${esc(it.leg.to)}"><span></span>${icon('car')}<span>${esc(it.text)}</span></a>`;
+        html += `<button class="leg drive" type="button" data-leg="${esc(it.leg.from)}>${esc(it.leg.to)}"><span></span>${icon('car')}<span>${esc(it.text)}</span></button>`;
         break;
       case 'go':
         html += `<div class="leg"><span></span>${icon(it.walk ? 'walk' : 'car')}<span>${esc(it.text)}</span></div>`;

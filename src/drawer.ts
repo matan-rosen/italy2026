@@ -1,0 +1,72 @@
+import { type Booking, type Leg, type Row, type Trip, dirUrl, mins, searchUrl } from './data';
+import { esc, STATUS, type Live } from './list';
+import { icon } from './icons';
+import type { RouteResult } from './routes';
+
+const btn = (href: string, label: string, sec = false) =>
+  href ? `<a class="${sec ? 'sec' : ''}" href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>` : '';
+
+const dl = (rows: [string, string][]) => {
+  const r = rows.filter(([, v]) => v);
+  return r.length ? `<dl>${r.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>` : '';
+};
+
+const head = (meta: string, title: string) =>
+  `<button class="x" type="button" data-close aria-label="Close">${icon('x')}</button><div class="meta">${esc(meta)}</div><h3>${esc(title)}</h3>`;
+
+const km = (k: number) => (k < 1 ? `${Math.round(k * 1000)} m` : `${Math.round(k)} km`);
+
+/** Details for one row of the plan. */
+export function rowDetails(trip: Trip, r: Row, live: Live, bookings: Map<string, Booking>): string {
+  const day = trip.days.find(d => d.n === +r.day);
+  const place = trip.places.get(r.place);
+  const meta = [day ? `${day.label} - Day ${day.n}` : '', r.time, place?.name].filter(Boolean).join(' · ');
+  const lv = live.get(r.id);
+  const how = r.go_mode === 'walk' ? 'on foot' : r.go_mode ? 'by car' : '';
+  const times = lv ? `${mins(lv.min)} · ${km(lv.km)}` : [r.go_time, r.go_dist].filter(Boolean).join(' · ');
+  const go = [times && `${times}${how ? ' ' + how : ''}`, r.go_note].filter(Boolean).join(', ');
+  const b = r.booking ? bookings.get(r.booking) : undefined;
+  let booking = '';
+  if (b) {
+    booking = `<div class="bk"><b>${esc(b.label)}</b>${b.details ? `<p>${esc(b.details)}</p>` : ''}</div>`;
+  } else if (r.booking) {
+    booking = '<p class="mute">Booking details show here once the bookings file is loaded on this phone.</p>';
+  }
+  return head(meta, r.title)
+    + `<span class="st s-${esc(r.status)}">${icon(r.kind)}${STATUS[r.status] ?? ''}</span>`
+    + (r.note ? `<p>${esc(r.note)}</p>` : '')
+    + (r.more ? `<p>${esc(r.more)}</p>` : '')
+    + dl([['Getting there', esc(go)], ['Hours', esc(r.hours)], ['Price', esc(r.price)],
+      ['Website', r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(new URL(r.url).hostname.replace(/^www\./, ''))}</a>` : '']])
+    + booking
+    + `<div class="links">${btn(searchUrl(r), 'Open in Google Maps')}`
+    + `<button class="sec" type="button" data-showmap="${esc(r.id)}">Show on map</button>`
+    + (b?.email ? btn(b.email, 'Confirmation email', true) : '')
+    + (b?.doc ? btn(b.doc, 'Ticket', true) : '')
+    + '</div>';
+}
+
+/** Details for a drive between two places. */
+export function legDetails(trip: Trip, leg: Leg, from: Row, to: Row, res: RouteResult | undefined): string {
+  const a = trip.places.get(leg.from)?.name ?? leg.from, b = trip.places.get(leg.to)?.name ?? leg.to;
+  const day = trip.days.find(d => d.n === +leg.dep_day);
+  const meta = [day ? `${day.label} - Day ${day.n}` : '', leg.dep_time && `leave ${leg.dep_time}`].filter(Boolean).join(' · ');
+  const csv = `${mins(+leg.min_est)} · ${leg.km_est} km`;
+  return head(meta, `${a} to ${b}`)
+    + dl([
+      ['Google now', res ? `${mins(res.min)} · ${km(res.km)}${Math.round(res.min) !== Math.round(res.staticMin) ? ` (${mins(res.staticMin)} without traffic)` : ''}` : ''],
+      ['No traffic', esc(csv) + ' <span class="mute">(checked 5 Dec)</span>'],
+    ])
+    + (leg.note ? `<p>${esc(leg.note)}</p>` : '')
+    + `<div class="links">${btn(dirUrl(from, to), 'Directions')}<button class="sec" type="button" data-showleg>Show on map</button></div>`;
+}
+
+/** Everything confirmed, from bookings.csv on this phone. */
+export function bookingsDetails(bookings: Map<string, Booking>): string {
+  const list = [...bookings.values()];
+  const body = list.length
+    ? `<ul class="bks">${list.map(b => `<li><b>${esc(b.label)}</b>${b.details ? `<p>${esc(b.details)}</p>` : ''}<div class="links">${btn(b.email, 'Email', true)}${btn(b.doc, 'Ticket', true)}</div></li>`).join('')}</ul>`
+      + '<div class="links"><button class="sec" type="button" data-loadbk>Load a new file</button><button class="sec" type="button" data-clearbk>Remove from this phone</button></div>'
+    : '<p>Load bookings.csv on this phone to see them. It stays on this phone only.</p><div class="links"><button type="button" data-loadbk>Load file</button></div>';
+  return head('From bookings.csv on this phone', 'Bookings') + body;
+}

@@ -29,7 +29,12 @@ export interface Booking { key: string; label: string; details: string; email: s
 
 export interface Raw {
   places: Place[]; stops: Omit<Row, 'idx'>[]; days: DaySum[]; legs: Leg[]; options: Option[];
+  /** when the server sent stops.csv (its Date header). Old when it came from the offline copy. */
+  sent?: Date | null;
 }
+
+/** One item of a checklist, from checklists.csv. */
+export interface Check { id: string; list: string; item: string; note: string }
 
 export const FILES = ['places', 'stops', 'days', 'legs', 'options'] as const;
 
@@ -45,17 +50,43 @@ export function parseCsv<T>(text: string): T[] {
 }
 
 export async function loadRaw(base: string): Promise<Raw> {
+  let sent: Date | null = null;
   const texts = await Promise.all(FILES.map(async f => {
     const res = await fetch(`${base}data/${f}.csv`, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`Could not load ${f}.csv (${res.status})`);
+    if (f === 'stops') { const d = new Date(res.headers.get('date') ?? ''); sent = isNaN(+d) ? null : d; }
     return res.text();
   }));
   const [places, stops, days, legs, options] = texts;
   return {
     places: parseCsv<Place>(places), stops: parseCsv<Omit<Row, 'idx'>>(stops), days: parseCsv<DaySum>(days),
-    legs: parseCsv<Leg>(legs), options: parseCsv<Option>(options),
+    legs: parseCsv<Leg>(legs), options: parseCsv<Option>(options), sent,
   };
 }
+
+/** The checklists. Not needed for the plan, so a failure leaves them empty. */
+export async function loadChecks(base: string): Promise<Check[]> {
+  try {
+    const res = await fetch(`${base}data/checklists.csv`, { cache: 'no-cache' });
+    return res.ok ? parseCsv<Check>(await res.text()).filter(c => c.id && c.list && c.item) : [];
+  } catch { return []; }
+}
+
+/** Small settings and ticks kept on this phone only. */
+const store = {
+  get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k: string, v: string | null) {
+    try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private mode: fine */ }
+  },
+};
+const TICKS_KEY = 'italy2026.checks';
+export function loadTicks(): Set<string> {
+  try { return new Set(JSON.parse(store.get(TICKS_KEY) || '[]')); } catch { return new Set(); }
+}
+export const saveTicks = (t: Set<string>) => store.set(TICKS_KEY, t.size ? JSON.stringify([...t]) : null);
+const DROPPED_KEY = 'italy2026.showDropped';
+export const loadShowDropped = () => store.get(DROPPED_KEY) === '1';
+export const saveShowDropped = (on: boolean) => store.set(DROPPED_KEY, on ? '1' : null);
 
 export interface Day { n: number; date: string; label: string; rows: Row[] }
 

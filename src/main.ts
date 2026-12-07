@@ -1,6 +1,7 @@
 import './style.css';
 import {
-  type Booking, type Trip, buildTrip, clearBookings, loadBookings, loadRaw, parseCsv, romeToday, saveBookings, searchUrl,
+  type Booking, type Check, type Trip, buildTrip, clearBookings, loadBookings, loadChecks, loadRaw, loadShowDropped, loadTicks,
+  parseCsv, romeToday, saveBookings, saveShowDropped, saveTicks, searchUrl,
 } from './data';
 import { buildItems, esc, renderList, STATUS, type Item, type Live } from './list';
 import { icon } from './icons';
@@ -9,6 +10,7 @@ import { initSheet } from './sheet';
 import { MAPS_KEY } from './config';
 import { buildPlan, liveTimes, loadRoutes, type Plan, type RouteResult } from './routes';
 import { bookingsDetails, legDetails, rowDetails } from './drawer';
+import { checklistsHtml, groupChecks, settingsHtml, tickCount } from './screens';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const listEl = $('#list'), card = $('#card'), msg = $('#msg'), drawer = $('#drawer'), whole = $('#whole');
@@ -26,16 +28,46 @@ let plan: Plan | null = null;
 let routes = new Map<string, RouteResult>();
 let live: Live = new Map();
 let bookings: Map<string, Booking> = loadBookings();
+let checks: Check[] = [];
+let ticks = loadTicks();
+let showDropped = loadShowDropped();
+let sent: Date | null = null;
+let routesDone = false;
 /** what the drawer shows, so it can be redrawn when live times arrive */
-let shown: { t: 'row'; id: string } | { t: 'leg'; id: string } | { t: 'bookings' } | null = null;
+let shown: { t: 'row'; id: string } | { t: 'leg'; id: string } | { t: 'bookings' } | { t: 'checks' } | { t: 'settings' } | null = null;
 
 const isPhone = () => sheet.isPhone();
 const inset = () => (isPhone() && !drawer.hidden ? drawer.offsetHeight : sheet.inset());
 
 function draw() {
   const n = bookings.size;
-  listEl.innerHTML = `<button class="leg bkline" type="button" data-bookings><span></span>${icon('activity')}<span>Bookings${n ? ` (${n})` : ''}</span></button>`
+  listEl.innerHTML = '<nav class="tools" aria-label="More">'
+    + `<button type="button" data-bookings>${icon('activity')}Bookings${n ? ` (${n})` : ''}</button>`
+    + `<button type="button" data-checklists>${icon('checks')}Checklists</button>`
+    + `<button type="button" data-settings>${icon('settings')}Settings</button></nav>`
     + renderList(items, open, sel);
+}
+
+function rebuild() {
+  const top = listEl.scrollTop;
+  items = buildItems(trip, today, live, showDropped);
+  draw();
+  listEl.scrollTop = top;
+}
+
+function settings() {
+  return settingsHtml({
+    source: location.host + import.meta.env.BASE_URL + 'data/',
+    sent, rows: items.filter(i => i.t === 'row').length, days: trip.days.length,
+    dropped: trip.all.filter(r => r.status === 'skip').length,
+    hasKey: !!MAPS_KEY, online: navigator.onLine,
+    routes: { done: routesDone, ok: plan ? [...plan.segs.keys()].filter(k => routes.has(k)).length : 0, total: plan?.segs.size ?? 0 },
+    bookings: bookings.size, showDropped, checks: ticks.size,
+  });
+}
+function openScreen(t: 'bookings' | 'checks' | 'settings') {
+  shown = { t };
+  openDrawer(t === 'bookings' ? bookingsDetails(bookings) : t === 'checks' ? checklistsHtml(checks, ticks) : settings());
 }
 
 /* ---------- drawer ---------- */
@@ -55,6 +87,7 @@ function redrawDrawer() {
   if (shown.t === 'row') { const r = trip.byId.get(shown.id); if (r) drawer.innerHTML = rowDetails(trip, r, live, bookings); }
   if (shown.t === 'leg') { const h = legHtml(shown.id); if (h) drawer.innerHTML = h; }
   if (shown.t === 'bookings') drawer.innerHTML = bookingsDetails(bookings);
+  if (shown.t === 'settings') drawer.innerHTML = settings();
 }
 
 function driveItem(id: string) {
@@ -143,7 +176,7 @@ listEl.addEventListener('click', e => {
     if (op) open.add(n); else open.delete(n);
     dt.setAttribute('aria-expanded', String(op));
     $(`#db${n}`).hidden = !op;
-    if (op) map?.setDay(n, true);
+    if (op && n) map?.setDay(n, true);
     return;
   }
   const row = t.closest<HTMLElement>('.row');
@@ -155,7 +188,9 @@ listEl.addEventListener('click', e => {
     openDrawer(legHtml(id));
     return;
   }
-  if (t.closest('[data-bookings]')) { shown = { t: 'bookings' }; openDrawer(bookingsDetails(bookings)); }
+  if (t.closest('[data-bookings]')) openScreen('bookings');
+  if (t.closest('[data-checklists]')) openScreen('checks');
+  if (t.closest('[data-settings]')) openScreen('settings');
 });
 listEl.addEventListener('pointerover', e => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('.row');
@@ -184,7 +219,35 @@ drawer.addEventListener('click', e => {
     return;
   }
   if (t.closest('[data-loadbk]')) { fileIn.value = ''; fileIn.click(); return; }
-  if (t.closest('[data-clearbk]')) { clearBookings(); bookings = new Map(); draw(); redrawDrawer(); }
+  if (t.closest('[data-clearbk]')) { clearBookings(); bookings = new Map(); draw(); redrawDrawer(); return; }
+  if (t.closest('[data-checklists]')) { openScreen('checks'); return; }
+  const clr = t.closest<HTMLElement>('[data-clearlist]');
+  if (clr) {
+    const name = clr.dataset.clearlist!;
+    for (const c of checks) if (c.list === name) ticks.delete(c.id);
+    saveTicks(ticks);
+    const top = drawer.scrollTop;
+    drawer.innerHTML = checklistsHtml(checks, ticks, name);
+    drawer.scrollTop = top;
+  }
+});
+drawer.addEventListener('change', e => {
+  const t = e.target as HTMLInputElement;
+  if (t.dataset.check) {
+    if (t.checked) ticks.add(t.dataset.check); else ticks.delete(t.dataset.check);
+    saveTicks(ticks);
+    const box = t.closest('details');
+    const list = groupChecks(checks).get(box?.dataset.list ?? '');
+    const cnt = box?.querySelector('.cnt');
+    if (list && cnt) cnt.textContent = tickCount(list, ticks);
+    return;
+  }
+  if ('dropped' in t.dataset) {
+    showDropped = t.checked;
+    saveShowDropped(showDropped);
+    if (showDropped) open.add(0);
+    rebuild();
+  }
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -238,8 +301,8 @@ async function startMap(todayN: number | null) {
 const net = $('#net');
 // When the map has not loaded, the message in its place already says so.
 const showNet = () => { net.hidden = navigator.onLine || !map; };
-addEventListener('online', showNet);
-addEventListener('offline', showNet);
+addEventListener('online', () => { showNet(); redrawDrawer(); });
+addEventListener('offline', () => { showNet(); redrawDrawer(); });
 showNet();
 
 function mapOffline(todayN: number | null) {
@@ -257,13 +320,16 @@ function mapOffline(todayN: number | null) {
 
 async function start() {
   try {
-    trip = buildTrip(await loadRaw(import.meta.env.BASE_URL));
+    const raw = await loadRaw(import.meta.env.BASE_URL);
+    sent = raw.sent ?? null;
+    trip = buildTrip(raw);
   } catch (err) {
     listEl.innerHTML = `<p class="pl">Could not load the plan. ${esc((err as Error).message)}</p>`;
     return;
   }
   today = romeToday();
-  items = buildItems(trip, today);
+  loadChecks(import.meta.env.BASE_URL).then(c => { checks = c; });
+  items = buildItems(trip, today, live, showDropped);
   open = new Set(items.flatMap(i => (i.t === 'day' && i.open ? [i.n] : [])));
   draw();
   const todayN = trip.days.find(d => d.date === today)?.n ?? null;
@@ -279,13 +345,10 @@ async function start() {
     loadRoutes(p, MAPS_KEY, res => {
       routes = res;
       live = liveTimes(p, res);
-      const top = listEl.scrollTop;
-      items = buildItems(trip, today, live);
-      draw();
-      listEl.scrollTop = top;
+      rebuild();
       map?.setRoutes(p, res);
       redrawDrawer();
-    });
+    }).finally(() => { routesDone = true; redrawDrawer(); });
   }
 }
 

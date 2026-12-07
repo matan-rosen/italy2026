@@ -68,5 +68,6 @@ export function bookingsDetails(bookings: Map<string, Booking>): string {
     ? `<ul class="bks">${list.map(b => `<li><b>${esc(b.label)}</b>${b.details ? `<p>${esc(b.details)}</p>` : ''}<div class="links">${btn(b.email, 'Email', true)}${btn(b.doc, 'Ticket', true)}</div></li>`).join('')}</ul>`
       + '<div class="links"><button class="sec" type="button" data-loadbk>Load a new file</button><button class="sec" type="button" data-clearbk>Remove from this phone</button></div>'
     : '<p>Load bookings.csv on this phone to see them. It stays on this phone only.</p><div class="links"><button type="button" data-loadbk>Load file</button></div>';
-  return head('From bookings.csv on this phone', 'Bookings') + body;
+  return `<button class="x" type="button" data-close aria-label="Close">${icon('x')}</button><h3>Bookings</h3>`
+    + '<p class="mute sub">From bookings.csv on this phone.</p>' + body;
 }

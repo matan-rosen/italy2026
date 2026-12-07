@@ -105,7 +105,6 @@ a.leg:hover span:last-child{text-decoration:underline}
 /* M2: drive lines and the bookings line are buttons that look like go lines */
 button.leg{width:100%;border:0;background:none;font:inherit;font-size:13px;text-align:left;cursor:pointer;min-height:32px}
 button.leg:hover span:last-child{text-decoration:underline}
-.bkline{padding-top:10px;padding-bottom:6px}
 .pin.park b{font:700 15px/1 Barlow,sans-serif}
 
 /* Whole trip, the only control on the map, shown while one day is on the map */
@@ -142,3 +141,33 @@ button.leg:hover span:last-child{text-decoration:underline}
 .drawer .links a,.drawer .links button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--paper);
  text-decoration:none;font:600 15px Barlow,sans-serif;border:0;cursor:pointer}
 .drawer .links .sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+/* P2: quiet links above Day 1 */
+.tools{display:flex;flex-wrap:wrap;gap:0 18px;padding:4px 20px 6px 82px}
+.tools button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0;border:0;background:none;color:var(--mute);font:500 14px Barlow,sans-serif;cursor:pointer}
+.tools button:hover{color:var(--ink);text-decoration:underline}
+.tools .ic{width:16px;height:16px}
+@media(max-width:600px){.tools{padding-left:20px}}
+
+/* the dropped rows, after Day 7 */
+.dropped .row b{color:var(--mute);font-weight:500}
+
+/* checklists and settings in the drawer */
+.drawer .sub{margin:0 0 6px;font-size:14px}
+.cl{border-top:1px solid var(--line)}
+.cl summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;cursor:pointer;font:600 18px/1.2 "Barlow Semi Condensed",sans-serif;list-style:none}
+.cl summary::-webkit-details-marker{display:none}
+.cl summary .cnt{font:500 14px Barlow,sans-serif;color:var(--mute);white-space:nowrap}
+.cl ul{list-style:none;margin:0;padding:0 0 4px}
+.cl label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:9px 0;cursor:pointer;align-items:start}
+.cl input,.sw input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink)}
+.cl b{display:block;font-weight:500;line-height:1.35}
+.cl small{display:block;color:var(--mute);font-size:14px;line-height:1.35;margin-top:2px}
+.cl input:checked+span b{color:var(--mute);text-decoration:line-through}
+.cl .clr{min-height:40px;margin:0 0 10px 36px;padding:0;border:0;background:none;color:var(--mute);font:500 14px Barlow,sans-serif;text-decoration:underline;cursor:pointer}
+.set{border-top:1px solid var(--line);padding:12px 0 14px}
+.set h4{margin:0 0 2px;font:600 18px/1.2 "Barlow Semi Condensed",sans-serif}
+.set p{margin:4px 0 0}
+.set .mute{font-size:14px;overflow-wrap:anywhere}
+.set .links{margin-top:10px}
+.sw{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px}

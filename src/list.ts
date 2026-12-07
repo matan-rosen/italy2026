@@ -13,7 +13,9 @@ export type Item =
   | { t: 'place'; day: number; place: Place; summary: string }
   | { t: 'drive'; day: number; leg: Leg; from: Row; to: Row; text: string }
   | { t: 'go'; day: number; row: Row; walk: boolean; text: string }
-  | { t: 'row'; day: number; row: Row; opts: Option[] };
+  | { t: 'row'; day: number; row: Row; opts: Option[] }
+  /** rows dropped from the plan, at the end of the list when Settings asks for them */
+  | { t: 'dropped'; rows: Row[] };
 
 /** Live times from the Routes API, keyed by row id (go lines) or "from>to" (drive lines). */
 export type Live = Map<string, { min: number; km: number }>;
@@ -29,7 +31,7 @@ const goKm = (s: string) => {
 const km = (k: number) => (k < 1 ? `${Math.round(k * 1000)} m` : `${Math.round(k)} km`);
 
 /** The whole list as a flat sequence, following the reference page. */
-export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map()): Item[] {
+export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map(), showDropped = false): Item[] {
   const todayN = trip.days.find(d => d.date === today)?.n ?? 0;
   const items: Item[] = [];
   let prevPlace: string | null = null;
@@ -85,6 +87,8 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
       if (hasCoords(r) && r.status !== 'opt') prevRow = r;
     }
   }
+  const dropped = trip.all.filter(r => r.status === 'skip');
+  if (showDropped && dropped.length) items.push({ t: 'dropped', rows: dropped });
   return items;
 }
 
@@ -138,6 +142,15 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null)
       case 'row':
         html += rowHtml(it.row, it.opts, sel);
         break;
+      case 'dropped': {
+        if (inDay) html += '</div></section>';
+        inDay = false;
+        // Section 0: dropped rows have no day.
+        const op = open.has(0);
+        html += `<section id="d0" class="day dropped"><header class="dh"><button class="dt" type="button" aria-expanded="${op}" aria-controls="db0" data-day="0">${icon('chev')}<span><h2>Dropped</h2><p>Not in the plan.</p></span></button></header>`
+          + `<div class="db" id="db0"${op ? '' : ' hidden'}>${it.rows.map(r => rowHtml(r, [], sel)).join('')}</div></section>`;
+        break;
+      }
     }
   }
   if (inDay) html += '</div></section>';

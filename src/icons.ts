@@ -1,6 +1,6 @@
 import {
   Plane, TrainFront, Car, BedDouble, Utensils, Coffee, Landmark, Church, Pyramid, TreePine,
-  MountainSnow, Waves, Milk, Ticket, Footprints, ChevronDown, SquareParking, X, MapPin,
+  MountainSnow, Waves, Milk, Ticket, Footprints, ChevronDown, SquareParking, X, MapPin, ListChecks, Settings,
   type IconNode,
 } from 'lucide';
 
@@ -9,7 +9,7 @@ const ICONS: Record<string, IconNode> = {
   plane: Plane, train: TrainFront, car: Car, bed: BedDouble, food: Utensils, cafe: Coffee,
   museum: Landmark, church: Church, ruins: Pyramid, market: TreePine, view: MountainSnow,
   spa: Waves, farm: Milk, activity: Ticket, walk: Footprints,
-  chev: ChevronDown, park: SquareParking, x: X, pin: MapPin,
+  chev: ChevronDown, park: SquareParking, x: X, pin: MapPin, checks: ListChecks, settings: Settings,
 };
 
 const attr = (a: Record<string, string | number | undefined>) =>

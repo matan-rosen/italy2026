@@ -109,3 +109,25 @@ describe('driving per day', () => {
     expect(renderList(items, new Set([4]), null)).toContain('238 km · 4 h 01 driving');
   });
 });
+
+describe('Booked and Paid under the time', () => {
+  const html = renderList(items, new Set([1, 2, 3, 4, 5, 6, 7]), null);
+  const row = (id: string) => html.slice(html.indexOf(`data-id="${id}"`), html.indexOf('</button>', html.indexOf(`data-id="${id}"`)));
+  it('a paid booking says Paid under the time, once', () => {
+    const r = row('r02');
+    expect(r).toContain('<span class="t">23:00<small class="pd">Paid</small></span>');
+    expect(r).not.toContain('s-booked');
+    expect(r).not.toContain('class="pr"');
+  });
+  it('a price with paid keeps the amount', () => {
+    const r = row('r41');
+    expect(r).toContain('<small class="pd">Paid</small>');
+    expect(r).toContain('<span class="pr">€100</span>');
+  });
+  it('a booking with no price says Booked', () => expect(row('r01')).toContain('<small class="pd">Booked</small>'));
+  it('other statuses keep their chip and no mark', () => {
+    const r = row('r09');
+    expect(r).toContain('class="tag s-opt"');
+    expect(r).not.toContain('class="pd"');
+  });
+});

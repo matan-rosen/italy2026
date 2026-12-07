@@ -109,6 +109,13 @@ export function paidState(r: Pick<Row, 'status' | 'price' | 'kind' | 'note' | 'm
   return { mark: paid ? 'Paid' : r.status === 'booked' ? 'Booked' : due ? 'To book' : '', price, due };
 }
 
+/** "Area. About €145, 9.0 from 472 reviews, breakfast. Notes", leaving out what the row does not have. */
+export function optText(o: Option): string {
+  const facts = [o.price_total && `About €${o.price_total}`, o.rating && `${o.rating} from ${o.reviews} reviews`,
+    o.breakfast === 'yes' && 'breakfast', o.free_cancellation === 'yes' && 'free cancellation'].filter(Boolean).join(', ');
+  return [o.area, facts, o.notes].filter(Boolean).join('. ');
+}
+
 function rowHtml(r: Row, opts: Option[], sel: string | null): string {
   const { mark, price, due } = paidState(r);
   const small = r.note || price
@@ -121,7 +128,7 @@ function rowHtml(r: Row, opts: Option[], sel: string | null): string {
     + `<span><b>${esc(r.title)}${chip}${r.edited ? '<span class="tag ed">Edited here</span>' : ''}</b>${small}</span></button>`;
   if (opts.length) {
     h += `<details class="opts"><summary>${opts.length} other hotel${opts.length > 1 ? 's' : ''} for this night</summary><ul>`
-      + opts.map(o => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.name)}</a> <span>${esc(o.area)}. About €${esc(o.price_total)}, ${esc(o.rating)} from ${esc(o.reviews)} reviews${o.breakfast === 'yes' ? ', breakfast' : ''}${o.free_cancellation === 'yes' ? ', free cancellation' : ''}. ${esc(o.notes)}</span></li>`).join('')
+      + opts.map(o => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.name)}</a> <span>${esc(optText(o))}</span></li>`).join('')
       + '</ul></details>';
   }
   return h;

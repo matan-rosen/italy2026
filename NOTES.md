@@ -15,7 +15,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Flight back: Wizz Air W4 6403, MXP T1 13:05 to TLV 18:00, Tue 22 Dec.
 
 **Not booked yet** (candidates in `data/options.csv`)
-- Night 3, Fri 18: Landhaus Am Gries, Via delle Palade 6, Lana (+39 333 546 3357, landhaus-lana.it). 12 min from LUMAGICA. Price and breakfast to check. Falkenstein in Naturno stays as the backup.
+- Night 3, Fri 18: Gruberhof Burgstall, a farm stay at Via Stazione 8, Postal (+39 333 821 2933, gruberhof-burgstall.it). 11 min from LUMAGICA. Price and breakfast to check. Falkenstein in Naturno stays as the backup.
 - Night 4, Sat 19: Hotel Venezia, Trento (about €134, price seen for Sun 20). Arrival about 21:00, after the Krampus in Riva.
 - Night 5, Sun 20: Casa Alla Lega, Arco (€144).
 - Night 6, Mon 21: a Milan hotel with parking, outside Area C, ideally on the north-west side toward MXP. Nothing picked yet.
@@ -63,7 +63,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - Trauttmansdorff Gardens are closed by day in December, so the plan uses the LUMAGICA evening light park there.
 - All copy: plain and short, no em dashes.
 - 6 Dec: the Krampus parade in Riva del Garda on Sat 19 at 18:00 is a must. Saturday now goes Renon, Bolzano, Riva, and the night stays in Trento, 50 min away. The Trento market moves to Sunday lunch.
-- 7 Dec: night 3 is Landhaus Am Gries in Lana, not Naturno. It is 12 min from LUMAGICA, and Saturday can leave at 8:40 for the earth pyramids (55 min). Lana at 13:20 stays optional, and there is no breakfast stop.
+- 7 Dec: night 3 is Gruberhof Burgstall in Postal, not Naturno. Landhaus Am Gries in Lana was the first pick, but it asks for two nights minimum. Gruberhof is 11 min from LUMAGICA, and Saturday leaves at 8:40 for the earth pyramids (about 50 min). Lana at 13:20 stays optional, and there is no breakfast stop.
 
 ## 4. Drive times
 
@@ -103,7 +103,7 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Fri 18 | 18:00 | Walk Via Portici |  | Free |  |
 | Fri 18 | 18:30 | Merano Christmas market | 26 Nov to 6 Jan. Fri 10:00-20:00, food stalls to 22:30 | Free | https://www.sudtirol.com/en/christmas-markets/merano.htm |
 | Fri 18 | 19:30 | LUMAGICA light park, Trauttmansdorff Gardens | Daily 16:30-21:00 | €19.90 online | https://lumagica.com |
-| Fri 18 | 21:15 | Landhaus Am Gries, Lana |  | To check | http://www.landhaus-lana.it/ |
+| Fri 18 | 21:15 | Gruberhof Burgstall, Postal |  | To check | http://www.gruberhof-burgstall.it/ |
 | Sat 19 | 09:40 | Earth pyramids of Longomoso | Open all hours | Free | https://erdpyramiden.it/ |
 | Sat 19 | 11:00 | Ötzi museum | Tue-Sun 10:00-18:00 |  | https://www.iceman.it |
 | Sat 19 | 12:30 | Bolzano Christmas market | Daily 10:00-19:00 | Free |  |
@@ -156,7 +156,7 @@ Matan added places to the list. Each is now in `stops.csv`:
 | Ronzo-Chienis, Aspettando il Natale | r57 | Sat 19, optional: Sat 19 only, 16:30 to 20:30, lantern walk 17:30. Too tight with Riva at 18:00 |
 | Santuario di San Romedio | r49 | Fri 18 at 10:45, after Cles. Lana becomes optional to make room |
 | Tappeinerweg, Waalweg di Lagundo | r50, r51 | Fri 18, optional walks: dark by 16:40 |
-| Piramidi di Terra di Longomoso | r52 | Sat 19 at 9:40, by car from Lana |
+| Piramidi di Terra di Longomoso | r52 | Sat 19 at 9:40, by car from Postal |
 | A. Loacker AG, Auna di Sotto | r54 | Closed on Saturdays, so the Loacker Café on Waltherplatz instead, Sat 19 at 13:30 |
 | Chocolate & more by Loacker, Bolzano (asked for on 6 Dec) | r63 | Sat 19 at 14:00, when it opens after lunch, then leave for Riva at 14:30 |
 | Funivia Renon, at sunset | r53 | Sat 19, optional: sunset clashes with the drive to Riva |

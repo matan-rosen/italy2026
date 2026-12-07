@@ -15,7 +15,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Flight back: Wizz Air W4 6403, MXP T1 13:05 to TLV 18:00, Tue 22 Dec.
 
 **Not booked yet** (candidates in `data/options.csv`)
-- Night 3, Fri 18: Gasthof Falkenstein in Naturno (about €145, price seen for Sat 19), or Merano.
+- Night 3, Fri 18: Landhaus Am Gries, Via delle Palade 6, Lana (+39 333 546 3357, landhaus-lana.it). 12 min from LUMAGICA. Price and breakfast to check. Falkenstein in Naturno stays as the backup.
 - Night 4, Sat 19: Hotel Venezia, Trento (about €134, price seen for Sun 20). Arrival about 21:00, after the Krampus in Riva.
 - Night 5, Sun 20: Casa Alla Lega, Arco (€144).
 - Night 6, Mon 21: a Milan hotel with parking, outside Area C, ideally on the north-west side toward MXP. Nothing picked yet.
@@ -27,11 +27,11 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Sled ride (Thu 17): call +39 348 487 6411 to check it runs.
 - Ossana (Thu 17): is the Castel San Michele market open that day?
 - Cercen dairy (Fri 18): mornings 8:00 to 12:00 in December.
-- Alpin Bob (Fri 18): the winter schedule seen was for 2025/26, Fri to Sun 11:00 to 16:30.
+- Alpin Bob (Fri 18): the winter schedule seen was for 2025/26, Fri to Sun 11:00 to 16:30. No 2026/27 hours found on 7 Dec. Merano 2000 itself opens for the season on 4 Dec 2026.
 - Ötzi museum (Sat 19): Google lists Tue-Sun 10:00 to 18:00.
 - Krampus parade in Riva del Garda (Sat 19, 18:00): the exact square. Ask the Riva tourist office.
 - MUSE (Sun 20): book a time slot on muse.it.
-- San Romedio (Fri 18): the road from Sanzeno to the car park below the sanctuary is open in winter.
+- San Romedio (Fri 18): open daily 9:00 to 17:30 from October to April, and the path through the rock is closed in winter. Still unclear whether the road from Sanzeno to the car park below the sanctuary is open to cars in winter.
 - Road status the day before: Passo del Tonale (Thu 17), Passo Palade (Fri 18).
 - Car: winter tyres or chains in the boot.
 
@@ -63,6 +63,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - Trauttmansdorff Gardens are closed by day in December, so the plan uses the LUMAGICA evening light park there.
 - All copy: plain and short, no em dashes.
 - 6 Dec: the Krampus parade in Riva del Garda on Sat 19 at 18:00 is a must. Saturday now goes Renon, Bolzano, Riva, and the night stays in Trento, 50 min away. The Trento market moves to Sunday lunch.
+- 7 Dec: night 3 is Landhaus Am Gries in Lana, not Naturno. It is 12 min from LUMAGICA, and Saturday can leave at 8:40 for the earth pyramids (55 min). Lana at 13:20 stays optional, and there is no breakfast stop.
 
 ## 4. Drive times
 
@@ -95,14 +96,14 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Fri 18 | 12:05 | Parkplatz Wasserfall von St. Felix | Open 24 hours |  |  |
 | Fri 18 | 12:10 | Cascata di Tret | Open all hours | Free |  |
 | Fri 18 | 13:20 | Polvere di Stelle | Fri-Sun 10:00-19:30 | Free |  |
-| Fri 18 | 13:40 | Merano 2000 cable car and Alpin Bob | Cable car 9:00-17:30, Alpin Bob Fri-Sun 11:00-16:30 | Cable car €27 return, Alpin Bob €6 a ride (2025/26 prices) | https://meran2000.com |
+| Fri 18 | 13:40 | Merano 2000 cable car and Alpin Bob | Season from 4 Dec 2026. Cable car 9:00-17:30, Alpin Bob Fri-Sun 11:00-16:30 (2025/26) | Cable car €27 return, Alpin Bob €6 a ride (2025/26 prices) | https://meran2000.com |
 | Fri 18 | 16:00 | Terme Merano | Daily 9:00-21:00 | €19 for 2 h, €30 with sauna (weekday price) | https://www.termemerano.it |
 | Fri 18 |  | Walk the Tappeinerweg | Open all hours | Free |  |
 | Fri 18 |  | Waalweg Lagundo | Open all hours | Free |  |
 | Fri 18 | 18:00 | Walk Via Portici |  | Free |  |
-| Fri 18 | 18:30 | Merano Christmas market | Daily | Free |  |
+| Fri 18 | 18:30 | Merano Christmas market | 26 Nov to 6 Jan. Fri 10:00-20:00, food stalls to 22:30 | Free | https://www.sudtirol.com/en/christmas-markets/merano.htm |
 | Fri 18 | 19:30 | LUMAGICA light park, Trauttmansdorff Gardens | Daily 16:30-21:00 | €19.90 online | https://lumagica.com |
-| Fri 18 | 21:30 | Gasthof Falkenstein, Naturno |  | about €145 | https://www.booking.com/hotel/it/gasthof-falkenstein.html |
+| Fri 18 | 21:15 | Landhaus Am Gries, Lana |  | To check | http://www.landhaus-lana.it/ |
 | Sat 19 | 09:40 | Earth pyramids of Longomoso | Open all hours | Free | https://erdpyramiden.it/ |
 | Sat 19 | 11:00 | Ötzi museum | Tue-Sun 10:00-18:00 |  | https://www.iceman.it |
 | Sat 19 | 12:30 | Bolzano Christmas market | Daily 10:00-19:00 | Free |  |
@@ -155,7 +156,7 @@ Matan added places to the list. Each is now in `stops.csv`:
 | Ronzo-Chienis, Aspettando il Natale | r57 | Sat 19, optional: Sat 19 only, 16:30 to 20:30, lantern walk 17:30. Too tight with Riva at 18:00 |
 | Santuario di San Romedio | r49 | Fri 18 at 10:45, after Cles. Lana becomes optional to make room |
 | Tappeinerweg, Waalweg di Lagundo | r50, r51 | Fri 18, optional walks: dark by 16:40 |
-| Piramidi di Terra di Longomoso | r52 | Sat 19 at 9:40, by car from Naturno |
+| Piramidi di Terra di Longomoso | r52 | Sat 19 at 9:40, by car from Lana |
 | A. Loacker AG, Auna di Sotto | r54 | Closed on Saturdays, so the Loacker Café on Waltherplatz instead, Sat 19 at 13:30 |
 | Chocolate & more by Loacker, Bolzano (asked for on 6 Dec) | r63 | Sat 19 at 14:00, when it opens after lunch, then leave for Riva at 14:30 |
 | Funivia Renon, at sunset | r53 | Sat 19, optional: sunset clashes with the drive to Riva |

@@ -47,12 +47,12 @@ describe('acceptance 2: today', () => {
 });
 
 describe('acceptance 3: Day 3 route', () => {
-  it('goes from Kaiserkrone through the driving stops to Falkenstein', () => {
+  it('goes from Kaiserkrone through the driving stops to Landhaus Am Gries', () => {
     expect(dayPoints(trip, 3).map(r => r.title)).toEqual([
       'Kaiserkrone Chalet & Spa, Dimaro', 'Caseificio Sociale Presanella', 'Caseificio Cercen',
       'Lake view terrace, Cles', 'Santuario di San Romedio', 'Parkplatz Wasserfall von St. Felix',
       'Merano 2000 cable car and Alpin Bob', 'Terme Merano', 'LUMAGICA light park, Trauttmansdorff Gardens',
-      'Gasthof Falkenstein, Naturno',
+      'Landhaus Am Gries, Lana',
     ]);
   });
 });
@@ -78,7 +78,7 @@ describe('parity with the reference page', () => {
   it('lists the same hotel options', () => {
     const opts = Object.fromEntries(items.flatMap(i => (i.t === 'row' && i.opts.length ? [[i.row.id, i.opts.map(o => o.name)]] : [])));
     expect(opts).toEqual({
-      r12: ['Bad Kochenmoos', 'Garni Birkenau', "Martinerhof's Brauhotel", 'Gasthof Innerwalten'],
+      r12: ['Gasthof Falkenstein', 'Bad Kochenmoos', 'Garni Birkenau', "Martinerhof's Brauhotel", 'Gasthof Innerwalten'],
       r18: ['Hotel Garni Villa Fontana'],
       r23: ['Hotel Olivo', 'On The Rock'],
     });
@@ -103,10 +103,10 @@ describe('driving per day', () => {
   });
   it('leaves out walks and optional side trips', () => {
     // Sat 19: Naturno 65, Renon down 20, Bolzano to Riva 105, Riva to Trento 48. No Bressanone or Reinbach.
-    expect(Math.round(day(4).km)).toBe(238);
+    expect(Math.round(day(4).km)).toBe(221);
   });
   it('shows the total in the day header', () => {
-    expect(renderList(items, new Set([4]), null)).toContain('238 km · 4 h 01 driving');
+    expect(renderList(items, new Set([4]), null)).toContain('221 km · 3 h 46 driving');
   });
 });
 

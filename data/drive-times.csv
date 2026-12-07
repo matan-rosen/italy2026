@@ -15,7 +15,6 @@ ref,"Lake view terrace, Cles","Polvere di Stelle market, Lana (direct, for refer
 lan-mer,"Polvere di Stelle market, Lana",Merano 2000 valley station,3,12:50,car,10.8,14,16 to 26 min,2026-12-05
 r11,Merano 2000 valley station,Terme Merano,3,15:50,car,4.4,9,,2026-12-05
 r46,Terme Merano,Trauttmansdorff (LUMAGICA),3,19:20,car,3.8,7,,2026-12-05
-r12,Trauttmansdorff,"Gasthof Falkenstein, Naturno",3,21:00,car,22.7,27,,2026-12-05
 r16,Bolzano market,Bressanone market (option),4,,car,42.1,41,,2026-12-05
 r17,Bolzano market,Ortisei market (option),4,,car,36.5,44,,2026-12-05
 r20,"Hotel Venezia, Trento",Rango market (option),5,,car,37.1,47,,2026-12-05
@@ -27,8 +26,6 @@ mil-mxp,Milan centre,Malpensa T1,7,09:15,car,51.5,53,45 min to 1 h 20,2026-12-05
 r49,"Lake view terrace, Cles",Santuario di San Romedio,3,10:20,car,12.9,22,23 min,2026-12-06
 vds-tret,Santuario di San Romedio,Parkplatz Wasserfall von St. Felix,3,11:15,car,23.2,34,36 min,2026-12-06
 ref-tret-m2000,Parkplatz Wasserfall von St. Felix,"Merano 2000 valley station (direct, without Lana)",3,12:45,car,35.3,46,49 min,2026-12-06
-mer-ren,"Gasthof Falkenstein, Naturno","Erdpyramiden Parkplatz, Renon",4,08:30,car,64.8,70,1 h 08,2026-12-06
-r51,"Gasthof Falkenstein, Naturno",Waalweg Lagundo (option),4,08:30,car,9.4,15,14 min,2026-12-06
 ren-boz,"Erdpyramiden Parkplatz, Renon","Ötzi museum, Bolzano",4,10:15,car,19.8,34,36 min,2026-12-06
 r15,Ötzi museum,Waltherplatz,4,12:15,walk,0.5,7,,2026-12-06
 r53,Waltherplatz,Renon cable car valley station (option),4,16:00,walk,0.9,13,,2026-12-06
@@ -46,3 +43,6 @@ r61,"Casa Alla Lega, Arco",Canale di Tenno,6,08:45,car,12.8,25,26 min,2026-12-06
 r62,Canale di Tenno,Varone waterfall,6,09:45,car,7.3,13,13 min,2026-12-06
 arc-ver,Varone waterfall,"Verona market, Cortile Mercato Vecchio",6,10:50,car,93.5,86,1 h 34,2026-12-06
 r50,Via Portici,Tappeinerweg (option),3,17:00,walk,0.9,15,,2026-12-06
+r12,Trauttmansdorff,"Landhaus Am Gries, Lana",3,21:00,car,7.8,12,12 min,2026-12-07
+mer-ren,"Landhaus Am Gries, Lana","Earth pyramids, Renon",4,08:40,car,48.0,55,54 min,2026-12-07
+r51,"Landhaus Am Gries, Lana",Waalweg Lagundo (option),4,08:30,car,13.9,16,14 min,2026-12-07

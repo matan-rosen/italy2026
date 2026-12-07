@@ -26,11 +26,14 @@ mil-mxp,Milan centre,Malpensa T1,7,09:15,car,51.5,53,45 min to 1 h 20,2026-12-05
 r49,"Lake view terrace, Cles",Santuario di San Romedio,3,10:20,car,12.9,22,23 min,2026-12-06
 vds-tret,Santuario di San Romedio,Parkplatz Wasserfall von St. Felix,3,11:15,car,23.2,34,36 min,2026-12-06
 ref-tret-m2000,Parkplatz Wasserfall von St. Felix,"Merano 2000 valley station (direct, without Lana)",3,12:45,car,35.3,46,49 min,2026-12-06
-ren-boz,"Erdpyramiden Parkplatz, Renon","Ötzi museum, Bolzano",4,10:15,car,19.8,34,36 min,2026-12-06
+ren-sop,"Earth pyramids, Renon",Parcheggio Soprabolzano,4,10:20,car,9.2,13,14 min,2026-12-07
+sop-walk,Parcheggio Soprabolzano,"Renon cable car, Soprabolzano",4,10:34,walk,0.4,6,,2026-12-07
+r14,"Renon cable car, Bolzano valley station",Ötzi museum,4,10:58,walk,1.2,17,,2026-12-07
 r15,Ötzi museum,Waltherplatz,4,12:15,walk,0.5,7,,2026-12-06
 r53,Waltherplatz,Renon cable car valley station (option),4,16:00,walk,0.9,13,,2026-12-06
 r55,Waltherplatz,"Reinbach waterfalls, Campo Tures (option)",4,14:30,car,89.5,87,1 h 27,2026-12-06
-boz-riv,"Waltherplatz, Bolzano",Parkplatz Riva Centro,4,14:30,car,105.1,86,1 h 32,2026-12-06
+r65,Chocolate & more by Loacker,"Renon cable car, Bolzano valley station",4,14:10,walk,1.2,16,,2026-12-07
+sop-riv,Parcheggio Soprabolzano,Parkplatz Riva Centro,4,14:50,car,127.1,112,1 h 54,2026-12-07
 r57,"Waltherplatz, Bolzano",Ronzo-Chienis (option),4,14:30,car,91.9,83,1 h 22,2026-12-06
 ronzo-riva,Ronzo-Chienis,Parkplatz Riva Centro,4,17:15,car,21.7,35,37 min,2026-12-06
 riv-tre,Parkplatz Riva Centro,"Hotel Venezia, Trento",4,20:00,car,47.9,51,49 min,2026-12-06

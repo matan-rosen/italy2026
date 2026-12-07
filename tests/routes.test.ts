@@ -83,8 +83,13 @@ describe('optional rows are side trips', () => {
   it('the Krampus hop starts at the lakefront, not at Ronzo-Chienis', () => {
     expect(plan.segs.get(plan.go.get('r56')!)!.from.id).toBe('r25');
   });
-  it('the drive to Riva leaves from the chocolate shop, not from an optional waterfall', () => {
-    expect(plan.segs.get(plan.drive.get('boz>riv')!)!.from.id).toBe('r63');
+  it('the drive to Riva leaves from the car park, not from an optional waterfall', () => {
+    expect(plan.segs.get(plan.drive.get('sop>riv')!)!.from.id).toBe('r66');
+  });
+  it('cable car hops get no road route', () => {
+    expect(plan.go.has('r53')).toBe(false);
+    expect(plan.go.has('r66')).toBe(false);
+    expect(plan.go.has('r14')).toBe(true);
   });
   it('the drive on from Lana still starts at Lana, the optional place itself', () => {
     expect(plan.segs.get(plan.drive.get('lan>mer')!)!.from.id).toBe('r09');

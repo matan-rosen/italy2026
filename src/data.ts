@@ -150,9 +150,9 @@ export function buildTrip(raw: Raw, edits: Edits = EMPTY_EDITS): Trip {
 export const hasCoords = (r: { lat: string; lng: string }) => r.lat !== '' && r.lng !== '' && !isNaN(+r.lat) && !isNaN(+r.lng);
 export const ll = (r: { lat: string; lng: string }) => `${r.lat},${r.lng}`;
 
-/** Rows that the day's drive goes through: booked, list or sugg, with coordinates, not reached on foot. */
+/** Rows that the day's drive goes through: booked, list or sugg, with coordinates, not reached on foot or by cable car. */
 export const isDrivingStop = (r: Row) =>
-  (r.status === 'booked' || r.status === 'list' || r.status === 'sugg') && hasCoords(r) && r.go_mode !== 'walk';
+  (r.status === 'booked' || r.status === 'list' || r.status === 'sugg') && hasCoords(r) && r.go_mode !== 'walk' && r.go_mode !== 'cable';
 
 /** The bed of the night before day n: the last bed row of the previous day that is on the route. */
 export function prevBed(trip: Trip, n: number): Row | undefined {

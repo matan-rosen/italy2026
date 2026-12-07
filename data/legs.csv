@@ -7,8 +7,8 @@ vds,tret,3,11:30,drive,From San Romedio up the Val di Non to St. Felix,23,34
 tret,lan,3,12:50,drive,"Over Passo Palade to Lana (check road status). Lana is optional: skip it and drive straight to the Merano 2000 valley station, 49 min",25,32
 lan,mer,3,13:20,drive,To the Merano 2000 valley station. Google expects up to 25 min at midday,11,14
 mer,ren,4,08:40,drive,From Postal past Bolzano and up the Renon road to the car park at Plattl. Google expects about 48 min on a Saturday morning,45,50
-ren,boz,4,10:20,drive,Down the Renon road into Bolzano. Park at Bozen Mitte or the Walther Square garage,20,34
-boz,riv,4,14:30,drive,"A22 south to Rovereto Sud, then the SS240 via Mori and Nago. Google expects about 1 h 30 on a Saturday afternoon. Leave by 14:30 for the 18:00 parade",105,86
+ren,sop,4,10:20,drive,Across the Renon plateau to the car park by the cable car upper station,9,14
+sop,riv,4,14:50,drive,"Down the Renon road into Bolzano, then the A22 south to Rovereto Sud and the SS240 via Mori and Nago. Google expects about 1 h 55 on a Saturday afternoon. Leave by 14:50 for the 18:00 parade",127,112
 riv,tre,4,20:15,drive,"Via Arco and Vezzano to Trento, about 50 min in the dark",48,51
 tre,rov,5,13:15,drive,A22 south to Rovereto Nord,27,29
 rov,arc,5,16:45,drive,SS240 via Mori and Nago. Google expects about 40 min on a Sunday afternoon,27,38

@@ -21,8 +21,8 @@ export function rowDetails(trip: Trip, r: Row, live: Live, bookings: Map<string,
   const day = trip.days.find(d => d.n === +r.day);
   const place = trip.places.get(r.place);
   const meta = [day ? `${day.label} - Day ${day.n}` : '', r.time, place?.name].filter(Boolean).join(' · ');
-  const lv = live.get(r.id);
-  const how = r.go_mode === 'walk' ? 'on foot' : r.go_mode ? 'by car' : '';
+  const lv = r.go_mode === 'cable' ? undefined : live.get(r.id);
+  const how = r.go_mode === 'walk' ? 'on foot' : r.go_mode === 'cable' ? 'by cable car' : r.go_mode ? 'by car' : '';
   const times = lv ? `${mins(lv.min)} · ${km(lv.km)}` : [r.go_time, r.go_dist].filter(Boolean).join(' · ');
   const go = [times && `${times}${how ? ' ' + how : ''}`, r.go_note].filter(Boolean).join(', ');
   const b = r.booking ? bookings.get(r.booking) : undefined;

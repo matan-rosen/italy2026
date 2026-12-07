@@ -12,7 +12,7 @@ export type Item =
   | { t: 'day'; n: number; label: string; date: string; today: boolean; open: boolean; gm: string; km: number; min: number }
   | { t: 'place'; day: number; place: Place; summary: string }
   | { t: 'drive'; day: number; leg: Leg; from: Row; to: Row; text: string }
-  | { t: 'go'; day: number; row: Row; walk: boolean; text: string }
+  | { t: 'go'; day: number; row: Row; walk: boolean; cable: boolean; text: string }
   | { t: 'row'; day: number; row: Row; opts: Option[] }
   /** rows dropped from the plan, at the end of the list when Settings asks for them */
   | { t: 'dropped'; rows: Row[] };
@@ -47,6 +47,7 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
     items.push(day);
     let cur: string | null = null;
     let afterLeg = false;
+    const seen = new Set<string>();
     for (const r of d.rows) {
       if (r.place !== cur) {
         if (prevPlace && r.place !== prevPlace) {
@@ -65,17 +66,20 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
         }
         const place = trip.places.get(r.place);
         if (place) {
-          const s = trip.sums.find(x => x.place === r.place && +x.day === d.n);
+          // A place visited twice in a day (out and back) shows its summary the first time only.
+          const s = seen.has(r.place) ? undefined : trip.sums.find(x => x.place === r.place && +x.day === d.n);
           items.push({ t: 'place', day: d.n, place, summary: s?.summary ?? '' });
+          seen.add(r.place);
         }
         cur = r.place;
       }
-      const lv = live.get(r.id);
+      const cable = r.go_mode === 'cable';
+      const lv = cable ? undefined : live.get(r.id);
       const hop = lv ? `${mins(lv.min)} · ${km(lv.km)}` : [r.go_time, r.go_dist].filter(Boolean).join(' · ');
       if (hop && !afterLeg) {
-        items.push({ t: 'go', day: d.n, row: r, walk: r.go_mode === 'walk', text: hop });
-        // The day's driving: drive lines and car go lines of the main plan, not optional side trips.
-        if (r.go_mode !== 'walk' && r.status !== 'opt') {
+        items.push({ t: 'go', day: d.n, row: r, walk: r.go_mode === 'walk', cable, text: hop });
+        // The day's driving: drive lines and car go lines of the main plan, not walks, cable cars or optional side trips.
+        if (r.go_mode !== 'walk' && !cable && r.status !== 'opt') {
           day.km += lv ? lv.km : goKm(r.go_dist);
           day.min += lv ? lv.min : parseMins(r.go_time);
         }
@@ -161,7 +165,7 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null)
         html += `<button class="leg drive" type="button" data-leg="${esc(it.leg.from)}>${esc(it.leg.to)}"><span></span>${icon('car')}<span>${esc(it.text)}</span></button>`;
         break;
       case 'go':
-        html += `<div class="leg"><span></span>${icon(it.walk ? 'walk' : 'car')}<span>${esc(it.text)}</span></div>`;
+        html += `<div class="leg"><span></span>${icon(it.walk ? 'walk' : it.cable ? 'cable' : 'car')}<span>${esc(it.text)}</span></div>`;
         break;
       case 'row':
         html += rowHtml(it.row, it.opts, sel);

@@ -12,10 +12,10 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Night 1, Wed 16: Villa dei Ricordi, Mozzate. Self check-in about midnight.
 - Night 2, Thu 17: Kaiserkrone Chalet & Spa, Dimaro. Late check-in 21:00 to 22:00, no breakfast.
 - Sled ride, Thu 17 at 16:00: Agritur Bontempelli, Pellizzano.
+- Night 3, Fri 18: Gruberhof Burgstall, a farm stay at Via Stazione 8, Postal (+39 333 821 2933, gruberhof-burgstall.it). Pay at the farm. Ask whether breakfast is included.
 - Flight back: Wizz Air W4 6403, MXP T1 13:05 to TLV 18:00, Tue 22 Dec.
 
 **Not booked yet** (candidates in `data/options.csv`)
-- Night 3, Fri 18: Gruberhof Burgstall, a farm stay at Via Stazione 8, Postal (+39 333 821 2933, gruberhof-burgstall.it). 11 min from LUMAGICA. Price and breakfast to check. Falkenstein in Naturno stays as the backup.
 - Night 4, Sat 19: Hotel Venezia, Trento (about €134, price seen for Sun 20). Arrival about 21:00, after the Krampus in Riva.
 - Night 5, Sun 20: Casa Alla Lega, Arco (€144).
 - Night 6, Mon 21: a Milan hotel with parking, outside Area C, ideally on the north-west side toward MXP. Nothing picked yet.
@@ -28,7 +28,9 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Ossana (Thu 17): is the Castel San Michele market open that day?
 - Cercen dairy (Fri 18): mornings 8:00 to 12:00 in December.
 - Alpin Bob (Fri 18): the winter schedule seen was for 2025/26, Fri to Sun 11:00 to 16:30. No 2026/27 hours found on 7 Dec. Merano 2000 itself opens for the season on 4 Dec 2026.
-- Ötzi museum (Sat 19): Google lists Tue-Sun 10:00 to 18:00.
+- Ötzi museum (Sat 19): Google lists Tue-Sun 10:00 to 18:00. Adults €13.
+- Soprabolzano car park (Sat 19): whether it costs anything. No source found on 7 Dec.
+- Renon cable car (Sat 19): €8 single, €13 return (2025 fares). Check the 2026 fare at the station.
 - Krampus parade in Riva del Garda (Sat 19, 18:00): the exact square. Ask the Riva tourist office.
 - MUSE (Sun 20): book a time slot on muse.it.
 - San Romedio (Fri 18): open daily 9:00 to 17:30 from October to April, and the path through the rock is closed in winter. Still unclear whether the road from Sanzeno to the car park below the sanctuary is open to cars in winter.
@@ -63,7 +65,8 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - Trauttmansdorff Gardens are closed by day in December, so the plan uses the LUMAGICA evening light park there.
 - All copy: plain and short, no em dashes.
 - 6 Dec: the Krampus parade in Riva del Garda on Sat 19 at 18:00 is a must. Saturday now goes Renon, Bolzano, Riva, and the night stays in Trento, 50 min away. The Trento market moves to Sunday lunch.
-- 7 Dec: night 3 is Gruberhof Burgstall in Postal, not Naturno. Landhaus Am Gries in Lana was the first pick, but it asks for two nights minimum. Gruberhof is 11 min from LUMAGICA, and Saturday leaves at 8:40 for the earth pyramids (about 50 min). Lana at 13:20 stays optional, and there is no breakfast stop.
+- 7 Dec: night 3 is Gruberhof Burgstall in Postal, not Naturno. Landhaus Am Gries in Lana was the first pick, but it asks for two nights minimum. Gruberhof is 11 min from LUMAGICA, and Saturday leaves at 8:40 for the earth pyramids (about 50 min). Booked the same day, pay at the farm. Lana at 13:20 stays optional, and there is no breakfast stop.
+- 7 Dec: Sat 19 goes by cable car. After the earth pyramids, park at Soprabolzano, ride the Renon cable car down to Bolzano for Ötzi, the market and Loacker, ride back up at about 14:25, then drive to Riva (1 h 55). A. Loacker AG is closed on Saturdays, so the Loacker Café on Waltherplatz stands in for it. Riva is reached about 16:50, after sunset.
 
 ## 4. Drive times
 
@@ -103,17 +106,18 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Fri 18 | 18:00 | Walk Via Portici |  | Free |  |
 | Fri 18 | 18:30 | Merano Christmas market | 26 Nov to 6 Jan. Fri 10:00-20:00, food stalls to 22:30 | Free | https://www.sudtirol.com/en/christmas-markets/merano.htm |
 | Fri 18 | 19:30 | LUMAGICA light park, Trauttmansdorff Gardens | Daily 16:30-21:00 | €19.90 online | https://lumagica.com |
-| Fri 18 | 21:15 | Gruberhof Burgstall, Postal |  | To check | http://www.gruberhof-burgstall.it/ |
+| Fri 18 | 21:15 | Gruberhof Burgstall, Postal (booked) |  | Pay at the farm | http://www.gruberhof-burgstall.it/ |
 | Sat 19 | 09:40 | Earth pyramids of Longomoso | Open all hours | Free | https://erdpyramiden.it/ |
-| Sat 19 | 11:00 | Ötzi museum | Tue-Sun 10:00-18:00 |  | https://www.iceman.it |
-| Sat 19 | 12:30 | Bolzano Christmas market | Daily 10:00-19:00 | Free |  |
-| Sat 19 |  | Renon cable car at sunset | Sat 7:00-21:48 |  | https://www.ritten.com |
+| Sat 19 | 10:40 | Renon cable car down, Soprabolzano | Sat 6:30-22:45 at the top, 7:02-21:48 at the bottom | €13 return, €8 single (2025 fares) | https://www.ritten.com/en/1203-cablecar |
+| Sat 19 | 11:15 | Ötzi museum | Tue-Sun 10:00-18:00 | €13 | https://www.iceman.it |
+| Sat 19 | 12:40 | Bolzano Christmas market | Daily 10:00-19:00 | Free |  |
 | Sat 19 | 13:30 | Loacker Café, Waltherplatz | Sat 7:30-19:00 |  | https://www.loacker.com/int/en/experience-loacker/loacker-cafe/loacker-cafes/loacker-cafe-bolzano-piazza-walther |
 | Sat 19 | 14:00 | Chocolate & more by Loacker | Sat 9:00-12:30, 14:00-17:00 |  | http://www.loacker.com/ |
+| Sat 19 | 14:25 | Renon cable car back up | Cars every 4 min, 12 min | Return ticket |  |
 | Sat 19 |  | Bressanone market | Fri-Sun 10:00-19:00 | Free |  |
 | Sat 19 |  | Ortisei market |  | Free |  |
 | Sat 19 |  | Reinbach waterfalls, Campo Tures | Open all hours | Free | https://www.ahrntal.com/reinbach-waterfalls |
-| Sat 19 | 16:15 | Riva del Garda lakefront and the Rocca |  |  |  |
+| Sat 19 | 16:50 | Riva del Garda lakefront and the Rocca |  |  |  |
 | Sat 19 |  | Ronzo-Chienis, Aspettando il Natale | Sat 19 Dec 16:30-20:30 | Free | https://www.gardatrentino.it/en/events/aspettando-il-natale_63457 |
 | Sat 19 | 18:00 | Krampus parade, Riva del Garda | Sat 19 Dec, 18:00 | Free | https://trentinoyouthsailing.com/en/events/the-krampus-are-coming_104775 |
 | Sat 19 | 19:00 | Dinner in Riva |  |  |  |
@@ -152,14 +156,16 @@ Matan added places to the list. Each is now in `stops.csv`:
 
 | Place on the list | Row | Where it went |
 |---|---|---|
-| Riva del Garda, "The Krampus are coming" | r56, r25 | Sat 19: the lakefront at 16:15, the parade at 18:00, dinner, then Trento |
+| Riva del Garda, "The Krampus are coming" | r56, r25 | Sat 19: the lakefront at 16:50, the parade at 18:00, dinner, then Trento |
 | Ronzo-Chienis, Aspettando il Natale | r57 | Sat 19, optional: Sat 19 only, 16:30 to 20:30, lantern walk 17:30. Too tight with Riva at 18:00 |
 | Santuario di San Romedio | r49 | Fri 18 at 10:45, after Cles. Lana becomes optional to make room |
 | Tappeinerweg, Waalweg di Lagundo | r50, r51 | Fri 18, optional walks: dark by 16:40 |
 | Piramidi di Terra di Longomoso | r52 | Sat 19 at 9:40, by car from Postal |
-| A. Loacker AG, Auna di Sotto | r54 | Closed on Saturdays, so the Loacker Café on Waltherplatz instead, Sat 19 at 13:30 |
-| Chocolate & more by Loacker, Bolzano (asked for on 6 Dec) | r63 | Sat 19 at 14:00, when it opens after lunch, then leave for Riva at 14:30 |
-| Funivia Renon, at sunset | r53 | Sat 19, optional: sunset clashes with the drive to Riva |
+| A. Loacker AG, Auna di Sotto | r54 | Closed on Saturdays and no visits, so the Loacker Café on Waltherplatz instead, Sat 19 at 13:30 (asked again 7 Dec) |
+| Chocolate & more by Loacker, Bolzano (asked for on 6 Dec) | r63 | Sat 19 at 14:00, when it opens after lunch, then the cable car back up at 14:25 |
+| Funivia Renon, stazione a valle | r53, r65 | Sat 19: the cable car arrives at 10:55 and goes back up at 14:25 |
+| Soprabolzano, stazione a monte (added 7 Dec) | r64 | Sat 19 at 10:40: the cable car down to Bolzano |
+| Parkplatz by the Soprabolzano station (added 7 Dec) | r66, place sop | Sat 19: park here 10:34 to 14:45 |
 | Mercatino di Natale, Bolzano | r15 | Same market, now pinned on Waltherplatz |
 | Riva's Waterfall (Reinbach, Campo Tures) | r55 | Sat 19, optional: 1 h 30 from Bolzano, does not fit |
 | MUSE | r59 | Sun 20 at 10:00, then the Trento market at 12:15 |

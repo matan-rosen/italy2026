@@ -77,7 +77,8 @@ export function buildPlan(trip: Trip, items: Item[], now = new Date()): Plan {
       const d = trip.days.find(x => x.n === +it.leg.dep_day);
       drive.set(`${it.leg.from}>${it.leg.to}`, add(it.from, it.to, false, d && romeTime(d.date, it.leg.dep_time)));
     }
-    if (it.t === 'go' && prev && hasCoords(it.row) && ll(prev) !== ll(it.row)) {
+    // Cable car hops have no road route: the CSV time stays.
+    if (it.t === 'go' && !it.cable && prev && hasCoords(it.row) && ll(prev) !== ll(it.row)) {
       go.set(it.row.id, add(prev, it.row, it.walk, arriveBy(it.row)));
     }
     if (it.t === 'row' && hasCoords(it.row) && it.row.status !== 'opt') prev = it.row;

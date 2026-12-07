@@ -13,9 +13,9 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 58 rows and hides the 5 skipped', () => {
+  it('shows 61 rows and hides the 5 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(58);
+    expect(rows).toHaveLength(61);
     expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(5);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
@@ -24,10 +24,10 @@ describe('acceptance 1: counts', () => {
     expect(drives).toHaveLength(16);
     expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(16);
   });
-  it('row ids are unique and the next free id is r64', () => {
+  it('row ids are unique and the next free id is r67', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(64);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(67);
   });
 });
 
@@ -78,7 +78,6 @@ describe('parity with the reference page', () => {
   it('lists the same hotel options', () => {
     const opts = Object.fromEntries(items.flatMap(i => (i.t === 'row' && i.opts.length ? [[i.row.id, i.opts.map(o => o.name)]] : [])));
     expect(opts).toEqual({
-      r12: ['Gasthof Falkenstein', 'Bad Kochenmoos', 'Garni Birkenau', "Martinerhof's Brauhotel", 'Gasthof Innerwalten', 'Landhaus Am Gries'],
       r18: ['Hotel Garni Villa Fontana'],
       r23: ['Hotel Olivo', 'On The Rock'],
     });
@@ -102,11 +101,11 @@ describe('driving per day', () => {
     expect(Math.round(day(7).km)).toBe(52);
   });
   it('leaves out walks and optional side trips', () => {
-    // Sat 19: Postal 45, Renon down 20, Bolzano to Riva 105, Riva to Trento 48. No Bressanone or Reinbach.
-    expect(Math.round(day(4).km)).toBe(218);
+    // Sat 19: Postal 45, pyramids to Soprabolzano 9, Soprabolzano to Riva 127, Riva to Trento 48. No cable car, walks, Bressanone or Reinbach.
+    expect(Math.round(day(4).km)).toBe(229);
   });
   it('shows the total in the day header', () => {
-    expect(renderList(items, new Set([4]), null)).toContain('218 km · 3 h 41 driving');
+    expect(renderList(items, new Set([4]), null)).toContain('229 km · 3 h 47 driving');
   });
 });
 
@@ -132,7 +131,34 @@ describe('Booked and Paid under the time', () => {
   });
   it('rows still to book say To book in red', () => {
     const due = [...html.matchAll(/data-id="(r\d+)"[^]*?<\/button>/g)].filter(m => m[0].includes('class="pd due">To book')).map(m => m[1]);
-    expect(due.sort()).toEqual(['r11', 'r12', 'r18', 'r23', 'r31', 'r46', 'r59']);
+    expect(due.sort()).toEqual(['r11', 'r18', 'r23', 'r31', 'r46', 'r59']);
   });
   it('a booked night is not to book', () => expect(row('r07')).not.toContain('To book'));
+  it('a booked night says Booked and has no other hotels', () => {
+    expect(row('r12')).toContain('<small class="pd">Booked</small>');
+    expect(row('r12')).not.toContain('other hotel');
+  });
+});
+
+describe('Sat 19 by cable car', () => {
+  const html = renderList(items, new Set([4]), null);
+  const d4 = items.filter(i => 'day' in i && i.day === 4);
+  it('cable car hops show the cable car and do not count as driving', () => {
+    const cable = d4.filter(i => i.t === 'go' && i.cable).map(i => i.t === 'go' && i.row.id);
+    expect(cable).toEqual(['r53', 'r66']);
+    expect(html).toContain('<path d="M10 3h.01"');
+  });
+  it('the day route skips the cable car and the walks in Bolzano', () => {
+    expect(dayPoints(trip, 4).map(r => r.id).slice(0, 4)).toEqual(['r12', 'r52', 'r64', 'r25']);
+  });
+  it('the drive to Riva leaves from the Soprabolzano car park', () => {
+    const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'riv');
+    expect(drive?.t === 'drive' && drive.from.id).toBe('r66');
+  });
+  it('Soprabolzano shows its summary once, the first time', () => {
+    const sop = d4.filter(i => i.t === 'place' && i.place.id === 'sop').map(i => i.t === 'place' && i.summary);
+    expect(sop).toHaveLength(2);
+    expect(sop[0]).toMatch(/^Park by the cable car/);
+    expect(sop[1]).toBe('');
+  });
 });

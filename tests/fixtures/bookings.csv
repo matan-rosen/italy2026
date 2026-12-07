@@ -1,0 +1,4 @@
+key,label,details,email,doc
+flightOut,"Flight out, made up",Test only,https://example.com/mail/flightOut,https://example.com/doc/1
+car,Car,"Test, with a comma",https://example.com/mail/car,
+stay1,Night 1,,https://example.com/mail/night1,

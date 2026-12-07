@@ -118,7 +118,7 @@ function readCache(): Cache {
   try { return JSON.parse(localStorage.getItem(CACHE) || '{}'); } catch { return {}; }
 }
 
-async function compute(s: Seg, key: string): Promise<RouteResult> {
+export async function compute(s: Pick<Seg, 'from' | 'to' | 'walk' | 'depart'>, key: string): Promise<RouteResult> {
   const body: Record<string, unknown> = {
     origin: { location: { latLng: { latitude: +s.from.lat, longitude: +s.from.lng } } },
     destination: { location: { latLng: { latitude: +s.to.lat, longitude: +s.to.lng } } },

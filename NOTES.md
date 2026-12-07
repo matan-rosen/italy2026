@@ -45,6 +45,8 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 | Google My Map "Italy Christmas 2026" | A spots layer imported from `google-my-maps.csv` (made locally by `tools/export_my_maps.py`, not committed: it holds the Gmail links), plus one directions layer per day ("Day 3 route, Fri 18 Dec") | Spots: layer menu > Reimport and merge > Reimport > Replace all items, with a new CSV from `tools/export_my_maps.py`. Day routes: edited by hand. The map is at the 10-layer limit and has one empty "Untitled layer". |
 | Google Calendar (Matan's account) | The bookings: flights, car, nights 1 and 2, the sled ride, in Europe/Rome time | By hand. |
 | Gmail | Booking confirmations; `bookings.csv` links to each thread | Not changed. |
+| The app's Table and Add stop (P2) | Rows changed or added on one phone, marked "Edited here". Saved on that phone only. | Settings > Export stops.csv, then on GitHub: data/ > Add file > Upload files, with the exported stops.csv. The next load on every phone shows it. Settings > Discard edits on the phone afterwards. New rows take the next free id. |
+| The app's checklists | `data/checklists.csv`: Before the flight, After landing, Every day, Driving in Italy. Ticks are saved per phone. | Edit the CSV like the others. |
 | Claude artifact "Italy trip spots" (public): https://claude.ai/artifact/MayrFqRBnAj4WQWrbkY9PN | The static page in `reference/spots-page.html` | Frozen at the 5 Dec plan. Retire it or leave it once the app is live. |
 
 ## 3. Decisions Matan made in chat

@@ -101,7 +101,7 @@ function rowHtml(r: Row, opts: Option[], sel: string | null): string {
     : '';
   let h = `<button class="row${r.id === sel ? ' on' : ''}" data-id="${esc(r.id)}" type="button">`
     + `<span class="t">${esc(r.time)}</span>${icon(r.kind)}`
-    + `<span><b>${esc(r.title)}<span class="tag s-${esc(r.status)}">${STATUS[r.status] ?? ''}</span></b>${small}</span></button>`;
+    + `<span><b>${esc(r.title)}<span class="tag s-${esc(r.status)}">${STATUS[r.status] ?? ''}</span>${r.edited ? '<span class="tag ed">Edited here</span>' : ''}</b>${small}</span></button>`;
   if (opts.length) {
     h += `<details class="opts"><summary>${opts.length} other hotel${opts.length > 1 ? 's' : ''} for this night</summary><ul>`
       + opts.map(o => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.name)}</a> <span>${esc(o.area)}. About €${esc(o.price_total)}, ${esc(o.rating)} from ${esc(o.reviews)} reviews${o.breakfast === 'yes' ? ', breakfast' : ''}${o.free_cancellation === 'yes' ? ', free cancellation' : ''}. ${esc(o.notes)}</span></li>`).join('')

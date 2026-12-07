@@ -16,7 +16,17 @@ export interface Row {
   source: string; booking: string;
   /** position in stops.csv, for stable ordering */
   idx: number;
+  /** changed or added on this phone, not in the CSV yet */
+  edited?: boolean;
 }
+
+/** The columns of stops.csv, in file order. */
+export const STOP_COLS = [
+  'id', 'place', 'track', 'day', 'date', 'time', 'kind', 'title', 'note', 'more', 'status',
+  'go_mode', 'go_dist', 'go_time', 'go_note', 'lat', 'lng', 'query', 'url', 'hours', 'price', 'source', 'booking',
+] as const;
+export type StopCol = typeof STOP_COLS[number];
+export type StopRow = Record<StopCol, string>;
 
 export interface DaySum { place: string; day: string; track: string; title: string; summary: string }
 export interface Leg { from: string; to: string; dep_day: string; dep_time: string; mode: string; note: string; km_est: string; min_est: string }
@@ -28,7 +38,7 @@ export interface Option {
 export interface Booking { key: string; label: string; details: string; email: string; doc: string }
 
 export interface Raw {
-  places: Place[]; stops: Omit<Row, 'idx'>[]; days: DaySum[]; legs: Leg[]; options: Option[];
+  places: Place[]; stops: StopRow[]; days: DaySum[]; legs: Leg[]; options: Option[];
   /** when the server sent stops.csv (its Date header). Old when it came from the offline copy. */
   sent?: Date | null;
 }
@@ -59,7 +69,7 @@ export async function loadRaw(base: string): Promise<Raw> {
   }));
   const [places, stops, days, legs, options] = texts;
   return {
-    places: parseCsv<Place>(places), stops: parseCsv<Omit<Row, 'idx'>>(stops), days: parseCsv<DaySum>(days),
+    places: parseCsv<Place>(places), stops: parseCsv<StopRow>(stops), days: parseCsv<DaySum>(days),
     legs: parseCsv<Leg>(legs), options: parseCsv<Option>(options), sent,
   };
 }
@@ -120,8 +130,9 @@ export function orderDay(rows: Row[]): Row[] {
   return out;
 }
 
-export function buildTrip(raw: Raw): Trip {
-  const all: Row[] = raw.stops.map((s, idx) => ({ ...s, status: (s.status || 'sugg') as Status, idx }));
+export function buildTrip(raw: Raw, edits: Edits = EMPTY_EDITS): Trip {
+  const { stops, edited } = applyEdits(raw.stops, edits);
+  const all: Row[] = stops.map((s, idx) => ({ ...s, status: (s.status || 'sugg') as Status, idx, ...(edited.has(s.id) ? { edited: true } : {}) }));
   const shown = all.filter(r => r.status !== 'skip' && r.day);
   const nums = [...new Set(shown.map(r => +r.day))].sort((a, b) => a - b);
   const days: Day[] = nums.map(n => {
@@ -213,4 +224,75 @@ export function parseMins(s: string): number {
   const h = /(\d+)\s*h/.exec(s), m = /(\d+)\s*min/.exec(s), hm = /(\d+)\s*h\s*(\d+)\s*$/.exec(s.trim());
   if (hm) return +hm[1] * 60 + +hm[2];
   return (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0);
+}
+
+/* ---------- edits made on this phone (Table and Add stop) ---------- */
+
+/** Changes on top of stops.csv, kept on this phone until stops.csv is exported and committed. */
+export interface Edits {
+  /** new rows, in the order they were added */
+  added: StopRow[];
+  /** row id to the fields changed */
+  changed: Record<string, Partial<StopRow>>;
+}
+export const EMPTY_EDITS: Edits = { added: [], changed: {} };
+const EDITS_KEY = 'italy2026.edits';
+
+export function loadEdits(): Edits {
+  try {
+    const e = JSON.parse(store.get(EDITS_KEY) || 'null');
+    return e && Array.isArray(e.added) && e.changed ? e : { added: [], changed: {} };
+  } catch { return { added: [], changed: {} }; }
+}
+export const saveEdits = (e: Edits) => store.set(EDITS_KEY, editCount(e) ? JSON.stringify(e) : null);
+export const editCount = (e: Edits) => e.added.length + Object.keys(e.changed).length;
+
+const idNum = (id: string) => (/^r(\d+)$/.exec(id) ? +id.slice(1) : 0);
+/** The next free row id after every row given: r64 now. */
+export const nextId = (rows: { id: string }[]) => `r${String(Math.max(0, ...rows.map(r => idNum(r.id))) + 1).padStart(2, '0')}`;
+
+/**
+ * The CSV rows with this phone's edits on top. Changes to rows the CSV no longer has are ignored,
+ * and an added row whose id the CSV now uses (someone pushed a new row) gets the next free id.
+ */
+export function applyEdits(csv: StopRow[], e: Edits): { stops: StopRow[]; edited: Set<string>; edits: Edits } {
+  const ids = new Set(csv.map(r => r.id));
+  const edited = new Set<string>();
+  const stops = csv.map(r => {
+    const c = e.changed[r.id];
+    if (!c) return r;
+    const out = { ...r, ...c };
+    if (STOP_COLS.some(k => out[k] !== r[k])) edited.add(r.id);
+    return out;
+  });
+  const taken: { id: string }[] = [...csv];
+  const added = e.added.map(a => {
+    const r = ids.has(a.id) || taken.some(t => t.id === a.id) ? { ...a, id: nextId(taken) } : a;
+    taken.push(r);
+    edited.add(r.id);
+    return r;
+  });
+  return { stops: [...stops, ...added], edited, edits: { added, changed: e.changed } };
+}
+
+/** Record a change to one cell: on an added row directly, otherwise as a change over the CSV. */
+export function setCell(e: Edits, csv: StopRow[], id: string, col: StopCol, value: string): Edits {
+  const a = e.added.findIndex(r => r.id === id);
+  if (a >= 0) {
+    const added = [...e.added];
+    added[a] = { ...added[a], [col]: value };
+    return { ...e, added };
+  }
+  const orig = csv.find(r => r.id === id);
+  if (!orig) return e;
+  const c = { ...e.changed[id], [col]: value };
+  if (orig[col] === value) delete c[col];
+  const changed = { ...e.changed };
+  if (Object.keys(c).length) changed[id] = c; else delete changed[id];
+  return { ...e, changed };
+}
+
+/** stops.csv with the edits in it: the file's own row order, added rows at the end. */
+export function stopsCsv(rows: StopRow[]): string {
+  return Papa.unparse({ fields: [...STOP_COLS], data: rows.map(r => STOP_COLS.map(k => r[k] ?? '')) }, { newline: '\n' }) + '\n';
 }

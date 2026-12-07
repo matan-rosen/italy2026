@@ -47,6 +47,7 @@ export interface SettingsInfo {
   bookings: number;
   showDropped: boolean;
   checks: number;
+  edits: { changed: number; added: number };
 }
 
 const when = (d: Date) =>
@@ -67,6 +68,12 @@ function routesText(i: SettingsInfo): string {
   return ok < total ? `${n}. The rest show as straight lines with the planned times.` : `${n}.`;
 }
 
+function editsText(e: SettingsInfo['edits']): string {
+  if (!e.changed && !e.added) return '<p>None. Change rows in the Table or add a stop.</p>';
+  const parts = [e.changed && `${e.changed} row${e.changed > 1 ? 's' : ''} changed`, e.added && `${e.added} added`].filter(Boolean).join(', ');
+  return `<p>${parts}. They show only on this phone until you export stops.csv and commit it to data/ on GitHub.</p>`;
+}
+
 const section = (title: string, body: string) => `<section class="set"><h4>${esc(title)}</h4>${body}</section>`;
 
 export function settingsHtml(i: SettingsInfo): string {
@@ -77,5 +84,11 @@ export function settingsHtml(i: SettingsInfo): string {
       ? `<p>${i.bookings} bookings on this phone.</p><div class="links"><button class="sec" type="button" data-loadbk>Load a new file</button><button class="sec" type="button" data-clearbk>Remove from this phone</button></div>`
       : '<p>Not loaded on this phone.</p><div class="links"><button type="button" data-loadbk>Load bookings.csv</button></div>')
     + section('List', `<label class="sw"><input type="checkbox" role="switch" data-dropped${i.showDropped ? ' checked' : ''}><span>Show dropped rows (${i.dropped})</span></label>`)
+    + section('Edits on this phone', editsText(i.edits)
+      + '<div class="links"><button type="button" data-table>Table</button><button type="button" data-addstop>Add stop</button>'
+      + (i.edits.changed + i.edits.added ? '<button class="sec" type="button" data-exportstops>Export stops.csv</button><button class="sec" type="button" data-discard>Discard edits</button>' : '')
+      + '</div>')
+    + section('Google My Maps', '<p>A file for the "Italy Christmas 2026" My Map, with the bookings on this phone. In My Maps: the spots layer menu, Reimport and merge, Reimport, Replace all items.</p>'
+      + '<div class="links"><button class="sec" type="button" data-exportmm>Export for My Maps</button></div>')
     + section('Checklists', `<p>${i.checks} ticks on this phone.</p><div class="links"><button class="sec" type="button" data-checklists>Open checklists</button></div>`);
 }

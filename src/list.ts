@@ -96,21 +96,28 @@ export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 /** "Paid" or "Booked", shown small under the time, and the price without the word paid. */
-export function paidState(r: Pick<Row, 'status' | 'price'>): { mark: string; price: string } {
+/** Not booked yet, and a night or a row whose text says to book it. */
+export function toBook(r: Pick<Row, 'status' | 'kind' | 'note' | 'more' | 'hours'>): boolean {
+  if (r.status === 'booked' || r.status === 'skip') return false;
+  return r.kind === 'bed' || /\bbook/i.test(`${r.note} ${r.more} ${r.hours}`);
+}
+
+export function paidState(r: Pick<Row, 'status' | 'price' | 'kind' | 'note' | 'more' | 'hours'>): { mark: string; price: string; due: boolean } {
   const paid = /\bpaid\b/i.test(r.price);
   const price = paid ? r.price.replace(/(^|,\s*)paid\.?\s*$/i, '').replace(/^paid\b[,.\s]*/i, '').trim() : r.price;
-  return { mark: paid ? 'Paid' : r.status === 'booked' ? 'Booked' : '', price };
+  const due = !paid && toBook(r);
+  return { mark: paid ? 'Paid' : r.status === 'booked' ? 'Booked' : due ? 'To book' : '', price, due };
 }
 
 function rowHtml(r: Row, opts: Option[], sel: string | null): string {
-  const { mark, price } = paidState(r);
+  const { mark, price, due } = paidState(r);
   const small = r.note || price
     ? `<small>${esc(r.note)}${r.note && price ? ' · ' : ''}${price ? `<span class="pr">${esc(price)}</span>` : ''}</small>`
     : '';
   // Booked rows say so under the time, so the chip after the title is only for the other statuses.
   const chip = r.status === 'booked' ? '' : `<span class="tag s-${esc(r.status)}">${STATUS[r.status] ?? ''}</span>`;
   let h = `<button class="row${r.id === sel ? ' on' : ''}" data-id="${esc(r.id)}" type="button">`
-    + `<span class="t">${esc(r.time)}${mark ? `<small class="pd">${mark}</small>` : ''}</span>${icon(r.kind)}`
+    + `<span class="t">${esc(r.time)}${mark ? `<small class="pd${due ? ' due' : ''}">${mark}</small>` : ''}</span>${icon(r.kind)}`
     + `<span><b>${esc(r.title)}${chip}${r.edited ? '<span class="tag ed">Edited here</span>' : ''}</b>${small}</span></button>`;
   if (opts.length) {
     h += `<details class="opts"><summary>${opts.length} other hotel${opts.length > 1 ? 's' : ''} for this night</summary><ul>`

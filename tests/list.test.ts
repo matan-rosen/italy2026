@@ -128,6 +128,11 @@ describe('Booked and Paid under the time', () => {
   it('other statuses keep their chip and no mark', () => {
     const r = row('r09');
     expect(r).toContain('class="tag s-opt"');
-    expect(r).not.toContain('class="pd"');
+    expect(r).not.toContain('class="pd');
   });
+  it('rows still to book say To book in red', () => {
+    const due = [...html.matchAll(/data-id="(r\d+)"[^]*?<\/button>/g)].filter(m => m[0].includes('class="pd due">To book')).map(m => m[1]);
+    expect(due.sort()).toEqual(['r11', 'r12', 'r18', 'r23', 'r31', 'r46', 'r59']);
+  });
+  it('a booked night is not to book', () => expect(row('r07')).not.toContain('To book'));
 });

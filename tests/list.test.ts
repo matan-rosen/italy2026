@@ -13,21 +13,21 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 62 rows and hides the 5 skipped', () => {
+  it('shows 63 rows and hides the 5 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(62);
+    expect(rows).toHaveLength(63);
     expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(5);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
-  it('has 17 drive lines, one per leg', () => {
+  it('has 18 drive lines, one per leg', () => {
     const drives = items.filter(i => i.t === 'drive');
-    expect(drives).toHaveLength(17);
-    expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(17);
+    expect(drives).toHaveLength(18);
+    expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(18);
   });
-  it('row ids are unique and the next free id is r68', () => {
+  it('row ids are unique and the next free id is r69', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(68);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(69);
   });
 });
 
@@ -78,7 +78,6 @@ describe('parity with the reference page', () => {
   it('lists the same hotel options', () => {
     const opts = Object.fromEntries(items.flatMap(i => (i.t === 'row' && i.opts.length ? [[i.row.id, i.opts.map(o => o.name)]] : [])));
     expect(opts).toEqual({
-      r18: ['Hotel Garni Villa Fontana'],
       r23: ['Hotel Olivo', 'On The Rock'],
     });
   });
@@ -102,10 +101,10 @@ describe('driving per day', () => {
   });
   it('leaves out walks and optional side trips', () => {
     // Sat 19: Postal 45, pyramids to Soprabolzano 9, Soprabolzano to Riva 127, Riva to Trento 48. No cable car, walks, Bressanone or Reinbach.
-    expect(Math.round(day(4).km)).toBe(226);
+    expect(Math.round(day(4).km)).toBe(216);
   });
   it('shows the total in the day header', () => {
-    expect(renderList(items, new Set([4]), null)).toContain('226 km · 4 h 07 driving');
+    expect(renderList(items, new Set([4]), null)).toContain('216 km · 4 h 05 driving');
   });
 });
 
@@ -131,7 +130,7 @@ describe('Booked and Paid under the time', () => {
   });
   it('rows still to book say To book in red', () => {
     const due = [...html.matchAll(/data-id="(r\d+)"[^]*?<\/button>/g)].filter(m => m[0].includes('class="pd due">To book')).map(m => m[1]);
-    expect(due.sort()).toEqual(['r11', 'r18', 'r23', 'r31', 'r46', 'r59']);
+    expect(due.sort()).toEqual(['r11', 'r23', 'r31', 'r46', 'r59']);
   });
   it('a booked night is not to book', () => expect(row('r07')).not.toContain('To book'));
   it('a paid night says Paid and has no other hotels', () => {
@@ -152,35 +151,38 @@ describe('Sat 19 by cable car', () => {
   it('the day route skips the cable car and the walks in Bolzano', () => {
     expect(dayPoints(trip, 4).map(r => r.id).slice(0, 5)).toEqual(['r12', 'r52', 'r64', 'r18', 'r25']);
   });
-  it('the drive to Trento leaves from the Soprabolzano car park', () => {
-    const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'tre');
+  it('the drive to Comano Terme leaves from the Soprabolzano car park', () => {
+    const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'com');
     expect(drive?.t === 'drive' && drive.from.id).toBe('r66');
   });
 });
 
-describe('Sat 19 check-in at Trento on the way to Riva', () => {
+describe('Sat 19 night at Vital Hotel Flora, Sun 20 Rango', () => {
+  const html = renderList(items, new Set([4, 5]), null);
   const d4 = items.filter(i => 'day' in i && i.day === 4);
-  const order = d4.flatMap(i => i.t === 'row' ? [i.row.id] : i.t === 'drive' ? [`${i.leg.from}>${i.leg.to}`] : []);
-  it('goes Soprabolzano, Trento, Riva, then back to Trento', () => {
-    expect(order.slice(order.indexOf('r66'))).toEqual(['r66', 'sop>tre', 'r18', 'tre>riv', 'r25', 'r57', 'r56', 'r58', 'riv>tre', 'r67']);
+  const d5 = items.filter(i => 'day' in i && i.day === 5);
+  const seq = (d: typeof items) => d.flatMap(i => i.t === 'row' ? [i.row.id] : i.t === 'drive' ? [`${i.leg.from}>${i.leg.to}`] : []);
+  it('Saturday checks in at Flora on the way to Riva, then comes back', () => {
+    const o = seq(d4);
+    expect(o.slice(o.indexOf('r66'))).toEqual(['r66', 'sop>com', 'r18', 'com>riv', 'r25', 'r57', 'r56', 'r58', 'riv>com', 'r67']);
   });
   it('the drive to Riva leaves from the hotel', () => {
     const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'riv');
     expect(drive?.t === 'drive' && drive.from.id).toBe('r18');
   });
-  it('Trento shows its summary once, at the check-in', () => {
-    const tre = d4.filter(i => i.t === 'place' && i.place.id === 'tre').map(i => i.t === 'place' && i.summary);
-    expect(tre).toHaveLength(2);
-    expect(tre[0]).toMatch(/^Park at Piazza Fiera/);
-    expect(tre[1]).toBe('');
+  it('Comano Terme shows its Saturday summary once, at the check-in', () => {
+    const com = d4.filter(i => i.t === 'place' && i.place.id === 'com').map(i => i.t === 'place' && i.summary);
+    expect(com).toHaveLength(2);
+    expect(com[0]).toMatch(/^Check in at Vital Hotel Flora before 19:00/);
+    expect(com[1]).toBe('');
   });
-  it('Sunday starts from the Trento hotel', () => {
-    expect(dayPoints(trip, 5)[0].id).toBe('r18');
+  it('the check-in shows Paid and the return shows Booked', () => {
+    expect(html).toMatch(/data-id="r18"[^]*?<small class="pd">Paid<\/small>/);
+    expect(html).toMatch(/data-id="r67"[^]*?<small class="pd">Booked<\/small>/);
   });
-  it('Soprabolzano shows its summary once, the first time', () => {
-    const sop = d4.filter(i => i.t === 'place' && i.place.id === 'sop').map(i => i.t === 'place' && i.summary);
-    expect(sop).toHaveLength(2);
-    expect(sop[0]).toMatch(/^Park by the cable car/);
-    expect(sop[1]).toBe('');
+  it('Sunday goes Flora, Rango, the Trento car park, Rovereto, Arco', () => {
+    expect(seq(d5)).toEqual(['r20', 'com>tre', 'r68', 'r59', 'r19', 'tre>rov', 'r21', 'r60', 'r22', 'rov>arc', 'r23', 'r24']);
+    expect(dayPoints(trip, 5).map(r => r.id)).toEqual(['r67', 'r20', 'r68', 'r21', 'r23']);
   });
 });
+

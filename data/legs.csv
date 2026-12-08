@@ -8,11 +8,12 @@ tret,lan,3,12:50,drive,"Over Passo Palade to Lana (check road status). Lana is o
 lan,mer,3,13:20,drive,To the Merano 2000 valley station. Google expects up to 25 min at midday,11,14
 mer,ren,4,08:40,drive,From Postal past Bolzano and up the Renon road to the car park at Plattl. Google expects about 48 min on a Saturday morning,45,50
 ren,sop,4,10:20,drive,Across the Renon plateau to the car park by the cable car upper station,9,14
-sop,tre,4,14:50,drive,"Down the Renon road into Bolzano, then the A22 south to Trento Centro. Google expects about 1 h 13 on a Saturday afternoon",82,75
-tre,riv,4,16:30,drive,Via Vezzano and the SS45bis to Riva. Google expects about 57 min on a Saturday afternoon. Leave by 16:30 for the 18:00 parade,42,57
-riv,tre,4,20:15,drive,"Back to Trento for the night. Google expects about 48 min at 20:15, by the A22 from Rovereto",48,51
-tre,rov,5,13:15,drive,A22 south to Rovereto Nord,27,29
-rov,arc,5,16:45,drive,SS240 via Mori and Nago. Google expects about 40 min on a Sunday afternoon,27,38
+sop,com,4,14:50,drive,"Down the Renon road into Bolzano, the A22 south to Trento, then west via Vezzano and Ponte Arche. Google expects about 1 h 40 on a Saturday afternoon",108,103
+com,riv,4,16:50,drive,Over the Passo del Ballino and down past Lake Tenno to Riva. Google expects about 39 min. Leave by 16:50 for the 18:00 parade,27,39
+riv,com,4,20:15,drive,"Back over the Passo del Ballino, about 37 min. If it is icy, the valley road via Dro and Sarche takes 44 min",27,39
+com,tre,5,10:35,drive,"From Rango down to Sarche, then the SS45bis via Vezzano into Trento. Park at Piazza Fiera. Google expects about 49 min on a Sunday morning",37,49
+tre,rov,5,14:15,drive,A22 south to Rovereto Nord,27,29
+rov,arc,5,17:20,drive,SS240 via Mori and Nago. Google expects about 40 min on a Sunday afternoon,27,38
 arc,ver,6,10:50,drive,"From the Varone, SS240 to Rovereto Sud, then the A22 south. Google expects about 1 h 35 on a Monday morning",94,86
 ver,mil,6,14:30,drive,A4 west to Milano Est. Google expects 1 h 40 to 2 h 40 on a Monday afternoon,167,107
 mil,mxp,7,09:15,drive,"Ring road and the A8, then the SS336. Refuel near the airport. Google expects 45 min to 1 h 20 on a Tuesday morning",52,53

@@ -33,17 +33,20 @@ r15,Ötzi museum,Waltherplatz,4,12:15,walk,0.5,7,,2026-12-06
 r53,Waltherplatz,Renon cable car valley station (option),4,16:00,walk,0.9,13,,2026-12-06
 r55,Waltherplatz,"Reinbach waterfalls, Campo Tures (option)",4,14:30,car,89.5,87,1 h 27,2026-12-06
 r65,Chocolate & more by Loacker,"Renon cable car, Bolzano valley station",4,14:10,walk,1.2,16,,2026-12-07
-sop-tre,Parcheggio Soprabolzano,"Parking Lot Piazza Fiera, Trento",4,14:50,car,81.7,75,1 h 13,2026-12-08
-tre-walk,"Parking Lot Piazza Fiera, Trento","Hotel Venezia, Trento",4,16:03,walk,0.6,7,,2026-12-08
-tre-riv,"Hotel Venezia, Trento",Parkplatz Riva Centro,4,16:30,car,42.1,57,57 min,2026-12-08
+sop-com,Parcheggio Soprabolzano,"Vital Hotel Flora, Comano Terme",4,14:50,car,108.2,103,1 h 40,2026-12-08
+com-riv,"Vital Hotel Flora, Comano Terme",Parkplatz Riva Centro,4,16:50,car,26.7,39,39 min,2026-12-08
 r57,"Waltherplatz, Bolzano",Ronzo-Chienis (option),4,14:30,car,91.9,83,1 h 22,2026-12-06
 ronzo-riva,Ronzo-Chienis,Parkplatz Riva Centro,4,17:15,car,21.7,35,37 min,2026-12-06
-riv-tre,Parkplatz Riva Centro,"Hotel Venezia, Trento",4,20:15,car,47.9,51,48 min,2026-12-08
+riv-com,Parkplatz Riva Centro,"Vital Hotel Flora, Comano Terme",4,20:15,car,26.8,39,37 min,2026-12-08
+riv-com-valley,Parkplatz Riva Centro,"Vital Hotel Flora, via Dro and Sarche",4,20:15,car,35.1,46,44 min,2026-12-08
+com-rango,"Vital Hotel Flora, Comano Terme",Rango market,5,09:15,car,8.3,13,13 min,2026-12-08
+rango-tre,Rango market,"Parking Lot Piazza Fiera, Trento",5,10:35,car,37.2,49,49 min,2026-12-08
+tre-walk-muse,"Parking Lot Piazza Fiera, Trento",MUSE,5,11:25,walk,1.1,14,,2026-12-08
 r59,"Hotel Venezia, Trento",MUSE,5,09:45,walk,0.9,12,,2026-12-06
 r19,MUSE,Piazza Fiera market,5,12:00,walk,0.9,13,,2026-12-06
-tre-rov,"Piazza Fiera, Trento","Mart, Rovereto",5,13:15,car,26.9,29,29 min,2026-12-06
+tre-rov,"Piazza Fiera, Trento","Mart, Rovereto",5,14:15,car,26.9,28,28 min,2026-12-08
 r60,Mart,Casa Depero,5,15:45,walk,0.8,11,,2026-12-06
-rov-arc,"Casa Depero, Rovereto","Casa Alla Lega, Arco",5,16:45,car,26.8,38,38 min,2026-12-06
+rov-arc,"Casa Depero, Rovereto","Casa Alla Lega, Arco",5,17:20,car,26.8,38,38 min,2026-12-06
 r61,"Casa Alla Lega, Arco",Canale di Tenno,6,08:45,car,12.8,25,26 min,2026-12-06
 r62,Canale di Tenno,Varone waterfall,6,09:45,car,7.3,13,13 min,2026-12-06
 arc-ver,Varone waterfall,"Verona market, Cortile Mercato Vecchio",6,10:50,car,93.5,86,1 h 34,2026-12-06

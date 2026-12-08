@@ -13,21 +13,21 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 61 rows and hides the 5 skipped', () => {
+  it('shows 62 rows and hides the 5 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(61);
+    expect(rows).toHaveLength(62);
     expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(5);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
-  it('has 16 drive lines, one per leg', () => {
+  it('has 17 drive lines, one per leg', () => {
     const drives = items.filter(i => i.t === 'drive');
-    expect(drives).toHaveLength(16);
-    expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(16);
+    expect(drives).toHaveLength(17);
+    expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(17);
   });
-  it('row ids are unique and the next free id is r67', () => {
+  it('row ids are unique and the next free id is r68', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(67);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(68);
   });
 });
 
@@ -102,10 +102,10 @@ describe('driving per day', () => {
   });
   it('leaves out walks and optional side trips', () => {
     // Sat 19: Postal 45, pyramids to Soprabolzano 9, Soprabolzano to Riva 127, Riva to Trento 48. No cable car, walks, Bressanone or Reinbach.
-    expect(Math.round(day(4).km)).toBe(229);
+    expect(Math.round(day(4).km)).toBe(226);
   });
   it('shows the total in the day header', () => {
-    expect(renderList(items, new Set([4]), null)).toContain('229 km · 3 h 47 driving');
+    expect(renderList(items, new Set([4]), null)).toContain('226 km · 4 h 07 driving');
   });
 });
 
@@ -150,11 +150,32 @@ describe('Sat 19 by cable car', () => {
     expect(html).toContain('<path d="M10 3h.01"');
   });
   it('the day route skips the cable car and the walks in Bolzano', () => {
-    expect(dayPoints(trip, 4).map(r => r.id).slice(0, 4)).toEqual(['r12', 'r52', 'r64', 'r25']);
+    expect(dayPoints(trip, 4).map(r => r.id).slice(0, 5)).toEqual(['r12', 'r52', 'r64', 'r18', 'r25']);
   });
-  it('the drive to Riva leaves from the Soprabolzano car park', () => {
-    const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'riv');
+  it('the drive to Trento leaves from the Soprabolzano car park', () => {
+    const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'tre');
     expect(drive?.t === 'drive' && drive.from.id).toBe('r66');
+  });
+});
+
+describe('Sat 19 check-in at Trento on the way to Riva', () => {
+  const d4 = items.filter(i => 'day' in i && i.day === 4);
+  const order = d4.flatMap(i => i.t === 'row' ? [i.row.id] : i.t === 'drive' ? [`${i.leg.from}>${i.leg.to}`] : []);
+  it('goes Soprabolzano, Trento, Riva, then back to Trento', () => {
+    expect(order.slice(order.indexOf('r66'))).toEqual(['r66', 'sop>tre', 'r18', 'tre>riv', 'r25', 'r57', 'r56', 'r58', 'riv>tre', 'r67']);
+  });
+  it('the drive to Riva leaves from the hotel', () => {
+    const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'riv');
+    expect(drive?.t === 'drive' && drive.from.id).toBe('r18');
+  });
+  it('Trento shows its summary once, at the check-in', () => {
+    const tre = d4.filter(i => i.t === 'place' && i.place.id === 'tre').map(i => i.t === 'place' && i.summary);
+    expect(tre).toHaveLength(2);
+    expect(tre[0]).toMatch(/^Park at Piazza Fiera/);
+    expect(tre[1]).toBe('');
+  });
+  it('Sunday starts from the Trento hotel', () => {
+    expect(dayPoints(trip, 5)[0].id).toBe('r18');
   });
   it('Soprabolzano shows its summary once, the first time', () => {
     const sop = d4.filter(i => i.t === 'place' && i.place.id === 'sop').map(i => i.t === 'place' && i.summary);

@@ -33,10 +33,12 @@ r15,Ötzi museum,Waltherplatz,4,12:15,walk,0.5,7,,2026-12-06
 r53,Waltherplatz,Renon cable car valley station (option),4,16:00,walk,0.9,13,,2026-12-06
 r55,Waltherplatz,"Reinbach waterfalls, Campo Tures (option)",4,14:30,car,89.5,87,1 h 27,2026-12-06
 r65,Chocolate & more by Loacker,"Renon cable car, Bolzano valley station",4,14:10,walk,1.2,16,,2026-12-07
-sop-riv,Parcheggio Soprabolzano,Parkplatz Riva Centro,4,14:50,car,127.1,112,1 h 54,2026-12-07
+sop-tre,Parcheggio Soprabolzano,"Parking Lot Piazza Fiera, Trento",4,14:50,car,81.7,75,1 h 13,2026-12-08
+tre-walk,"Parking Lot Piazza Fiera, Trento","Hotel Venezia, Trento",4,16:03,walk,0.6,7,,2026-12-08
+tre-riv,"Hotel Venezia, Trento",Parkplatz Riva Centro,4,16:30,car,42.1,57,57 min,2026-12-08
 r57,"Waltherplatz, Bolzano",Ronzo-Chienis (option),4,14:30,car,91.9,83,1 h 22,2026-12-06
 ronzo-riva,Ronzo-Chienis,Parkplatz Riva Centro,4,17:15,car,21.7,35,37 min,2026-12-06
-riv-tre,Parkplatz Riva Centro,"Hotel Venezia, Trento",4,20:00,car,47.9,51,49 min,2026-12-06
+riv-tre,Parkplatz Riva Centro,"Hotel Venezia, Trento",4,20:15,car,47.9,51,48 min,2026-12-08
 r59,"Hotel Venezia, Trento",MUSE,5,09:45,walk,0.9,12,,2026-12-06
 r19,MUSE,Piazza Fiera market,5,12:00,walk,0.9,13,,2026-12-06
 tre-rov,"Piazza Fiera, Trento","Mart, Rovereto",5,13:15,car,26.9,29,29 min,2026-12-06

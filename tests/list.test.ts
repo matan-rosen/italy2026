@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildTrip, dayMapsUrl, dayPoints, parseCsv, romeToday, type Raw } from '../src/data';
 import { buildItems, renderList } from '../src/list';
+import { icon } from '../src/icons';
 
 const read = (f: string) => readFileSync(new URL(`../data/${f}.csv`, import.meta.url), 'utf8');
 const raw: Raw = {
@@ -13,21 +14,21 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 63 rows and hides the 5 skipped', () => {
+  it('shows 65 rows and hides the 5 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(63);
+    expect(rows).toHaveLength(65);
     expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(5);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
-  it('has 18 drive lines, one per leg', () => {
+  it('has 19 drive lines, one per leg', () => {
     const drives = items.filter(i => i.t === 'drive');
-    expect(drives).toHaveLength(18);
-    expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(18);
+    expect(drives).toHaveLength(19);
+    expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(19);
   });
-  it('row ids are unique and the next free id is r69', () => {
+  it('row ids are unique and the next free id is r71', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(69);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(71);
   });
 });
 
@@ -100,11 +101,11 @@ describe('driving per day', () => {
     expect(Math.round(day(7).km)).toBe(52);
   });
   it('leaves out walks and optional side trips', () => {
-    // Sat 19: Postal 45, pyramids to Soprabolzano 9, Soprabolzano to Riva 127, Riva to Trento 48. No cable car, walks, Bressanone or Reinbach.
-    expect(Math.round(day(4).km)).toBe(216);
+    // Sat 19: Postal 45, pyramids to Soprabolzano 9, Soprabolzano to Santa Massenza 95, Castel Toblino 2, Comano Terme 13, Riva and back 54. No cable car, walks, Bressanone or Reinbach.
+    expect(Math.round(day(4).km)).toBe(218);
   });
   it('shows the total in the day header', () => {
-    expect(renderList(items, new Set([4]), null)).toContain('216 km · 4 h 05 driving');
+    expect(renderList(items, new Set([4]), null)).toContain('218 km · 4 h 13 driving');
   });
 });
 
@@ -149,10 +150,10 @@ describe('Sat 19 by cable car', () => {
     expect(html).toContain('<path d="M10 3h.01"');
   });
   it('the day route skips the cable car and the walks in Bolzano', () => {
-    expect(dayPoints(trip, 4).map(r => r.id).slice(0, 5)).toEqual(['r12', 'r52', 'r64', 'r18', 'r25']);
+    expect(dayPoints(trip, 4).map(r => r.id).slice(0, 5)).toEqual(['r12', 'r52', 'r64', 'r69', 'r70']);
   });
-  it('the drive to Comano Terme leaves from the Soprabolzano car park', () => {
-    const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'com');
+  it('the drive to Santa Massenza leaves from the Soprabolzano car park', () => {
+    const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'vdl');
     expect(drive?.t === 'drive' && drive.from.id).toBe('r66');
   });
 });
@@ -164,7 +165,12 @@ describe('Sat 19 night at Vital Hotel Flora, Sun 20 Rango', () => {
   const seq = (d: typeof items) => d.flatMap(i => i.t === 'row' ? [i.row.id] : i.t === 'drive' ? [`${i.leg.from}>${i.leg.to}`] : []);
   it('Saturday checks in at Flora on the way to Riva, then comes back', () => {
     const o = seq(d4);
-    expect(o.slice(o.indexOf('r66'))).toEqual(['r66', 'sop>com', 'r18', 'com>riv', 'r25', 'r57', 'r56', 'r58', 'riv>com', 'r67']);
+    expect(o.slice(o.indexOf('r66'))).toEqual(['r66', 'sop>vdl', 'r69', 'r70', 'vdl>com', 'r18', 'com>riv', 'r56', 'r58', 'r25', 'r57', 'riv>com', 'r67']);
+  });
+  it('the distillery and Castel Toblino get their own icons, 5 min apart', () => {
+    expect(icon('wine')).not.toBe(icon('pin'));
+    expect(icon('castle')).not.toBe(icon('pin'));
+    expect(html).toMatch(/<span>5 min · 2.3 km<\/span><\/div><button class="row" data-id="r70"/);
   });
   it('the drive to Riva leaves from the hotel', () => {
     const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'riv');

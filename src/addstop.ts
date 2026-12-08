@@ -80,8 +80,8 @@ const KIND_BY_TYPE: [RegExp, string][] = [
   [/airport/, 'plane'], [/train_station|transit_station/, 'train'], [/parking|car_rental|gas_station/, 'car'],
   [/lodging|hotel|bed_and_breakfast|guest_house|hostel|inn|resort/, 'bed'], [/cafe|coffee|bakery|pastry|chocolate|confection|dessert|ice_cream/, 'cafe'],
   [/restaurant|food|bar|pizza|meal/, 'food'], [/museum|art_gallery|gallery/, 'museum'], [/church|place_of_worship|monastery|chapel/, 'church'],
-  [/castle|historical|monument|ruins/, 'ruins'], [/market|christmas/, 'market'], [/spa|thermal|sauna|swimming/, 'spa'],
-  [/farm|dairy|winery/, 'farm'], [/park|natural_feature|hiking|lake|mountain|scenic|observation/, 'view'],
+  [/castle|fortress/, 'castle'], [/historical|monument|ruins/, 'ruins'], [/market|christmas/, 'market'], [/spa|thermal|sauna|swimming/, 'spa'],
+  [/winery|distiller|wine|liquor/, 'wine'], [/farm|dairy/, 'farm'], [/park|natural_feature|hiking|lake|mountain|scenic|observation/, 'view'],
 ];
 /** A row kind from the place's Google types. */
 export function kindFor(p: Pick<Place, 'primaryType' | 'types'>): string {

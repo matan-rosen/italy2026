@@ -40,7 +40,7 @@ describe('plan of drives', () => {
     expect(s.from.id).toBe('r47');
   });
   it('drive lines are keyed by place, one per leg', () => {
-    expect(plan.drive.size).toBe(18);
+    expect(plan.drive.size).toBe(19);
     expect(plan.drive.has('moz>lov')).toBe(true);
   });
   it('drives leave at the planned time, for traffic', () => {
@@ -80,11 +80,15 @@ describe('polyline', () => {
 });
 
 describe('optional rows are side trips', () => {
-  it('the Krampus hop starts at the lakefront, not at Ronzo-Chienis', () => {
-    expect(plan.segs.get(plan.go.get('r56')!)!.from.id).toBe('r25');
+  it('the Krampus walk is replaced by the drive from the hotel', () => {
+    expect(plan.go.has('r56')).toBe(false);
+    expect(plan.segs.get(plan.drive.get('com>riv')!)!.from.id).toBe('r18');
   });
-  it('the drive to Comano Terme leaves from the car park, not from an optional waterfall', () => {
-    expect(plan.segs.get(plan.drive.get('sop>com')!)!.from.id).toBe('r66');
+  it('the drive back to the hotel leaves from the lakefront walk after dinner', () => {
+    expect(plan.segs.get(plan.drive.get('riv>com')!)!.from.id).toBe('r25');
+  });
+  it('the drive to Santa Massenza leaves from the car park, not from an optional waterfall', () => {
+    expect(plan.segs.get(plan.drive.get('sop>vdl')!)!.from.id).toBe('r66');
   });
   it('cable car hops get no road route', () => {
     expect(plan.go.has('r53')).toBe(false);

@@ -120,7 +120,7 @@ Current counts: 15 places, 14 legs, 19 day summaries, 48 rows (43 shown, 5 skipp
 
 Rules:
 - `status`: booked, list, sugg, opt, skip.
-- `kind` picks the icon: plane, train, car, bed, food, cafe, museum, church, ruins, market, view, spa, farm, activity, walk. Lucide names used in the reference page: plane, train-front, car, bed-double, utensils, coffee, landmark, church, pyramid, tree-pine, mountain-snow, waves, milk, ticket, footprints.
+- `kind` picks the icon: plane, train, car, bed, food, cafe, museum, church, ruins, market, view, spa, farm, activity, walk, cable, castle, wine. Lucide names: plane, train-front, car, bed-double, utensils, coffee, landmark, church, pyramid, tree-pine, mountain-snow, waves, milk, ticket, footprints, cable-car, castle, wine.
 - Row order inside a day: by `time`, then file order.
 - `go_mode`, `go_dist`, `go_time`: how to reach this row from the previous one. Live Routes API values replace them when available.
 - `track` is "both" for every row. The Main / Local split from earlier drafts is dropped for v1.

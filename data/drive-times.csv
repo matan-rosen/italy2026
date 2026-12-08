@@ -33,12 +33,14 @@ r15,Ötzi museum,Waltherplatz,4,12:15,walk,0.5,7,,2026-12-06
 r53,Waltherplatz,Renon cable car valley station (option),4,16:00,walk,0.9,13,,2026-12-06
 r55,Waltherplatz,"Reinbach waterfalls, Campo Tures (option)",4,14:30,car,89.5,87,1 h 27,2026-12-06
 r65,Chocolate & more by Loacker,"Renon cable car, Bolzano valley station",4,14:10,walk,1.2,16,,2026-12-07
-sop-com,Parcheggio Soprabolzano,"Vital Hotel Flora, Comano Terme",4,14:50,car,108.2,103,1 h 40,2026-12-08
-com-riv,"Vital Hotel Flora, Comano Terme",Parkplatz Riva Centro,4,16:50,car,26.7,39,39 min,2026-12-08
+sop-vdl,Parcheggio Soprabolzano,"Giovanni Poli, Santa Massenza",4,14:50,car,95.1,88,1 h 25,2026-12-08
+poli-toblino,"Giovanni Poli, Santa Massenza",Castel Toblino,4,16:30,car,2.3,5,5 min,2026-12-08
+vdl-com,Castel Toblino,"Vital Hotel Flora, Comano Terme",4,16:45,car,13.5,18,18 min,2026-12-08
+com-riv,"Vital Hotel Flora, Comano Terme",Parkplatz Riva Centro,4,17:15,car,26.7,39,39 min,2026-12-08
 r57,"Waltherplatz, Bolzano",Ronzo-Chienis (option),4,14:30,car,91.9,83,1 h 22,2026-12-06
 ronzo-riva,Ronzo-Chienis,Parkplatz Riva Centro,4,17:15,car,21.7,35,37 min,2026-12-06
-riv-com,Parkplatz Riva Centro,"Vital Hotel Flora, Comano Terme",4,20:15,car,26.8,39,37 min,2026-12-08
-riv-com-valley,Parkplatz Riva Centro,"Vital Hotel Flora, via Dro and Sarche",4,20:15,car,35.1,46,44 min,2026-12-08
+riv-com,Parkplatz Riva Centro,"Vital Hotel Flora, Comano Terme",4,20:40,car,26.8,39,37 min,2026-12-08
+riv-com-valley,Parkplatz Riva Centro,"Vital Hotel Flora, via Dro and Sarche",4,20:40,car,35.1,46,44 min,2026-12-08
 com-rango,"Vital Hotel Flora, Comano Terme",Rango market,5,09:15,car,8.3,13,13 min,2026-12-08
 rango-tre,Rango market,"Parking Lot Piazza Fiera, Trento",5,10:35,car,37.2,49,49 min,2026-12-08
 tre-walk-muse,"Parking Lot Piazza Fiera, Trento",MUSE,5,11:25,walk,1.1,14,,2026-12-08

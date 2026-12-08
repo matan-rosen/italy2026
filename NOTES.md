@@ -13,7 +13,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Night 2, Thu 17: Kaiserkrone Chalet & Spa, Dimaro. Late check-in 21:00 to 22:00, no breakfast.
 - Sled ride, Thu 17 at 16:00: Agritur Bontempelli, Pellizzano.
 - Night 3, Fri 18: Gruberhof Burgstall, a farm stay at Via Stazione 8, Postal (+39 333 821 2933, gruberhof-burgstall.it). Booked on Booking.com, €144 paid, breakfast included, city tax €4.20 at the farm. Check-in is 14:00-18:00, so tell the farm you arrive about 21:15.
-- Night 4, Sat 19: Vital Hotel Flora, Località Maso da Pont 1, Stenico (Comano Terme), +39 0465 701549. Booked on Booking.com, €87.42 paid, breakfast included, city tax €5 at the hotel by card only (no cash). Check-in 14:00-19:00, so check in on the way to Riva at about 16:35. Check-out Sun 08:00-10:00.
+- Night 4, Sat 19: Vital Hotel Flora, Località Maso da Pont 1, Stenico (Comano Terme), +39 0465 701549. Booked on Booking.com, €87.42 paid, breakfast included, city tax €5 at the hotel by card only (no cash). Check-in 14:00-19:00, so check in on the way to Riva at about 17:05. Check-out Sun 08:00-10:00.
 - Flight back: Wizz Air W4 6403, MXP T1 13:05 to TLV 18:00, Tue 22 Dec.
 
 **Not booked yet** (candidates in `data/options.csv`)
@@ -31,11 +31,13 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Alpin Bob (Fri 18): the winter schedule seen was for 2025/26, Fri to Sun 11:00 to 16:30. No 2026/27 hours found on 7 Dec. Merano 2000 itself opens for the season on 4 Dec 2026.
 - Ötzi museum (Sat 19): Google lists Tue-Sun 10:00 to 18:00. Adults €13.
 - Soprabolzano car park (Sat 19): whether it costs anything. No source found on 7 Dec.
-- Vital Hotel Flora (Sat 19): tell the hotel you arrive about 16:35 and come back about 21:00, as the confirmation asks. Check the parking.
+- Vital Hotel Flora (Sat 19): tell the hotel you arrive about 17:05 and come back about 21:20, as the confirmation asks. Check the parking.
 - Passo del Ballino (Sat 19 night): Google's way back from Riva to Flora goes over it. If it is icy, take the valley road via Dro and Sarche, 44 min.
 - Piazza Fiera car park, Trento (Sun 20): the price.
 - Renon cable car (Sat 19): €8 single, €13 return (2025 fares). Check the 2026 fare at the station.
 - Krampus parade in Riva del Garda (Sat 19, 18:00): the exact square. Ask the Riva tourist office.
+- Sat 19 afternoon: with the distillery and Castel Toblino, Riva is reached about 17:55, just before the parade. If the drive from Bolzano runs late, skip the distillery first.
+- Castel Toblino (Sat 19): where to park. Google lists no car park within 600 m, so look on arrival.
 - MUSE (Sun 20): book a time slot on muse.it.
 - San Romedio (Fri 18): open daily 9:00 to 17:30 from October to April, and the path through the rock is closed in winter. Still unclear whether the road from Sanzeno to the car park below the sanctuary is open to cars in winter.
 - Road status the day before: Passo del Tonale (Thu 17), Passo Palade (Fri 18).
@@ -73,6 +75,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - 7 Dec: night 3 is Gruberhof Burgstall in Postal, not Naturno. Landhaus Am Gries in Lana was the first pick, but it asks for two nights minimum. Gruberhof is 11 min from LUMAGICA, and Saturday leaves at 8:40 for the earth pyramids (about 50 min). Booked the same day on Booking.com, €144 paid, breakfast included. Lana at 13:20 stays optional, and there is no breakfast stop.
 - 7 Dec: Sat 19 goes by cable car. After the earth pyramids, park at Soprabolzano, ride the Renon cable car down to Bolzano for Ötzi, the market and Loacker, ride back up at about 14:25, then drive to Riva (1 h 55). A. Loacker AG is closed on Saturdays, so the Loacker Café on Waltherplatz stands in for it. Riva is reached about 16:50, after sunset.
 - 8 Dec: night 4 is Vital Hotel Flora in Comano Terme, not Trento. Check in on the way to Riva (1 h 40 from Soprabolzano, then 39 min to Riva), because check-in closes at 19:00. Back about 21:00 after the Krampus and dinner. Sunday starts with the Rango market, 13 min from the hotel, then MUSE and lunch in Trento, the Mart and Casa Depero, and Arco about 18:00. MUSE and the Mart get 1 h 30 each instead of 2 h. If Sunday feels too full, drop MUSE.
+- 8 Dec: Sat 19 stops on the way to Flora at the Giovanni Poli grappa distillery in Santa Massenza (16:15, 15 min) and Castel Toblino at sunset (16:35, 10 min). Flora check-in moves to 17:05, Riva is reached about 17:55, and the lakefront walk moves to after dinner (20:15). Back at Flora about 21:20. Ronzo-Chienis no longer fits.
 
 ## 4. Drive times
 
@@ -123,12 +126,14 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Sat 19 |  | Bressanone market | Fri-Sun 10:00-19:00 | Free |  |
 | Sat 19 |  | Ortisei market |  | Free |  |
 | Sat 19 |  | Reinbach waterfalls, Campo Tures | Open all hours | Free | https://www.ahrntal.com/reinbach-waterfalls |
-| Sat 19 | 16:35 | Vital Hotel Flora, Comano Terme, check in | Check-in 14:00-19:00 | €87.42, paid | http://www.hotelfloracomano.it/ |
-| Sat 19 | 17:30 | Riva del Garda lakefront and the Rocca |  |  |  |
+| Sat 19 | 16:15 | Giovanni Poli distillery, Santa Massenza | Sat 8:30-12:00, 14:00-18:00, closed Sun |  | http://www.giovannipolisantamassenza.it/ |
+| Sat 19 | 16:35 | Castel Toblino | Daily 11:00-17:00 | Free (outside) | http://www.casteltoblino.it/ |
+| Sat 19 | 17:05 | Vital Hotel Flora, Comano Terme, check in | Check-in 14:00-19:00 | €87.42, paid | http://www.hotelfloracomano.it/ |
 | Sat 19 |  | Ronzo-Chienis, Aspettando il Natale | Sat 19 Dec 16:30-20:30 | Free | https://www.gardatrentino.it/en/events/aspettando-il-natale_63457 |
 | Sat 19 | 18:00 | Krampus parade, Riva del Garda | Sat 19 Dec, 18:00 | Free | https://trentinoyouthsailing.com/en/events/the-krampus-are-coming_104775 |
 | Sat 19 | 19:00 | Dinner in Riva |  |  |  |
-| Sat 19 | 20:55 | Back at Vital Hotel Flora |  |  |  |
+| Sat 19 | 20:15 | Riva del Garda lakefront and the Rocca |  |  |  |
+| Sat 19 | 21:20 | Back at Vital Hotel Flora |  |  |  |
 | Sun 20 | 09:30 | Rango market | Sat-Sun 9:30-18:30 | Free |  |
 | Sun 20 | 11:25 | Car park, Piazza Fiera, Trento | Open 24 hours | Price to check |  |
 | Sun 20 | 11:40 | MUSE science museum | Tue-Fri 10:00-18:00, Sat-Sun 10:00-19:00 | €11 (check the 2026 price) | https://www.muse.it |
@@ -164,8 +169,8 @@ Matan added places to the list. Each is now in `stops.csv`:
 
 | Place on the list | Row | Where it went |
 |---|---|---|
-| Riva del Garda, "The Krampus are coming" | r56, r25 | Sat 19: the lakefront at 17:30, the parade at 18:00, dinner, then back to Comano Terme |
-| Ronzo-Chienis, Aspettando il Natale | r57 | Sat 19, optional: Sat 19 only, 16:30 to 20:30, lantern walk 17:30. Too tight with Riva at 18:00 |
+| Riva del Garda, "The Krampus are coming" | r56, r25 | Sat 19: the parade at 18:00, dinner, the lakefront at 20:15, then back to Comano Terme |
+| Ronzo-Chienis, Aspettando il Natale | r57 | Sat 19, optional: Sat 19 only, 16:30 to 20:30, lantern walk 17:30. Does not fit with the distillery and Castel Toblino (8 Dec) |
 | Santuario di San Romedio | r49 | Fri 18 at 10:45, after Cles. Lana becomes optional to make room |
 | Tappeinerweg, Waalweg di Lagundo | r50, r51 | Fri 18, optional walks: dark by 16:40 |
 | Piramidi di Terra di Longomoso | r52 | Sat 19 at 9:40, by car from Postal |
@@ -177,6 +182,7 @@ Matan added places to the list. Each is now in `stops.csv`:
 | Mercatino di Natale, Bolzano | r15 | Same market, now pinned on Waltherplatz |
 | Riva's Waterfall (Reinbach, Campo Tures) | r55 | Sat 19, optional: 1 h 30 from Bolzano, does not fit |
 | MUSE | r59 | Sun 20 at 11:40, then the Trento market at 13:25 |
+| Castel Toblino (added 8 Dec) | r70 | Sat 19 at 16:35, at sunset, after the Santa Massenza distillery (r69) |
 | Mercatini di Natale di Rango | r20 | Sun 20 at 9:30, 13 min from Vital Hotel Flora (8 Dec) |
 | Casa d'arte futurista Depero | r60 | Sun 20 at 16:30, after the Mart, same ticket |
 | Borgo medievale Canale di Tenno | r61 | Mon 21 at 9:10 |

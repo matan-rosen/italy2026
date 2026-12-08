@@ -134,8 +134,9 @@ describe('Booked and Paid under the time', () => {
     expect(due.sort()).toEqual(['r11', 'r18', 'r23', 'r31', 'r46', 'r59']);
   });
   it('a booked night is not to book', () => expect(row('r07')).not.toContain('To book'));
-  it('a booked night says Booked and has no other hotels', () => {
-    expect(row('r12')).toContain('<small class="pd">Booked</small>');
+  it('a paid night says Paid and has no other hotels', () => {
+    expect(row('r12')).toContain('<small class="pd">Paid</small>');
+    expect(row('r12')).toContain('€144');
     expect(row('r12')).not.toContain('other hotel');
   });
 });

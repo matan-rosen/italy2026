@@ -86,7 +86,7 @@ Follow `reference/spots-page.html` for the look. The rules below are what Matan 
 ### 5.8 Details drawer
 - Bottom drawer on phones, side drawer on desktop.
 - Title, meta (day · time · place), status chip, note, more text, hours, price, source link (`url`), the go-line route note, and booking details when the row has a `booking` key.
-- Booked rows get **Confirmation email** (opens the Gmail thread). The **Ticket** button (`doc`) shows only when `bookings.csv` is loaded on that phone (see 7, Privacy).
+- Booked rows get **Confirmation** (the PDF in the Drive folder, `doc`) and **Email** (the Gmail thread). Both show only when `bookings.csv` is loaded on that phone (see 7, Privacy).
 - Buttons: Open in Google Maps (or Directions for drive lines), Show on map.
 
 ### 5.9 Bookings drawer
@@ -130,7 +130,7 @@ Rules:
 **Privacy.** The repo is public (GitHub Pages on a free account).
 - `bookings.csv` holds seat numbers and other booking details: keep it out of git (`.gitignore`). Each phone loads it once from Settings and keeps it in localStorage.
 - Confirmation codes and PINs are not in any file. They stay in Gmail.
-- Ticket links (`doc`) work for anyone who has them, so they live only in `bookings.csv`.
+- Confirmation links (`doc`) and Gmail links live only in `bookings.csv`. The PDFs sit in a private Drive folder shared with Amit.
 - Gmail thread links (`email`) are fine in the public data: they only open for Matan's account.
 
 ## 8. Tech

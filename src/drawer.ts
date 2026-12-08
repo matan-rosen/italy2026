@@ -41,8 +41,8 @@ export function rowDetails(trip: Trip, r: Row, live: Live, bookings: Map<string,
     + booking
     + `<div class="links">${btn(searchUrl(r), 'Open in Google Maps')}`
     + `<button class="sec" type="button" data-showmap="${esc(r.id)}">Show on map</button>`
-    + (b?.email ? btn(b.email, 'Confirmation email', true) : '')
-    + (b?.doc ? btn(b.doc, 'Ticket', true) : '')
+    + (b?.doc ? btn(b.doc, 'Confirmation', true) : '')
+    + (b?.email ? btn(b.email, 'Email', true) : '')
     + '</div>';
 }
 
@@ -65,7 +65,7 @@ export function legDetails(trip: Trip, leg: Leg, from: Row, to: Row, res: RouteR
 export function bookingsDetails(bookings: Map<string, Booking>): string {
   const list = [...bookings.values()];
   const body = list.length
-    ? `<ul class="bks">${list.map(b => `<li><b>${esc(b.label)}</b>${b.details ? `<p>${esc(b.details)}</p>` : ''}<div class="links">${btn(b.email, 'Email', true)}${btn(b.doc, 'Ticket', true)}</div></li>`).join('')}</ul>`
+    ? `<ul class="bks">${list.map(b => `<li><b>${esc(b.label)}</b>${b.details ? `<p>${esc(b.details)}</p>` : ''}<div class="links">${btn(b.doc, 'Confirmation', true)}${btn(b.email, 'Email', true)}</div></li>`).join('')}</ul>`
       + '<div class="links"><button class="sec" type="button" data-loadbk>Load a new file</button><button class="sec" type="button" data-clearbk>Remove from this phone</button></div>'
     : '<p>Load bookings.csv on this phone to see them. It stays on this phone only.</p><div class="links"><button type="button" data-loadbk>Load file</button></div>';
   return `<button class="x" type="button" data-close aria-label="Close">${icon('x')}</button><h3>Bookings</h3>`

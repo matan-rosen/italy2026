@@ -12,7 +12,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Night 1, Wed 16: Villa dei Ricordi, Mozzate. Self check-in about midnight.
 - Night 2, Thu 17: Kaiserkrone Chalet & Spa, Dimaro. Late check-in 21:00 to 22:00, no breakfast.
 - Sled ride, Thu 17 at 16:00: Agritur Bontempelli, Pellizzano.
-- Night 3, Fri 18: Gruberhof Burgstall, a farm stay at Via Stazione 8, Postal (+39 333 821 2933, gruberhof-burgstall.it). Pay at the farm. Ask whether breakfast is included.
+- Night 3, Fri 18: Gruberhof Burgstall, a farm stay at Via Stazione 8, Postal (+39 333 821 2933, gruberhof-burgstall.it). Booked on Booking.com, €144 paid, breakfast included, city tax €4.20 at the farm. Check-in is 14:00-18:00, so tell the farm you arrive about 21:15.
 - Flight back: Wizz Air W4 6403, MXP T1 13:05 to TLV 18:00, Tue 22 Dec.
 
 **Not booked yet** (candidates in `data/options.csv`)
@@ -25,6 +25,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Terme Merano (Fri 18): book online.
 - Naquane (Thu 17): winter hours Tue to Sun 8:30 to 14:00, last entry 13:30.
 - Sled ride (Thu 17): call +39 348 487 6411 to check it runs.
+- Gruberhof (Fri 18): check-in is 14:00-18:00 and the request approved on 7 Dec says 14:00-15:00, but you arrive about 21:15. Message the farm through Booking.com to agree a late arrival.
 - Ossana (Thu 17): is the Castel San Michele market open that day?
 - Cercen dairy (Fri 18): mornings 8:00 to 12:00 in December.
 - Alpin Bob (Fri 18): the winter schedule seen was for 2025/26, Fri to Sun 11:00 to 16:30. No 2026/27 hours found on 7 Dec. Merano 2000 itself opens for the season on 4 Dec 2026.
@@ -47,6 +48,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 | Google My Map "Italy Christmas 2026" | A spots layer imported from `google-my-maps.csv` (made locally by `tools/export_my_maps.py`, not committed: it holds the Gmail links), plus one directions layer per day ("Day 3 route, Fri 18 Dec") | Spots: layer menu > Reimport and merge > Reimport > Replace all items, with a new CSV from `tools/export_my_maps.py`. Day routes: edited by hand. The map is at the 10-layer limit and has one empty "Untitled layer". |
 | Google Calendar (Matan's account) | The bookings: flights, car, nights 1 and 2, the sled ride, in Europe/Rome time | By hand. |
 | Gmail | Booking confirmations; `bookings.csv` links to each thread | Not changed. |
+| Google Drive folder "Italy Christmas 2026, confirmations" (Matan's Drive, Amit can view) | A PDF of each confirmation email, plus the Wizz invoice. `bookings.csv` links each booking to its PDF (the Confirmation button). | By hand: add a PDF for each new booking, then a row in `bookings.csv`. |
 | The app's Table and Add stop (P2) | Rows changed or added on one phone, marked "Edited here". Saved on that phone only. | Settings > Export stops.csv, then on GitHub: data/ > Add file > Upload files, with the exported stops.csv. The next load on every phone shows it. Settings > Discard edits on the phone afterwards. New rows take the next free id. |
 | The app's checklists | `data/checklists.csv`: Before the flight, After landing, Every day, Driving in Italy. Ticks are saved per phone. | Edit the CSV like the others. |
 | Claude artifact "Italy trip spots" (public): https://claude.ai/artifact/MayrFqRBnAj4WQWrbkY9PN | The static page in `reference/spots-page.html` | Frozen at the 5 Dec plan. Retire it or leave it once the app is live. |
@@ -65,7 +67,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - Trauttmansdorff Gardens are closed by day in December, so the plan uses the LUMAGICA evening light park there.
 - All copy: plain and short, no em dashes.
 - 6 Dec: the Krampus parade in Riva del Garda on Sat 19 at 18:00 is a must. Saturday now goes Renon, Bolzano, Riva, and the night stays in Trento, 50 min away. The Trento market moves to Sunday lunch.
-- 7 Dec: night 3 is Gruberhof Burgstall in Postal, not Naturno. Landhaus Am Gries in Lana was the first pick, but it asks for two nights minimum. Gruberhof is 11 min from LUMAGICA, and Saturday leaves at 8:40 for the earth pyramids (about 50 min). Booked the same day, pay at the farm. Lana at 13:20 stays optional, and there is no breakfast stop.
+- 7 Dec: night 3 is Gruberhof Burgstall in Postal, not Naturno. Landhaus Am Gries in Lana was the first pick, but it asks for two nights minimum. Gruberhof is 11 min from LUMAGICA, and Saturday leaves at 8:40 for the earth pyramids (about 50 min). Booked the same day on Booking.com, €144 paid, breakfast included. Lana at 13:20 stays optional, and there is no breakfast stop.
 - 7 Dec: Sat 19 goes by cable car. After the earth pyramids, park at Soprabolzano, ride the Renon cable car down to Bolzano for Ötzi, the market and Loacker, ride back up at about 14:25, then drive to Riva (1 h 55). A. Loacker AG is closed on Saturdays, so the Loacker Café on Waltherplatz stands in for it. Riva is reached about 16:50, after sunset.
 
 ## 4. Drive times
@@ -106,7 +108,7 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Fri 18 | 18:00 | Walk Via Portici |  | Free |  |
 | Fri 18 | 18:30 | Merano Christmas market | 26 Nov to 6 Jan. Fri 10:00-20:00, food stalls to 22:30 | Free | https://www.sudtirol.com/en/christmas-markets/merano.htm |
 | Fri 18 | 19:30 | LUMAGICA light park, Trauttmansdorff Gardens | Daily 16:30-21:00 | €19.90 online | https://lumagica.com |
-| Fri 18 | 21:15 | Gruberhof Burgstall, Postal (booked) |  | Pay at the farm | http://www.gruberhof-burgstall.it/ |
+| Fri 18 | 21:15 | Gruberhof Burgstall, Postal | Check-in 14:00-18:00 | Paid | http://www.gruberhof-burgstall.it/ |
 | Sat 19 | 09:40 | Earth pyramids of Longomoso | Open all hours | Free | https://erdpyramiden.it/ |
 | Sat 19 | 10:40 | Renon cable car down, Soprabolzano | Sat 6:30-22:45 at the top, 7:02-21:48 at the bottom | €13 return, €8 single (2025 fares) | https://www.ritten.com/en/1203-cablecar |
 | Sat 19 | 11:15 | Ötzi museum | Tue-Sun 10:00-18:00 | €13 | https://www.iceman.it |

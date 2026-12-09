@@ -37,6 +37,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Renon cable car (Sat 19): €8 single, €13 return (2025 fares). Check the 2026 fare at the station.
 - Krampus parade in Riva del Garda (Sat 19, 18:00): the exact square. Ask the Riva tourist office.
 - Sat 19 afternoon: with the distillery and Castel Toblino, Riva is reached about 17:55, just before the parade. If the drive from Bolzano runs late, skip the distillery first.
+- Ponte Balandin, Limarò canyon (Sun 20, optional): parking. Visitors park by the Stenico water treatment plant, about 300 m before the bridge. It is not a public car park. Google's walking route from there is 20 min along the SS237, but reviews say a few minutes.
 - Castel Toblino (Sat 19): where to park. Google lists no car park within 600 m, so look on arrival.
 - MUSE (Sun 20): book a time slot on muse.it.
 - San Romedio (Fri 18): open daily 9:00 to 17:30 from October to April, and the path through the rock is closed in winter. Still unclear whether the road from Sanzeno to the car park below the sanctuary is open to cars in winter.
@@ -183,6 +184,7 @@ Matan added places to the list. Each is now in `stops.csv`:
 | Riva's Waterfall (Reinbach, Campo Tures) | r55 | Sat 19, optional: 1 h 30 from Bolzano, does not fit |
 | MUSE | r59 | Sun 20 at 11:40, then the Trento market at 13:25 |
 | Castel Toblino (added 8 Dec) | r70 | Sat 19 at 16:35, at sunset, after the Santa Massenza distillery (r69) |
+| Ponte Balandin - Canyon del Limarò (asked for 9 Dec) | r71 | Sun 20, optional, after the Rango market on the way to Trento. Adds about 20 min |
 | Mercatini di Natale di Rango | r20 | Sun 20 at 9:30, 13 min from Vital Hotel Flora (8 Dec) |
 | Casa d'arte futurista Depero | r60 | Sun 20 at 16:30, after the Mart, same ticket |
 | Borgo medievale Canale di Tenno | r61 | Mon 21 at 9:10 |

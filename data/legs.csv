@@ -13,8 +13,8 @@ vdl,com,4,16:45,drive,Past Sarche and up the Giudicarie road to Ponte Arche. Goo
 com,riv,4,17:15,drive,Over the Passo del Ballino and down past Lake Tenno to Riva. Google expects about 39 min. Leave by 17:15 for the 18:00 parade,27,39
 riv,com,4,20:40,drive,"Back over the Passo del Ballino, about 37 min. If it is icy, the valley road via Dro and Sarche takes 44 min",27,39
 com,tre,5,10:35,drive,"From Rango down to Sarche, then the SS45bis via Vezzano into Trento. Park at Piazza Fiera. Google expects about 49 min on a Sunday morning",37,49
-tre,rov,5,14:15,drive,A22 south to Rovereto Nord,27,29
-rov,arc,5,17:20,drive,SS240 via Mori and Nago. Google expects about 40 min on a Sunday afternoon,27,38
+tre,rov,5,14:15,drive,"A22 south to Rovereto Nord, then park at Parcheggio Municipio",28,32
+rov,arc,5,16:05,drive,SS240 via Mori and Nago. Google expects about 37 min on a Sunday afternoon,26,36
 arc,ver,6,10:50,drive,"From the Varone, SS240 to Rovereto Sud, then the A22 south. Google expects about 1 h 35 on a Monday morning",94,86
 ver,mil,6,14:30,drive,A4 west to Milano Est. Google expects 1 h 40 to 2 h 40 on a Monday afternoon,167,107
 mil,mxp,7,09:15,drive,"Ring road and the A8, then the SS336. Refuel near the airport. Google expects 45 min to 1 h 20 on a Tuesday morning",52,53

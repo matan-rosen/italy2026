@@ -14,10 +14,10 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 67 rows and hides the 6 skipped', () => {
+  it('shows 66 rows and hides the 7 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(67);
-    expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(6);
+    expect(rows).toHaveLength(66);
+    expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(7);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
   it('has 19 drive lines, one per leg', () => {
@@ -187,8 +187,8 @@ describe('Sat 19 night at Vital Hotel Flora, Sun 20 Rango', () => {
     expect(html).toMatch(/data-id="r67"[^]*?<small class="pd">Booked<\/small>/);
   });
   it('Sunday goes Flora, Rango, the Trento car park, Rovereto, Arco', () => {
-    expect(seq(d5)).toEqual(['r20', 'r71', 'com>tre', 'r68', 'r72', 'r73', 'r19', 'tre>rov', 'r21', 'r60', 'r22', 'rov>arc', 'r23', 'r24']);
-    expect(dayPoints(trip, 5).map(r => r.id)).toEqual(['r67', 'r20', 'r68', 'r21', 'r23']);
+    expect(seq(d5)).toEqual(['r20', 'r71', 'com>tre', 'r68', 'r72', 'r73', 'r19', 'tre>rov', 'r60', 'r22', 'rov>arc', 'r23', 'r24']);
+    expect(dayPoints(trip, 5).map(r => r.id)).toEqual(['r67', 'r20', 'r68', 'r60', 'r23']);
   });
 });
 

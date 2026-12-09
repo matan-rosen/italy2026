@@ -191,9 +191,13 @@ export const searchUrl = (r: Row) =>
     ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.query || ll(r))
     : '';
 
-/** Waze, driving to the spot. Empty when the row has no coordinates. */
+/**
+ * Waze, driving to the spot. Empty when the row has no coordinates.
+ * In the exact form of Google's Waze docs (www, encoded comma): the short waze.com form
+ * only opened the app on a phone, without the destination.
+ */
 export const wazeUrl = (r: { lat: string; lng: string }) =>
-  hasCoords(r) ? `https://waze.com/ul?ll=${ll(r)}&navigate=yes` : '';
+  hasCoords(r) ? `https://www.waze.com/ul?ll=${+r.lat}%2C${+r.lng}&navigate=yes&zoom=17` : '';
 
 export const dirUrl = (from: { lat: string; lng: string }, to: { lat: string; lng: string }, walk = false) =>
   `https://www.google.com/maps/dir/?api=1&origin=${ll(from)}&destination=${ll(to)}&travelmode=${walk ? 'walking' : 'driving'}`;

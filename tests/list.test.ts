@@ -211,7 +211,7 @@ describe('Waze', () => {
     const { wazeUrl } = await import('../src/data');
     const { rowDetails } = await import('../src/drawer');
     const r = trip.byId.get('r70')!;
-    expect(wazeUrl(r)).toBe(`https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes`);
+    expect(wazeUrl(r)).toBe(`https://www.waze.com/ul?ll=${+r.lat}%2C${+r.lng}&navigate=yes&zoom=17`);
     expect(wazeUrl({ lat: '', lng: '' })).toBe('');
     expect(rowDetails(trip, r, new Map(), new Map())).toContain('aria-label="Open in Waze"');
   });

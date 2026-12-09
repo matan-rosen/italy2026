@@ -39,7 +39,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Sat 19 afternoon: with the distillery and Castel Toblino, Riva is reached about 17:55, just before the parade. If the drive from Bolzano runs late, skip the distillery first.
 - Ponte Balandin, Limarò canyon (Sun 20, optional): parking. Visitors park by the Stenico water treatment plant, about 300 m before the bridge. It is not a public car park. Google's walking route from there is 20 min along the SS237, but reviews say a few minutes.
 - Castel Toblino (Sat 19): where to park. Google lists no car park within 600 m, so look on arrival.
-- MUSE (Sun 20): book a time slot on muse.it.
+- Sardagna cable car (Sun 20): the single fare. Trentino Trasporti lists it, but no search result gave the price.
 - San Romedio (Fri 18): open daily 9:00 to 17:30 from October to April, and the path through the rock is closed in winter. Still unclear whether the road from Sanzeno to the car park below the sanctuary is open to cars in winter.
 - Road status the day before: Passo del Tonale (Thu 17), Passo Palade (Fri 18).
 - Car: winter tyres or chains in the boot.
@@ -77,6 +77,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - 7 Dec: Sat 19 goes by cable car. After the earth pyramids, park at Soprabolzano, ride the Renon cable car down to Bolzano for Ötzi, the market and Loacker, ride back up at about 14:25, then drive to Riva (1 h 55). A. Loacker AG is closed on Saturdays, so the Loacker Café on Waltherplatz stands in for it. Riva is reached about 16:50, after sunset.
 - 8 Dec: night 4 is Vital Hotel Flora in Comano Terme, not Trento. Check in on the way to Riva (1 h 40 from Soprabolzano, then 39 min to Riva), because check-in closes at 19:00. Back about 21:00 after the Krampus and dinner. Sunday starts with the Rango market, 13 min from the hotel, then MUSE and lunch in Trento, the Mart and Casa Depero, and Arco about 18:00. MUSE and the Mart get 1 h 30 each instead of 2 h. If Sunday feels too full, drop MUSE.
 - 8 Dec: Sat 19 stops on the way to Flora at the Giovanni Poli grappa distillery in Santa Massenza (16:15, 15 min) and Castel Toblino at sunset (16:35, 10 min). Flora check-in moves to 17:05, Riva is reached about 17:55, and the lakefront walk moves to after dinner (20:15). Back at Flora about 21:20. Ronzo-Chienis no longer fits.
+- 9 Dec: MUSE is dropped. Trento on Sun 20 is Piazza Duomo, the cathedral and Via Belenzani at 11:35, the Sardagna cable car up for the view at 12:15, then lunch at the market at 13:10. Ponte Balandin over the Limarò canyon is an optional stop after Rango.
 
 ## 4. Drive times
 
@@ -137,8 +138,9 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Sat 19 | 21:20 | Back at Vital Hotel Flora |  |  |  |
 | Sun 20 | 09:30 | Rango market | Sat-Sun 9:30-18:30 | Free |  |
 | Sun 20 | 11:25 | Car park, Piazza Fiera, Trento | Open 24 hours | Price to check |  |
-| Sun 20 | 11:40 | MUSE science museum | Tue-Fri 10:00-18:00, Sat-Sun 10:00-19:00 | €11 (check the 2026 price) | https://www.muse.it |
-| Sun 20 | 13:25 | Trento Christmas market | Daily 10:00-20:00 | Free |  |
+| Sun 20 | 11:35 | Piazza Duomo and the cathedral | Cathedral Sun 9:00-12:00, 14:30-18:00 | Free | http://www.cattedralesanvigilio.it/ |
+| Sun 20 | 12:15 | Sardagna cable car | Sun 7:00-22:30 | To check | https://www.trentinotrasporti.it/viaggia-con-noi/funivia |
+| Sun 20 | 13:10 | Trento Christmas market | Daily 10:00-20:00 | Free |  |
 | Sun 20 | 14:45 | Mart | Tue-Sun 10:00-18:00 | €15 | https://www.mart.trento.it |
 | Sun 20 | 16:30 | Casa d'Arte Futurista Depero | Tue-Sun 10:00-18:00 | Included with the Mart ticket | https://www.mart.trento.it/casadepero |
 | Sun 20 |  | Rovereto, Palazzo Todeschi | Weekends | Free |  |
@@ -182,7 +184,7 @@ Matan added places to the list. Each is now in `stops.csv`:
 | Parkplatz by the Soprabolzano station (added 7 Dec) | r66, place sop | Sat 19: park here 10:34 to 14:45 |
 | Mercatino di Natale, Bolzano | r15 | Same market, now pinned on Waltherplatz |
 | Riva's Waterfall (Reinbach, Campo Tures) | r55 | Sat 19, optional: 1 h 30 from Bolzano, does not fit |
-| MUSE | r59 | Sun 20 at 11:40, then the Trento market at 13:25 |
+| MUSE | r59 | Dropped on 9 Dec for Piazza Duomo and the Sardagna cable car |
 | Castel Toblino (added 8 Dec) | r70 | Sat 19 at 16:35, at sunset, after the Santa Massenza distillery (r69) |
 | Ponte Balandin - Canyon del Limarò (asked for 9 Dec) | r71 | Sun 20, optional, after the Rango market on the way to Trento. Adds about 20 min |
 | Mercatini di Natale di Rango | r20 | Sun 20 at 9:30, 13 min from Vital Hotel Flora (8 Dec) |

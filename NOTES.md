@@ -45,6 +45,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Gruberhof (Sat 19): breakfast time, since you leave about 8:20.
 - Fontanèl farm dairy, Fiavè (Sun 20, optional): Sunday hours. Google gives 10:00-17:30, other listings give none.
 - Di Gusto in Gusto, Riva (Sat 19, optional): the 2026 hours. Last year 10:30-21:00.
+- Neapolitan nativity scenes, Riva (Sat 19, optional): the 2026 dates and hours, and whether it is still open at 18:00.
 - Sardagna cable car (Sun 20): the single fare. Trentino Trasporti lists it, but no search result gave the price.
 - San Romedio (Fri 18): open daily 9:00 to 17:30 from October to April, and the path through the rock is closed in winter. Still unclear whether the road from Sanzeno to the car park below the sanctuary is open to cars in winter.
 - Road status the day before: Passo del Tonale (Thu 17), Passo Palade (Fri 18).
@@ -87,6 +88,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - 9 Dec: the Mart is dropped and Casa Depero stays, at 14:55, parking at Parcheggio Municipio. Arco is reached about 16:45, so the market there gets about 2 h on its last day.
 - 9 Dec: night 5 is Active Living Residence in Arco, booked instead of Casa Alla Lega. It's 7 min on foot from the market and 23 min from Canale di Tenno.
 - 9 Dec: three food stops. The Renon Christmas market on the Soprabolzano station square before the cable car, so Sat 19 leaves Postal at 8:20 instead of 8:40. Optional: Di Gusto in Gusto in Riva after the parade, and the Fontanèl farm dairy in Fiavè after the Rango market.
+- 9 Dec: the Neapolitan nativity scenes in Riva (from the Google Maps list) are an optional Sat 19 stop. The Bressanone and Ortisei markets and Ronzo-Chienis are dropped, since none fits on Sat 19. The Google Maps list drops the places the plan no longer has.
 
 ## 4. Drive times
 
@@ -135,15 +137,16 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Sat 19 | 13:30 | Loacker Café, Waltherplatz | Sat 7:30-19:00 |  | https://www.loacker.com/int/en/experience-loacker/loacker-cafe/loacker-cafes/loacker-cafe-bolzano-piazza-walther |
 | Sat 19 | 14:00 | Chocolate & more by Loacker | Sat 9:00-12:30, 14:00-17:00 |  | http://www.loacker.com/ |
 | Sat 19 | 14:25 | Renon cable car back up | Cars every 4 min, 12 min | Return ticket |  |
-| Sat 19 |  | Bressanone market | Fri-Sun 10:00-19:00 | Free |  |
-| Sat 19 |  | Ortisei market |  | Free |  |
+| Sat 19 |  | Bressanone market (dropped) | Fri-Sun 10:00-19:00 | Free |  |
+| Sat 19 |  | Ortisei market (dropped) |  | Free |  |
 | Sat 19 |  | Reinbach waterfalls, Campo Tures | Open all hours | Free | https://www.ahrntal.com/reinbach-waterfalls |
 | Sat 19 | 16:15 | Giovanni Poli distillery, Santa Massenza | Sat 8:30-12:00, 14:00-18:00, closed Sun |  | http://www.giovannipolisantamassenza.it/ |
 | Sat 19 | 16:35 | Castel Toblino | Daily 11:00-17:00 | Free (outside) | http://www.casteltoblino.it/ |
 | Sat 19 | 17:05 | Vital Hotel Flora, Comano Terme, check in | Check-in 14:00-19:00 | €87.42, paid | http://www.hotelfloracomano.it/ |
-| Sat 19 |  | Ronzo-Chienis, Aspettando il Natale | Sat 19 Dec 16:30-20:30 | Free | https://www.gardatrentino.it/en/events/aspettando-il-natale_63457 |
+| Sat 19 |  | Ronzo-Chienis, Aspettando il Natale (dropped) | Sat 19 Dec 16:30-20:30 | Free | https://www.gardatrentino.it/en/events/aspettando-il-natale_63457 |
 | Sat 19 | 18:00 | Krampus parade, Riva del Garda | Sat 19 Dec, 18:00 | Free | https://trentinoyouthsailing.com/en/events/the-krampus-are-coming_104775 |
 | Sat 19 |  | Di Gusto in Gusto food market, Riva (optional) | Fri-Sun until 20 Dec, 10:30-21:00 last year | Free | https://www.gardatrentino.it/en/events/di-gusto-in-gusto_9213 |
+| Sat 19 |  | Neapolitan nativity scenes, Via Andrea Maffei 6, Riva (optional) | Fri-Sun, last season 10:30-12:30 or 15:30-18:00 (sources differ) | To check | https://www.gardatrentino.it/en/events/esposizione-presepi-napoletani_12479 |
 | Sat 19 | 19:00 | Dinner in Riva |  |  |  |
 | Sat 19 | 20:15 | Riva del Garda lakefront and the Rocca |  |  |  |
 | Sat 19 | 21:20 | Back at Vital Hotel Flora |  |  |  |

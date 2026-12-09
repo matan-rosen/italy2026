@@ -14,10 +14,10 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 69 rows and hides the 7 skipped', () => {
+  it('shows 67 rows and hides the 10 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(69);
-    expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(7);
+    expect(rows).toHaveLength(67);
+    expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(10);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
   it('has 19 drive lines, one per leg', () => {
@@ -25,10 +25,10 @@ describe('acceptance 1: counts', () => {
     expect(drives).toHaveLength(19);
     expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(19);
   });
-  it('row ids are unique and the next free id is r77', () => {
+  it('row ids are unique and the next free id is r78', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(77);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(78);
   });
 });
 
@@ -163,7 +163,7 @@ describe('Sat 19 night at Vital Hotel Flora, Sun 20 Rango', () => {
   const seq = (d: typeof items) => d.flatMap(i => i.t === 'row' ? [i.row.id] : i.t === 'drive' ? [`${i.leg.from}>${i.leg.to}`] : []);
   it('Saturday checks in at Flora on the way to Riva, then comes back', () => {
     const o = seq(d4);
-    expect(o.slice(o.indexOf('r66'))).toEqual(['r66', 'sop>vdl', 'r69', 'r70', 'vdl>com', 'r18', 'com>riv', 'r56', 'r76', 'r58', 'r25', 'r57', 'riv>com', 'r67']);
+    expect(o.slice(o.indexOf('r66'))).toEqual(['r66', 'sop>vdl', 'r69', 'r70', 'vdl>com', 'r18', 'com>riv', 'r56', 'r76', 'r77', 'r58', 'r25', 'riv>com', 'r67']);
   });
   it('the distillery and Castel Toblino get their own icons, 5 min apart', () => {
     expect(icon('wine')).not.toBe(icon('pin'));

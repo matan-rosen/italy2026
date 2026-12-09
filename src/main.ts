@@ -114,6 +114,7 @@ function applyPlan() {
   if (sel && !trip.byId.has(sel)) sel = null;
   rebuild();
   plan = buildPlan(trip, items);
+  if (legSel && !legPath(legSel)) { legSel = null; draw(); }
   map?.setTrip(trip);
   startRoutes();
   redrawDrawer();
@@ -130,6 +131,7 @@ function startRoutes() {
     live = liveTimes(p, res);
     rebuild();
     map?.setRoutes(p, res);
+    if (!hovLeg) restoreHop();
     redrawDrawer();
   }).finally(() => { if (my === gen) { routesDone = true; redrawDrawer(); } });
 }
@@ -210,7 +212,10 @@ function legPath(k: string) {
   if (!r || !hasCoords(r) || i < 0) return null;
   for (let j = i - 1; j >= 0; j--) {
     const x = items[j];
-    if (x.t === 'row' && x.row.status !== 'opt' && hasCoords(x.row)) return { walk: false, path: [pos(x.row), pos(r)] };
+    if (x.t === 'row' && x.row.status !== 'opt' && hasCoords(x.row)) {
+      // Same spot: nothing to draw.
+      return x.row.lat === r.lat && x.row.lng === r.lng ? null : { walk: false, path: [pos(x.row), pos(r)] };
+    }
   }
   return null;
 }
@@ -224,11 +229,19 @@ function restoreHop() {
   map?.showHop(h?.path ?? null, h?.walk ?? false);
 }
 
+/** After a redraw: focus the travel line again, and once the sheet has settled, scroll it into view. */
+function keepInView(k: string) {
+  const sel = k.startsWith('drive:') ? `[data-leg="${CSS.escape(k.slice(6))}"]` : `[data-go="${CSS.escape(k.slice(3))}"]`;
+  listEl.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
+  setTimeout(() => listEl.querySelector<HTMLElement>(sel)?.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' }), 300);
+}
+
 /** Shows a travel line on the map. A drive line also opens its details. A second tap clears it. */
 function selectLeg(k: string) {
   if (legSel === k) {
     legSel = null;
     draw();
+    keepInView(k);
     restoreHop();
     if (shown?.t === 'leg') closeDrawer();
     return;
@@ -239,6 +252,7 @@ function selectLeg(k: string) {
   const day = legDay(k);
   if (day && map && map.day() !== null && map.day() !== day) map.setDay(day, false);
   draw();
+  keepInView(k);
   const h = legPath(k);
   map?.showHop(h?.path ?? null, h?.walk ?? false);
   if (k.startsWith('drive:')) {
@@ -270,10 +284,9 @@ function toggleDay(n: number, op: boolean) {
     const d = secEl.getBoundingClientRect().top - listEl.getBoundingClientRect().top;
     if (d < 0 || (op && d > listEl.clientHeight / 2)) listEl.scrollTo({ top: listEl.scrollTop + d, behavior: op && !reduced.matches ? 'smooth' : 'auto' });
   }
-  if (op && n) {
-    map?.setDay(n, true);
-    if (isPhone() && sheet.pct() < 55) sheet.snap(55);
-  }
+  // A day off the map leaves the map where it is.
+  if (op && n && !hiddenDays.has(n)) map?.setDay(n, true);
+  if (op && isPhone() && sheet.pct() < 55) sheet.snap(55);
 }
 
 function select(id: string | null, from: 'list' | 'map') {
@@ -339,8 +352,10 @@ listEl.addEventListener('click', e => {
   if (all) {
     const op = all.dataset.alldays === 'open';
     for (const d of trip.days) if (op) open.add(d.n); else open.delete(d.n);
+    if (!op) open.delete(0);
     draw();
     listEl.scrollTop = 0;
+    listEl.querySelector<HTMLElement>('[data-alldays]')?.focus({ preventScroll: true });
     return;
   }
   const row = t.closest<HTMLElement>('.row');

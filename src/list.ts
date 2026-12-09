@@ -158,7 +158,7 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null,
         inDay = true;
         const op = open.has(it.n);
         html += `<section id="d${it.n}" class="day"><header class="dh"><button class="dt" type="button" aria-expanded="${op}" aria-controls="db${it.n}" data-day="${it.n}">${icon('chev')}<span><h2>${esc(it.label)} - Day ${it.n}</h2>${it.today || it.km ? `<p>${it.today ? '<span class="today">Today</span> ' : ''}${it.km >= 1 ? `<span class="dk">${icon('car')}${Math.round(it.km)} km · ${mins(it.min)} driving</span>` : ''}</p>` : ''}</span></button>`
-          + `<label class="onmap"><input type="checkbox" data-mapday="${it.n}"${hidden.has(it.n) ? '' : ' checked'}>Map</label>`
+          + `<label class="onmap"><input type="checkbox" data-mapday="${it.n}" aria-label="Day ${it.n} on the map"${hidden.has(it.n) ? '' : ' checked'}>Map</label>`
           + `</header><div class="db" id="db${it.n}"${op ? '' : ' hidden'}>`;
         break;
       }
@@ -166,10 +166,10 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null,
         html += `<div class="pl"><h3>${esc(it.place.name)}</h3>${it.summary ? `<p>${esc(it.summary)}</p>` : ''}</div>${parkHtml(it.place)}`;
         break;
       case 'drive':
-        html += `<button class="leg drive${leg === `drive:${it.leg.from}>${it.leg.to}` ? ' on' : ''}" type="button" data-leg="${esc(it.leg.from)}>${esc(it.leg.to)}"><span></span>${icon('car')}<span>${esc(it.text)}</span></button>`;
+        html += `<button class="leg drive${leg === `drive:${it.leg.from}>${it.leg.to}` ? ' on' : ''}" type="button" aria-pressed="${leg === `drive:${it.leg.from}>${it.leg.to}`}" data-leg="${esc(it.leg.from)}>${esc(it.leg.to)}"><span></span>${icon('car')}<span>${esc(it.text)}</span></button>`;
         break;
       case 'go':
-        html += `<button class="leg${leg === `go:${it.row.id}` ? ' on' : ''}" type="button" data-go="${esc(it.row.id)}"><span></span>${icon(it.walk ? 'walk' : it.cable ? 'cable' : 'car')}<span>${esc(it.text)}</span></button>`;
+        html += `<button class="leg${leg === `go:${it.row.id}` ? ' on' : ''}" type="button" aria-pressed="${leg === `go:${it.row.id}`}" data-go="${esc(it.row.id)}"><span></span>${icon(it.walk ? 'walk' : it.cable ? 'cable' : 'car')}<span>${esc(it.text)}</span></button>`;
         break;
       case 'row':
         html += rowHtml(it.row, it.opts, sel);

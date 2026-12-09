@@ -115,11 +115,15 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   build(trip);
 
   // The hop to the selected row: solid for drives, dotted for walks.
-  const hop = new Polyline({ map, zIndex: 5, strokeColor: '#f29a0d', strokeWeight: 5, strokeOpacity: 0.95 });
+  // A white edge keeps it apart from the orange day routes.
+  const hopEdge = new Polyline({ map, zIndex: 4, strokeColor: '#ffffff', strokeWeight: 9, strokeOpacity: 0.95, clickable: false });
+  const hop = new Polyline({ map, zIndex: 5, strokeColor: '#f29a0d', strokeWeight: 5, strokeOpacity: 0.95, clickable: false });
   const dots: google.maps.IconSequence[] = [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeWeight: 5, strokeColor: '#f29a0d', scale: 2 }, offset: '0', repeat: '12px' }];
 
   const fitTo = (pts: LatLng[]) => {
     if (!pts.length) return;
+    // A single spot would zoom all the way in.
+    if (pts.every(p => p.lat === pts[0].lat && p.lng === pts[0].lng)) { map.setZoom(Math.max(map.getZoom() ?? 0, 14)); map.panTo(pts[0]); return; }
     const b = new core.LatLngBounds();
     for (const p of pts) b.extend(p);
     map.fitBounds(b, { top: 56, left: 40, right: 40, bottom: 40 + h.bottomInset() });
@@ -191,6 +195,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     },
     showHop(path, walk) {
       hop.setPath(path ?? []);
+      hopEdge.setPath(walk ? [] : path ?? []);
       hop.setOptions(walk ? { strokeOpacity: 0, icons: dots } : { strokeOpacity: 0.95, icons: [] });
     },
     fitTo,

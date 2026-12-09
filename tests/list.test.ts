@@ -195,13 +195,13 @@ describe('travel lines and the Map box', () => {
   const items = buildItems(trip, '2026-12-05');
   it('go lines are buttons tied to their row, and the chosen line is marked', () => {
     const html = renderList(items, new Set([4]), null, new Set(), 'go:r70');
-    expect(html).toContain('<button class="leg on" type="button" data-go="r70">');
+    expect(html).toContain('<button class="leg on" type="button" aria-pressed="true" data-go="r70">');
     expect(html).toContain('data-leg="sop>vdl"');
   });
   it('each day header has a Map box instead of the Google Maps link', () => {
     const html = renderList(items, new Set([1]), null, new Set([2]));
     expect(html).not.toContain('Google Maps</a>');
-    expect(html).toContain('<input type="checkbox" data-mapday="1" checked>');
-    expect(html).toContain('<input type="checkbox" data-mapday="2">');
+    expect(html).toContain('<input type="checkbox" data-mapday="1" aria-label="Day 1 on the map" checked>');
+    expect(html).toContain('<input type="checkbox" data-mapday="2" aria-label="Day 2 on the map">');
   });
 });

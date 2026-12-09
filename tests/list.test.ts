@@ -76,11 +76,9 @@ describe('parity with the reference page', () => {
   it('builds the same Day in Google Maps links for the days that did not change', () => {
     for (const d of days.filter(x => [1, 2, 7].includes(x.n))) expect(dayMapsUrl(trip, d.n)).toBe(d.gm);
   });
-  it('lists the same hotel options', () => {
-    const opts = Object.fromEntries(items.flatMap(i => (i.t === 'row' && i.opts.length ? [[i.row.id, i.opts.map(o => o.name)]] : [])));
-    expect(opts).toEqual({
-      r23: ['Hotel Olivo', 'On The Rock'],
-    });
+  it('hides the hotel options once a night is booked', () => {
+    const opts = items.filter(i => i.t === 'row' && i.opts.length);
+    expect(opts).toEqual([]);
   });
 });
 
@@ -131,7 +129,7 @@ describe('Booked and Paid under the time', () => {
   });
   it('rows still to book say To book in red', () => {
     const due = [...html.matchAll(/data-id="(r\d+)"[^]*?<\/button>/g)].filter(m => m[0].includes('class="pd due">To book')).map(m => m[1]);
-    expect(due.sort()).toEqual(['r11', 'r23', 'r31', 'r46']);
+    expect(due.sort()).toEqual(['r11', 'r31', 'r46']);
   });
   it('a booked night is not to book', () => expect(row('r07')).not.toContain('To book'));
   it('a paid night says Paid and has no other hotels', () => {

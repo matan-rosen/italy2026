@@ -14,10 +14,10 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Sled ride, Thu 17 at 16:00: Agritur Bontempelli, Pellizzano.
 - Night 3, Fri 18: Gruberhof Burgstall, a farm stay at Via Stazione 8, Postal (+39 333 821 2933, gruberhof-burgstall.it). Booked on Booking.com, €144 paid, breakfast included, city tax €4.20 at the farm. Check-in is 14:00-18:00, so tell the farm you arrive about 21:15.
 - Night 4, Sat 19: Vital Hotel Flora, Località Maso da Pont 1, Stenico (Comano Terme), +39 0465 701549. Booked on Booking.com, €87.42 paid, breakfast included, city tax €5 at the hotel by card only (no cash). Check-in 14:00-19:00, so check in on the way to Riva at about 17:05. Check-out Sun 08:00-10:00.
+- Night 5, Sun 20: Active Living Residence, Via Strappazocche 14, Arco, +39 0464 517799. A self check-in studio, booked on Booking.com, €54.48 paid, no breakfast, city tax €4 at the residence. Check-in 15:00-00:00, check-out Mon by 10:00. Parking is limited, so tell them you arrive about 16:45 and ask for a space. They ask for ID and a card at check-in.
 - Flight back: Wizz Air W4 6403, MXP T1 13:05 to TLV 18:00, Tue 22 Dec.
 
 **Not booked yet** (candidates in `data/options.csv`)
-- Night 5, Sun 20: Casa Alla Lega, Arco (€144).
 - Night 6, Mon 21: a Milan hotel with parking, outside Area C, ideally on the north-west side toward MXP. Nothing picked yet.
 
 **To book or check before going**
@@ -41,6 +41,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Castel Toblino (Sat 19): where to park. Google lists no car park within 600 m, so look on arrival.
 - Casa Depero (Sun 20): the price of a Casa Depero only ticket. The joint Mart, Casa Depero and Civica Trento ticket is €15.
 - Parcheggio Municipio, Rovereto (Sun 20): the price.
+- Active Living Residence, Arco (Sun 20): a parking space, and where to park if they have none.
 - Sardagna cable car (Sun 20): the single fare. Trentino Trasporti lists it, but no search result gave the price.
 - San Romedio (Fri 18): open daily 9:00 to 17:30 from October to April, and the path through the rock is closed in winter. Still unclear whether the road from Sanzeno to the car park below the sanctuary is open to cars in winter.
 - Road status the day before: Passo del Tonale (Thu 17), Passo Palade (Fri 18).
@@ -81,6 +82,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - 8 Dec: Sat 19 stops on the way to Flora at the Giovanni Poli grappa distillery in Santa Massenza (16:15, 15 min) and Castel Toblino at sunset (16:35, 10 min). Flora check-in moves to 17:05, Riva is reached about 17:55, and the lakefront walk moves to after dinner (20:15). Back at Flora about 21:20. Ronzo-Chienis no longer fits.
 - 9 Dec: MUSE is dropped. Trento on Sun 20 is Piazza Duomo, the cathedral and Via Belenzani at 11:35, the Sardagna cable car up for the view at 12:15, then lunch at the market at 13:10. Ponte Balandin over the Limarò canyon is an optional stop after Rango.
 - 9 Dec: the Mart is dropped and Casa Depero stays, at 14:55, parking at Parcheggio Municipio. Arco is reached about 16:45, so the market there gets about 2 h on its last day.
+- 9 Dec: night 5 is Active Living Residence in Arco, booked instead of Casa Alla Lega. It's 7 min on foot from the market and 23 min from Canale di Tenno.
 
 ## 4. Drive times
 
@@ -146,8 +148,8 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Sun 20 | 13:10 | Trento Christmas market | Daily 10:00-20:00 | Free |  |
 | Sun 20 | 14:55 | Casa d'Arte Futurista Depero | Tue-Sun 10:00-18:00 | To check (joint Mart ticket €15) | https://www.mart.trento.it/casadepero |
 | Sun 20 |  | Rovereto, Palazzo Todeschi | Weekends | Free |  |
-| Sun 20 | 16:45 | Casa Alla Lega |  | €144 | https://www.booking.com/hotel/it/casa-alla-lega.html |
-| Sun 20 | 16:55 | Arco Christmas market | 10:00-19:00 | Free |  |
+| Sun 20 | 16:45 | Active Living Residence | Check-in 15:00-00:00 | €54.48, paid | http://activelivingresidence.it/ |
+| Sun 20 | 17:00 | Arco Christmas market | 10:00-19:00 | Free |  |
 | Mon 21 | 09:10 | Canale di Tenno | Open all hours | Free |  |
 | Mon 21 | 10:00 | Varone waterfall cave park | Daily 10:00-17:00 | About €7 (check) | https://www.cascata-varone.com |
 | Mon 21 | 12:30 | Verona Christmas market | Daily | Free |  |

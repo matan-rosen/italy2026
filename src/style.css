@@ -239,5 +239,5 @@ button.leg.on{background:var(--hi)}
 .links a.wz{display:none}
 @media(max-width:899px){
  .drawer .links a.wz,.card .links a.wz{display:inline-grid;place-items:center;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;background:#33ccff;color:#fff;border:0}
- .links a.wz .ic{width:24px;height:24px}
+ .links a.wz .ic{width:28px;height:28px}
 }

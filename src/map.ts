@@ -77,7 +77,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     for (const group of groups.values()) {
       group.forEach((r, i) => {
         const pin = document.createElement('div');
-        pin.className = `pin st-${r.status}`;
+        pin.className = r.kind === 'toll' ? 'pin toll' : `pin st-${r.status}`;
         pin.dataset.id = r.id;
         pin.innerHTML = `${icon(r.kind)}<span class="lb">${escapeHtml(r.title)}</span>`;
         if (group.length > 1) {
@@ -85,7 +85,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
           pin.style.setProperty('--dx', `${Math.round(Math.cos(a) * rad)}px`);
           pin.style.setProperty('--dy', `${Math.round(Math.sin(a) * rad)}px`);
         }
-        const z = r.status === 'booked' ? 3 : r.status === 'opt' ? 1 : 2;
+        const z = r.kind === 'toll' ? 1 : r.status === 'booked' ? 3 : r.status === 'opt' ? 1 : 2;
         const m = new AdvancedMarkerElement({ map, position: pos(r), content: pin, title: r.title, zIndex: z, gmpClickable: true });
         m.addEventListener('gmp-click', () => h.onPin(r.id));
         pin.addEventListener('pointerenter', () => h.onPinHover(r.id));

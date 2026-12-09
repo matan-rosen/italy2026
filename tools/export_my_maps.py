@@ -9,7 +9,7 @@ ST = {'booked': 'Booked', 'list': 'Your list', 'sugg': 'Suggested', 'opt': 'Opti
 DL = {1: 'Wed 16 Dec', 2: 'Thu 17 Dec', 3: 'Fri 18 Dec', 4: 'Sat 19 Dec', 5: 'Sun 20 Dec', 6: 'Mon 21 Dec', 7: 'Tue 22 Dec'}
 rows = []
 for s in rd('stops.csv'):
-    if s['status'] == 'skip':
+    if s['status'] == 'skip' or not s['day']:  # dropped, or not on a day yet
         continue
     d = s['more']
     if s['price']:

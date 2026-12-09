@@ -1,10 +1,10 @@
 import './style.css';
 import {
   type Booking, type Check, type Edits, type Raw, type Trip, applyEdits, buildTrip, clearBookings, editCount, hasCoords, loadBookings, loadChecks,
-  loadEdits, loadHiddenDays, loadRaw, loadShowDropped, loadTicks, parseCsv, romeToday, saveBookings, saveEdits, saveHiddenDays, saveShowDropped, saveTicks,
+  loadEdits, loadHiddenDays, loadNotes, type Note, loadRaw, loadShowDropped, loadTicks, parseCsv, romeToday, saveBookings, saveEdits, saveHiddenDays, saveShowDropped, saveTicks,
   searchUrl, setCell, stopsCsv,
 } from './data';
-import { buildItems, esc, renderList, STATUS, type Item, type Live } from './list';
+import { buildItems, esc, renderList, STATUS, tollInfoHtml, type Item, type Live } from './list';
 import { icon } from './icons';
 import { initMap, type TripMap } from './map';
 import { initSheet } from './sheet';
@@ -36,6 +36,9 @@ let routes = new Map<string, RouteResult>();
 let live: Live = new Map();
 let bookings: Map<string, Booking> = loadBookings();
 let checks: Check[] = [];
+let notes: Note[] = [];
+/** the toll summary at the top of the list stays open across redraws */
+let tollOpen = false;
 let ticks = loadTicks();
 let showDropped = loadShowDropped();
 /** days taken off the map */
@@ -58,6 +61,7 @@ function draw() {
     + `<button type="button" data-checklists>${icon('checks')}Checklists</button>`
     + `<button type="button" data-settings>${icon('settings')}Settings</button>`
     + `<button type="button" ${allDays(anyOpen)}</button></nav>`
+    + tollInfoHtml(trip, notes, tollOpen)
     + renderList(items, open, sel, hiddenDays, legSel);
 }
 
@@ -183,12 +187,14 @@ function legHtml(id: string) {
 
 /* ---------- selection and map sync ---------- */
 
-/** The segment that reaches a row: its go line, or the drive line just before it. */
+/** The segment that reaches a row: its go line, or the drive line just before it. A toll shows the drive it is on. */
 function hopKey(id: string): string | undefined {
   if (!plan) return undefined;
   if (plan.go.has(id)) return plan.go.get(id);
-  const i = items.findIndex(x => x.t === 'row' && x.row.id === id);
+  let i = items.findIndex(x => (x.t === 'row' || x.t === 'toll') && x.row.id === id);
+  while (i > 0 && items[i - 1].t === 'toll') i--;
   const before = items[i - 1];
+  if (before?.t === 'go' && items[i]?.t === 'toll') return plan.go.get(before.row.id);
   if (before?.t === 'drive') return plan.drive.get(`${before.leg.from}>${before.leg.to}`);
   return undefined;
 }
@@ -368,6 +374,10 @@ listEl.addEventListener('click', e => {
   if (t.closest('[data-checklists]')) openScreen('checks');
   if (t.closest('[data-settings]')) openScreen('settings');
 });
+listEl.addEventListener('toggle', e => {
+  const t = e.target as HTMLElement;
+  if (t.id === 'tollinfo') tollOpen = (t as HTMLDetailsElement).open;
+}, true);
 /** the travel line under the mouse, previewed on the map */
 let hovLeg: string | null = null;
 listEl.addEventListener('pointerover', e => {
@@ -539,6 +549,7 @@ async function start() {
   }
   today = romeToday();
   loadChecks(import.meta.env.BASE_URL).then(c => { checks = c; });
+  loadNotes(import.meta.env.BASE_URL).then(n => { notes = n; if (n.length && tollOpen) draw(); });
   items = buildItems(trip, today, live, showDropped);
   open = new Set(items.flatMap(i => (i.t === 'day' && i.open ? [i.n] : [])));
   draw();

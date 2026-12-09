@@ -241,3 +241,29 @@ button.leg.on{background:var(--hi)}
  .drawer .links a.wz,.card .links a.wz{display:inline-grid;place-items:center;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;background:#33ccff;color:#fff;border:0}
  .links a.wz .ic{width:28px;height:28px}
 }
+
+/* Tolls: a compact line under the drive, a green square pin like Italian motorway signs, and the summary at the top */
+.row.toll{padding-top:4px;padding-bottom:6px;min-height:0}
+.row.toll .ic{width:16px;height:16px;margin-top:2px;color:var(--ok)}
+.row.toll b{font-size:15px;font-weight:500}
+.row.toll small{font-size:13px}
+.pin.toll{border-radius:7px;width:26px;height:26px;background:#2b8a3e;border-color:#fff;color:#fff}
+.pin.toll .ic{width:15px;height:15px}
+.dh .dk + .dk{margin-left:6px}
+.tollinfo{margin:0 20px 8px 82px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.tollinfo summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;cursor:pointer;list-style:none;font-size:15px}
+.tollinfo summary::-webkit-details-marker{display:none}
+.tollinfo summary > .ic:first-child{width:17px;height:17px;color:var(--ok)}
+.tollinfo summary span{flex:1}
+.tollinfo summary b{font-weight:600}
+.tollinfo summary > .ic:last-child{width:18px;height:18px;color:var(--mute);transform:rotate(-90deg);transition:transform .15s}
+.tollinfo[open] summary > .ic:last-child{transform:none}
+.tollinfo .tsum,.tollinfo .tn{margin:0;padding:0 12px 8px;list-style:none;font-size:14px}
+.tollinfo .tsum li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-top:1px solid var(--line)}
+.tollinfo .tsum .pr{font-weight:600;white-space:nowrap}
+.tollinfo .mute{color:var(--mute)}
+.tollinfo h4{margin:6px 12px 2px;font-size:14px;font-weight:600}
+.tollinfo .tn li{padding:2px 0 2px 12px;position:relative;color:var(--mute);line-height:1.35}
+.tollinfo .tn li::before{content:"";position:absolute;left:2px;top:.6em;width:4px;height:4px;border-radius:50%;background:var(--mute)}
+@media(max-width:600px){.tollinfo{margin-left:20px}}
+@media(prefers-reduced-motion:reduce){.tollinfo summary > .ic:last-child{transition:none}}

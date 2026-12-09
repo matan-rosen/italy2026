@@ -43,6 +43,9 @@ export interface Raw {
   sent?: Date | null;
 }
 
+/** A short note shown in the app, from notes.csv, grouped by topic. */
+export interface Note { id: string; topic: string; text: string }
+
 /** One item of a checklist, from checklists.csv. */
 export interface Check { id: string; list: string; item: string; note: string }
 
@@ -97,6 +100,14 @@ export const saveTicks = (t: Set<string>) => store.set(TICKS_KEY, t.size ? JSON.
 const DROPPED_KEY = 'italy2026.showDropped';
 export const loadShowDropped = () => store.get(DROPPED_KEY) === '1';
 export const saveShowDropped = (on: boolean) => store.set(DROPPED_KEY, on ? '1' : null);
+/** Notes such as how to pay tolls. Not needed for the plan, so a failure leaves them empty. */
+export async function loadNotes(base: string): Promise<Note[]> {
+  try {
+    const res = await fetch(`${base}data/notes.csv`, { cache: 'no-cache' });
+    return res.ok ? parseCsv<Note>(await res.text()).filter(n => n.id && n.topic && n.text) : [];
+  } catch { return []; }
+}
+
 /** Days taken off the map with their Map box. */
 const HIDDEN_KEY = 'italy2026.hiddenDays';
 export function loadHiddenDays(): Set<number> {
@@ -156,9 +167,19 @@ export function buildTrip(raw: Raw, edits: Edits = EMPTY_EDITS): Trip {
 export const hasCoords = (r: { lat: string; lng: string }) => r.lat !== '' && r.lng !== '' && !isNaN(+r.lat) && !isNaN(+r.lng);
 export const ll = (r: { lat: string; lng: string }) => `${r.lat},${r.lng}`;
 
+/** Toll rows mark a booth on the way. They are never a stop of the route. */
+export const isToll = (r: Pick<Row, 'kind'>) => r.kind === 'toll';
+
+/** "€1.90" or "1,90" to 1.9. 0 when there is no price yet. */
+export function euros(price: string): number {
+  const m = /(\d+(?:[.,]\d+)?)/.exec(price);
+  return m ? parseFloat(m[1].replace(',', '.')) : 0;
+}
+export const money = (v: number) => `€${v.toFixed(2)}`;
+
 /** Rows that the day's drive goes through: booked, list or sugg, with coordinates, not reached on foot or by cable car. */
 export const isDrivingStop = (r: Row) =>
-  (r.status === 'booked' || r.status === 'list' || r.status === 'sugg') && hasCoords(r) && r.go_mode !== 'walk' && r.go_mode !== 'cable';
+  (r.status === 'booked' || r.status === 'list' || r.status === 'sugg') && hasCoords(r) && r.go_mode !== 'walk' && r.go_mode !== 'cable' && !isToll(r);
 
 /** The bed of the night before day n: the last bed row of the previous day that is on the route. */
 export function prevBed(trip: Trip, n: number): Row | undefined {

@@ -1,0 +1,8 @@
+id,topic,text
+n01,tolls,"Pay by card or cash. Card lanes have a blue sign, and the exact cards are listed at the start of the lane."
+n02,tolls,Don't use lanes that show only the yellow Telepass sign. We don't have a Telepass.
+n03,tolls,A Telepass wouldn't lower the price. The toll is the same either way.
+n04,a36,The A36 has no toll booths. Cameras read the plate.
+n05,a36,"Pay within 15 days on pedemontana.com (""Pay the toll"") or in the Pedemontana Lombarda app."
+n06,a36,"Tick the rented-vehicle box and enter the rental dates, 16 Dec 23:00 to 22 Dec 11:00."
+n07,a36,"If it isn't paid, the rental company passes the toll on to us, and a fine can follow."

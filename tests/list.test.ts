@@ -25,10 +25,10 @@ describe('acceptance 1: counts', () => {
     expect(drives).toHaveLength(19);
     expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(19);
   });
-  it('row ids are unique and the next free id is r78', () => {
+  it('row ids are unique and the next free id is r84', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(78);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(84);
   });
 });
 

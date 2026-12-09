@@ -9,7 +9,7 @@ import { STATUS } from './list';
  */
 export function myMapsCsv(trip: Trip, bookings: Map<string, Booking>): string {
   const label = new Map(trip.days.map(d => [d.n, d.label]));
-  const data = trip.all.filter(r => r.status !== 'skip').map(s => {
+  const data = trip.all.filter(r => r.status !== 'skip' && r.day).map(s => {
     let d = s.more;
     if (s.price) d = (d ? d + ' ' : '') + 'Price: ' + s.price + (s.price.endsWith('.') ? '' : '.');
     const b = bookings.get(s.booking);

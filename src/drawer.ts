@@ -22,10 +22,20 @@ const head = (meta: string, title: string) =>
 
 const km = (k: number) => (k < 1 ? `${Math.round(k * 1000)} m` : `${Math.round(k)} km`);
 
+/** A toll booth: where it is, the motorway, the price and the note. The time is only roughly when you pass. */
+function tollDetails(r: Row, meta: string): string {
+  return head(meta + (r.time ? ` · about ${r.time}` : ''), r.title)
+    + dl([['Motorway', esc(r.note)], ['Price', r.price ? esc(r.price) : 'No price yet']])
+    + (r.more ? `<p>${esc(r.more)}</p>` : '')
+    + `<div class="links">${btn(searchUrl(r), 'Open in Google Maps')}${wazeBtn(r)}`
+    + `<button class="sec" type="button" data-showmap="${esc(r.id)}">Show on map</button></div>`;
+}
+
 /** Details for one row of the plan. */
 export function rowDetails(trip: Trip, r: Row, live: Live, bookings: Map<string, Booking>): string {
   const day = trip.days.find(d => d.n === +r.day);
   const place = trip.places.get(r.place);
+  if (r.kind === 'toll') return tollDetails(r, day ? `${day.label} - Day ${day.n}` : 'Not on a day yet');
   const meta = [day ? `${day.label} - Day ${day.n}` : '', r.time, place?.name].filter(Boolean).join(' · ');
   const lv = r.go_mode === 'cable' ? undefined : live.get(r.id);
   const how = r.go_mode === 'walk' ? 'on foot' : r.go_mode === 'cable' ? 'by cable car' : r.go_mode ? 'by car' : '';

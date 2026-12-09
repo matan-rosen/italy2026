@@ -1,6 +1,6 @@
 import {
-  type Trip, type Row, type Place, type Leg, type Option,
-  findLeg, hasCoords, hotelOptions, mins, parseMins, romeToday,
+  type Trip, type Row, type Place, type Leg, type Option, type Note,
+  euros, findLeg, isToll, money, hasCoords, hotelOptions, mins, parseMins, romeToday,
 } from './data';
 import { icon } from './icons';
 
@@ -9,10 +9,12 @@ export const STATUS: Record<string, string> = {
 };
 
 export type Item =
-  | { t: 'day'; n: number; label: string; date: string; today: boolean; open: boolean; km: number; min: number }
+  | { t: 'day'; n: number; label: string; date: string; today: boolean; open: boolean; km: number; min: number; toll: number }
   | { t: 'place'; day: number; place: Place; summary: string }
   | { t: 'drive'; day: number; leg: Leg; from: Row; to: Row; text: string }
   | { t: 'go'; day: number; row: Row; walk: boolean; cable: boolean; text: string }
+  /** a toll booth on the drive just above it */
+  | { t: 'toll'; day: number; row: Row }
   | { t: 'row'; day: number; row: Row; opts: Option[] }
   /** rows dropped from the plan, at the end of the list when Settings asks for them */
   | { t: 'dropped'; rows: Row[] };
@@ -42,13 +44,21 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
   for (const d of trip.days) {
     const day: Extract<Item, { t: 'day' }> = {
       t: 'day', n: d.n, label: d.label, date: d.date, today: d.n === todayN,
-      open: todayN ? d.n === todayN : true, km: 0, min: 0,
+      open: todayN ? d.n === todayN : true, km: 0, min: 0, toll: 0,
     };
     items.push(day);
     let cur: string | null = null;
     let afterLeg = false;
     const seen = new Set<string>();
+    // Toll rows wait for the next stop and show under the drive that reaches it.
+    // They are not stops: the route, the places and the go lines skip them.
+    let tolls: Row[] = [];
+    const flush = () => {
+      for (const t of tolls) { items.push({ t: 'toll', day: d.n, row: t }); day.toll += euros(t.price); }
+      tolls = [];
+    };
     for (const r of d.rows) {
+      if (isToll(r)) { tolls.push(r); continue; }
       if (r.place !== cur) {
         if (prevPlace && r.place !== prevPlace) {
           const leg = findLeg(trip, prevPlace, r.place);
@@ -62,6 +72,7 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
             day.km += lv ? lv.km : +leg.km_est;
             day.min += lv ? lv.min : +leg.min_est;
             afterLeg = true;
+            flush();
           }
         }
         const place = trip.places.get(r.place);
@@ -84,12 +95,14 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
           day.min += lv ? lv.min : parseMins(r.go_time);
         }
       }
+      flush();
       items.push({ t: 'row', day: d.n, row: r, opts: hotelOptions(trip, r) });
       afterLeg = false;
       prevPlace = r.place;
       if (hasCoords(r)) prevAny = r;
       if (hasCoords(r) && r.status !== 'opt') prevRow = r;
     }
+    flush();
   }
   const dropped = trip.all.filter(r => r.status === 'skip');
   if (showDropped && dropped.length) items.push({ t: 'dropped', rows: dropped });
@@ -138,6 +151,40 @@ function rowHtml(r: Row, opts: Option[], sel: string | null): string {
   return h;
 }
 
+/** A toll booth: name, motorway and price, then the note. Compact, under the drive it belongs to. */
+function tollHtml(r: Row, sel: string | null): string {
+  const price = r.price ? `<span class="pr">${esc(r.price)}</span>` : 'no price yet';
+  return `<button class="row toll${r.id === sel ? ' on' : ''}" data-id="${esc(r.id)}" type="button"><span class="t"></span>${icon('toll')}`
+    + `<span><b>${esc(r.title)}${r.edited ? '<span class="tag ed">Edited here</span>' : ''}</b><small>${esc(r.note)}${r.note ? ' · ' : ''}${price}</small>`
+    + `${r.more ? `<small>${esc(r.more)}</small>` : ''}</span></button>`;
+}
+
+const NOTE_TOPICS: [string, string][] = [['tolls', 'At the booths'], ['a36', 'A36 Pedemontana, no booths']];
+
+/**
+ * The toll row at the top of the list: the trip total, each day's subtotal, tolls not on a day yet,
+ * and the notes from notes.csv. Empty when the plan has no tolls.
+ */
+export function tollInfoHtml(trip: Trip, notes: Note[], open = false): string {
+  const tolls = trip.all.filter(r => isToll(r) && r.status !== 'skip');
+  if (!tolls.length) return '';
+  const total = tolls.reduce((s, r) => s + euros(r.price), 0);
+  const line = (label: string, value: string) => `<li><span>${label}</span><span class="pr">${value}</span></li>`;
+  const days = trip.days.map(d => ({ d, rows: d.rows.filter(isToll) })).filter(x => x.rows.length).map(({ d, rows }) => {
+    const sum = rows.reduce((s, r) => s + euros(r.price), 0);
+    const todo = rows.filter(r => !euros(r.price)).map(r => r.note || r.title);
+    return line(`${esc(d.label)} - Day ${d.n}${todo.length ? ` <span class="mute">(${esc(todo.join(', '))} price to check)</span>` : ''}`, sum ? money(sum) : '');
+  });
+  const loose = tolls.filter(r => !trip.days.some(d => d.rows.includes(r)))
+    .map(r => line(`${esc(r.title)}${r.note ? `, ${esc(r.note)}` : ''} <span class="mute">(not on a day yet)</span>`, esc(r.price)));
+  const groups = NOTE_TOPICS.map(([topic, head]) => {
+    const ns = notes.filter(n => n.topic === topic);
+    return ns.length ? `<h4>${head}</h4><ul class="tn">${ns.map(n => `<li>${esc(n.text)}</li>`).join('')}</ul>` : '';
+  }).join('');
+  return `<details class="tollinfo" id="tollinfo"${open ? ' open' : ''}><summary>${icon('toll')}<span><b>Motorway tolls</b> ${money(total)} for the trip</span>${icon('chev')}</summary>`
+    + `<ul class="tsum">${days.join('')}${loose.join('')}</ul>${groups}</details>`;
+}
+
 function parkHtml(p: Place): string {
   if (!p.park_lat || !p.park_lng) return '';
   const q = encodeURIComponent(p.park_query || `${p.park_lat},${p.park_lng}`);
@@ -157,7 +204,7 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null,
         if (inDay) html += '</div></section>';
         inDay = true;
         const op = open.has(it.n);
-        html += `<section id="d${it.n}" class="day"><header class="dh"><button class="dt" type="button" aria-expanded="${op}" aria-controls="db${it.n}" data-day="${it.n}">${icon('chev')}<span><h2>${esc(it.label)} - Day ${it.n}</h2>${it.today || it.km ? `<p>${it.today ? '<span class="today">Today</span> ' : ''}${it.km >= 1 ? `<span class="dk">${icon('car')}${Math.round(it.km)} km · ${mins(it.min)} driving</span>` : ''}</p>` : ''}</span></button>`
+        html += `<section id="d${it.n}" class="day"><header class="dh"><button class="dt" type="button" aria-expanded="${op}" aria-controls="db${it.n}" data-day="${it.n}">${icon('chev')}<span><h2>${esc(it.label)} - Day ${it.n}</h2>${it.today || it.km || it.toll ? `<p>${it.today ? '<span class="today">Today</span> ' : ''}${it.km >= 1 ? `<span class="dk">${icon('car')}${Math.round(it.km)} km · ${mins(it.min)} driving</span>` : ''}${it.toll ? ` <span class="dk">${icon('toll')}${money(it.toll)} tolls</span>` : ''}</p>` : ''}</span></button>`
           + `<label class="onmap"><input type="checkbox" data-mapday="${it.n}" aria-label="Day ${it.n} on the map"${hidden.has(it.n) ? '' : ' checked'}>Map</label>`
           + `</header><div class="db" id="db${it.n}"${op ? '' : ' hidden'}>`;
         break;
@@ -173,6 +220,9 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null,
         break;
       case 'row':
         html += rowHtml(it.row, it.opts, sel);
+        break;
+      case 'toll':
+        html += tollHtml(it.row, sel);
         break;
       case 'dropped': {
         if (inDay) html += '</div></section>';

@@ -168,7 +168,7 @@ describe('Sat 19 night at Vital Hotel Flora, Sun 20 Rango', () => {
   it('the distillery and Castel Toblino get their own icons, 5 min apart', () => {
     expect(icon('wine')).not.toBe(icon('pin'));
     expect(icon('castle')).not.toBe(icon('pin'));
-    expect(html).toMatch(/<span>5 min · 2.3 km<\/span><\/div><button class="row" data-id="r70"/);
+    expect(html).toMatch(/<span>5 min · 2.3 km<\/span><\/button><button class="row" data-id="r70"/);
   });
   it('the drive to Riva leaves from the hotel', () => {
     const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'riv');
@@ -190,3 +190,18 @@ describe('Sat 19 night at Vital Hotel Flora, Sun 20 Rango', () => {
   });
 });
 
+
+describe('travel lines and the Map box', () => {
+  const items = buildItems(trip, '2026-12-05');
+  it('go lines are buttons tied to their row, and the chosen line is marked', () => {
+    const html = renderList(items, new Set([4]), null, new Set(), 'go:r70');
+    expect(html).toContain('<button class="leg on" type="button" data-go="r70">');
+    expect(html).toContain('data-leg="sop>vdl"');
+  });
+  it('each day header has a Map box instead of the Google Maps link', () => {
+    const html = renderList(items, new Set([1]), null, new Set([2]));
+    expect(html).not.toContain('Google Maps</a>');
+    expect(html).toContain('<input type="checkbox" data-mapday="1" checked>');
+    expect(html).toContain('<input type="checkbox" data-mapday="2">');
+  });
+});

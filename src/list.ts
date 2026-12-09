@@ -1,6 +1,6 @@
 import {
   type Trip, type Row, type Place, type Leg, type Option,
-  dayMapsUrl, findLeg, hasCoords, hotelOptions, mins, parseMins, romeToday,
+  findLeg, hasCoords, hotelOptions, mins, parseMins, romeToday,
 } from './data';
 import { icon } from './icons';
 
@@ -9,7 +9,7 @@ export const STATUS: Record<string, string> = {
 };
 
 export type Item =
-  | { t: 'day'; n: number; label: string; date: string; today: boolean; open: boolean; gm: string; km: number; min: number }
+  | { t: 'day'; n: number; label: string; date: string; today: boolean; open: boolean; km: number; min: number }
   | { t: 'place'; day: number; place: Place; summary: string }
   | { t: 'drive'; day: number; leg: Leg; from: Row; to: Row; text: string }
   | { t: 'go'; day: number; row: Row; walk: boolean; cable: boolean; text: string }
@@ -42,7 +42,7 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
   for (const d of trip.days) {
     const day: Extract<Item, { t: 'day' }> = {
       t: 'day', n: d.n, label: d.label, date: d.date, today: d.n === todayN,
-      open: todayN ? d.n === todayN : true, gm: dayMapsUrl(trip, d.n), km: 0, min: 0,
+      open: todayN ? d.n === todayN : true, km: 0, min: 0,
     };
     items.push(day);
     let cur: string | null = null;
@@ -144,7 +144,11 @@ function parkHtml(p: Place): string {
   return `<a class="leg park" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener"><span></span>${icon('park')}<span>${esc(p.park_name)}${p.park_note ? ' · ' + esc(p.park_note) : ''}</span></a>`;
 }
 
-export function renderList(items: Item[], open: Set<number>, sel: string | null): string {
+/**
+ * The list as HTML. `hidden` holds the days taken off the map, `leg` the travel line shown on it:
+ * "go:<row id>" or "drive:<from>><to>".
+ */
+export function renderList(items: Item[], open: Set<number>, sel: string | null, hidden: Set<number> = new Set(), leg: string | null = null): string {
   let html = '';
   let inDay = false;
   for (const it of items) {
@@ -154,7 +158,7 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null)
         inDay = true;
         const op = open.has(it.n);
         html += `<section id="d${it.n}" class="day"><header class="dh"><button class="dt" type="button" aria-expanded="${op}" aria-controls="db${it.n}" data-day="${it.n}">${icon('chev')}<span><h2>${esc(it.label)} - Day ${it.n}</h2>${it.today || it.km ? `<p>${it.today ? '<span class="today">Today</span> ' : ''}${it.km >= 1 ? `<span class="dk">${icon('car')}${Math.round(it.km)} km · ${mins(it.min)} driving</span>` : ''}</p>` : ''}</span></button>`
-          + (it.gm ? `<a href="${esc(it.gm)}" target="_blank" rel="noopener"><span class="lw">Day in </span>Google Maps</a>` : '')
+          + `<label class="onmap"><input type="checkbox" data-mapday="${it.n}"${hidden.has(it.n) ? '' : ' checked'}>Map</label>`
           + `</header><div class="db" id="db${it.n}"${op ? '' : ' hidden'}>`;
         break;
       }
@@ -162,10 +166,10 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null)
         html += `<div class="pl"><h3>${esc(it.place.name)}</h3>${it.summary ? `<p>${esc(it.summary)}</p>` : ''}</div>${parkHtml(it.place)}`;
         break;
       case 'drive':
-        html += `<button class="leg drive" type="button" data-leg="${esc(it.leg.from)}>${esc(it.leg.to)}"><span></span>${icon('car')}<span>${esc(it.text)}</span></button>`;
+        html += `<button class="leg drive${leg === `drive:${it.leg.from}>${it.leg.to}` ? ' on' : ''}" type="button" data-leg="${esc(it.leg.from)}>${esc(it.leg.to)}"><span></span>${icon('car')}<span>${esc(it.text)}</span></button>`;
         break;
       case 'go':
-        html += `<div class="leg"><span></span>${icon(it.walk ? 'walk' : it.cable ? 'cable' : 'car')}<span>${esc(it.text)}</span></div>`;
+        html += `<button class="leg${leg === `go:${it.row.id}` ? ' on' : ''}" type="button" data-go="${esc(it.row.id)}"><span></span>${icon(it.walk ? 'walk' : it.cable ? 'cable' : 'car')}<span>${esc(it.text)}</span></button>`;
         break;
       case 'row':
         html += rowHtml(it.row, it.opts, sel);

@@ -22,6 +22,8 @@ export interface TripMap {
   fitTo(points: LatLng[]): void;
   /** redraw pins and day lines after the plan changed on this phone */
   setTrip(trip: Trip): void;
+  /** days whose route and pins stay off the map */
+  setHidden(days: Set<number>): void;
 }
 
 export interface MapHandlers {
@@ -52,15 +54,16 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     zoom: 8,
   });
 
-  const pins = new Map<string, { m: google.maps.marker.AdvancedMarkerElement; el: HTMLElement; z: number }>();
-  const parks: google.maps.marker.AdvancedMarkerElement[] = [];
+  const pins = new Map<string, { m: google.maps.marker.AdvancedMarkerElement; el: HTMLElement; z: number; day: number }>();
+  /** car parks, with the days their place is visited */
+  const parks: { m: google.maps.marker.AdvancedMarkerElement; days: number[] }[] = [];
   const dayPaths = new Map<number, LatLng[]>();
   const lines = new Map<number, google.maps.Polyline>();
 
   /** Pins, car parks and straight day lines for a version of the plan. */
   function build(trip: Trip) {
     for (const p of pins.values()) p.m.map = null;
-    for (const m of parks) m.map = null;
+    for (const p of parks) p.m.map = null;
     for (const l of lines.values()) l.setMap(null);
     pins.clear(); parks.length = 0; lines.clear(); dayPaths.clear();
     rows = trip.days.flatMap(d => d.rows).filter(hasCoords);
@@ -87,7 +90,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
         m.addEventListener('gmp-click', () => h.onPin(r.id));
         pin.addEventListener('pointerenter', () => h.onPinHover(r.id));
         pin.addEventListener('pointerleave', () => h.onPinHover(null));
-        pins.set(r.id, { m, el: pin, z });
+        pins.set(r.id, { m, el: pin, z, day: +r.day });
       });
     }
 
@@ -97,7 +100,8 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
       const pe = document.createElement('div');
       pe.className = 'pin park';
       pe.innerHTML = `<b>P</b><span class="lb">${escapeHtml(p.park_name)}</span>`;
-      parks.push(new AdvancedMarkerElement({ map, position: { lat: +p.park_lat, lng: +p.park_lng }, content: pe, title: p.park_name, zIndex: 0 }));
+      const days = [...new Set(rows.filter(r => r.place === p.id).map(r => +r.day))];
+      parks.push({ m: new AdvancedMarkerElement({ map, position: { lat: +p.park_lat, lng: +p.park_lng }, content: pe, title: p.park_name, zIndex: 0 }), days });
     }
 
     // Day routes: straight between stops until the Routes API answers.
@@ -129,6 +133,15 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   let sel: string | null = null;
   let hov: string | null = null;
   let day: number | null = null;
+  let hidden = new Set<number>();
+
+  /** Hidden days lose their line and pins. The selected pin always shows. */
+  const applyHidden = () => {
+    for (const [n, l] of lines) l.setMap(hidden.has(n) ? null : map);
+    for (const [id, p] of pins) { const on = !hidden.has(p.day) || id === sel; if ((p.m.map != null) !== on) p.m.map = on ? map : null; }
+    for (const p of parks) { const on = p.days.some(n => !hidden.has(n)); if ((p.m.map != null) !== on) p.m.map = on ? map : null; }
+  };
+  const shownRows = () => rows.filter(r => !hidden.has(+r.day));
 
   const styleLines = () => {
     for (const [n, l] of lines) {
@@ -141,6 +154,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     select(id, pan) {
       if (sel) { const p = pins.get(sel); if (p) { p.el.classList.remove('on'); p.m.zIndex = p.z; } }
       sel = id;
+      applyHidden();
       const p = id ? pins.get(id) : undefined;
       if (!p) return;
       p.el.classList.add('on');
@@ -160,7 +174,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     setDay(n, fit) {
       day = n;
       styleLines();
-      if (fit) fitTo(n === null ? rows.map(pos) : dayPaths.get(n) ?? []);
+      if (fit) fitTo(n === null ? (shownRows().length ? shownRows() : rows).map(pos) : dayPaths.get(n) ?? []);
       h.onDay(n);
     },
     day: () => day,
@@ -183,9 +197,14 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     setTrip(t) {
       build(t);
       styleLines();
+      applyHidden();
       const was = sel;
       sel = null;
       if (was) api.select(was, false);
+    },
+    setHidden(days) {
+      hidden = new Set(days);
+      applyHidden();
     },
   };
   return api;

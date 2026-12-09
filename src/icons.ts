@@ -1,6 +1,7 @@
 import {
   Plane, TrainFront, Car, BedDouble, Utensils, Coffee, Landmark, Church, Pyramid, TreePine,
   MountainSnow, Waves, Milk, Ticket, Footprints, CableCar, Castle, Wine, ChevronDown, SquareParking, X, MapPin, ListChecks, Settings,
+  ChevronsDownUp, ChevronsUpDown,
   type IconNode,
 } from 'lucide';
 
@@ -9,7 +10,7 @@ const ICONS: Record<string, IconNode> = {
   plane: Plane, train: TrainFront, car: Car, bed: BedDouble, food: Utensils, cafe: Coffee,
   museum: Landmark, church: Church, ruins: Pyramid, market: TreePine, view: MountainSnow,
   spa: Waves, farm: Milk, activity: Ticket, walk: Footprints, cable: CableCar, castle: Castle, wine: Wine,
-  chev: ChevronDown, park: SquareParking, x: X, pin: MapPin, checks: ListChecks, settings: Settings,
+  chev: ChevronDown, park: SquareParking, x: X, pin: MapPin, checks: ListChecks, settings: Settings, fold: ChevronsDownUp, unfold: ChevronsUpDown,
 };
 
 /** The row kinds of stops.csv. */

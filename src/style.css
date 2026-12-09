@@ -32,6 +32,9 @@ a{color:inherit}
  .grab{display:flex;justify-content:center;align-items:center;height:28px;flex:none;cursor:grab;touch-action:none;border:0;background:none;width:100%;padding:0}
  .grab::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--line)}
  .dh{border-top:1px solid var(--line)}
+ /* Below the top the sheet takes every vertical swipe; at the top a pull down from the start of the list moves it. */
+ .sheet:not(.full) .list{touch-action:none}
+ .sheet.full.atstart .list{touch-action:pan-down}
 }
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}.dt .ic{transition:none}}
 
@@ -45,7 +48,9 @@ a{color:inherit}
 .dh p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .dh .dk{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .dh .dk svg{width:15px;height:15px}
-.dh a{font-size:14px;font-weight:600;white-space:nowrap;padding:12px 0;margin-left:auto}
+.dh{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.onmap{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
+.onmap input{width:18px;height:18px;margin:0;accent-color:var(--ink);cursor:pointer}
 .pl{padding:12px 20px 2px}
 .pl h3{margin:0;font-size:18px;font-weight:600;line-height:1.2}
 .pl p{margin:2px 0 0;color:var(--mute);font-size:14px}
@@ -71,7 +76,7 @@ a.leg:hover span:last-child{text-decoration:underline}
 .opts ul{list-style:none;margin:0;padding:0}
 .opts li{padding:6px 0;border-top:1px solid var(--line)}
 .opts li span{color:var(--mute)}
-@media(max-width:600px){.dh h2{font-size:21px}.dh .lw{display:none}.opts{margin-left:20px}}
+@media(max-width:600px){.dh h2{font-size:21px}.opts{margin-left:20px}}
 
 /* map pins */
 .pin{--c:var(--ink);position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--paper);color:var(--ink);
@@ -104,7 +109,10 @@ a.leg:hover span:last-child{text-decoration:underline}
 
 /* M2: drive lines and the bookings line are buttons that look like go lines */
 button.leg{width:100%;border:0;background:none;font:inherit;font-size:13px;text-align:left;cursor:pointer;min-height:32px}
-button.leg:hover span:last-child{text-decoration:underline}
+button.leg:hover{background:var(--bg)}
+button.leg:hover,button.leg.on{color:var(--ink)}
+button.leg:hover .ic,button.leg.on .ic{opacity:1}
+button.leg.on{background:var(--hi)}
 .pin.park b{font:700 15px/1 Barlow,sans-serif}
 
 /* Whole trip, the only control on the map, shown while one day is on the map */
@@ -147,7 +155,9 @@ button.leg:hover span:last-child{text-decoration:underline}
 .tools button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0;border:0;background:none;color:var(--mute);font:500 14px Barlow,sans-serif;cursor:pointer}
 .tools button:hover{color:var(--ink);text-decoration:underline}
 .tools .ic{width:16px;height:16px}
+.tools .alld{margin-left:auto}
 @media(max-width:600px){.tools{padding-left:20px}}
+@media(max-width:420px){.tools .alld span{display:none}.tools .alld .ic{width:20px;height:20px}}
 
 /* the dropped rows, after Day 7 */
 .dropped .row b{color:var(--mute);font-weight:500}

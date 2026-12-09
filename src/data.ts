@@ -97,6 +97,12 @@ export const saveTicks = (t: Set<string>) => store.set(TICKS_KEY, t.size ? JSON.
 const DROPPED_KEY = 'italy2026.showDropped';
 export const loadShowDropped = () => store.get(DROPPED_KEY) === '1';
 export const saveShowDropped = (on: boolean) => store.set(DROPPED_KEY, on ? '1' : null);
+/** Days taken off the map with their Map box. */
+const HIDDEN_KEY = 'italy2026.hiddenDays';
+export function loadHiddenDays(): Set<number> {
+  try { return new Set((JSON.parse(store.get(HIDDEN_KEY) || '[]') as unknown[]).map(Number)); } catch { return new Set(); }
+}
+export const saveHiddenDays = (d: Set<number>) => store.set(HIDDEN_KEY, d.size ? JSON.stringify([...d].sort()) : null);
 
 export interface Day { n: number; date: string; label: string; rows: Row[] }
 

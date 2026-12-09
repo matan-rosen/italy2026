@@ -42,6 +42,9 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Casa Depero (Sun 20): the price of a Casa Depero only ticket. The joint Mart, Casa Depero and Civica Trento ticket is €15.
 - Parcheggio Municipio, Rovereto (Sun 20): the price.
 - Active Living Residence, Arco (Sun 20): a parking space, and where to park if they have none.
+- Gruberhof (Sat 19): breakfast time, since you leave about 8:20.
+- Fontanèl farm dairy, Fiavè (Sun 20, optional): Sunday hours. Google gives 10:00-17:30, other listings give none.
+- Di Gusto in Gusto, Riva (Sat 19, optional): the 2026 hours. Last year 10:30-21:00.
 - Sardagna cable car (Sun 20): the single fare. Trentino Trasporti lists it, but no search result gave the price.
 - San Romedio (Fri 18): open daily 9:00 to 17:30 from October to April, and the path through the rock is closed in winter. Still unclear whether the road from Sanzeno to the car park below the sanctuary is open to cars in winter.
 - Road status the day before: Passo del Tonale (Thu 17), Passo Palade (Fri 18).
@@ -83,6 +86,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - 9 Dec: MUSE is dropped. Trento on Sun 20 is Piazza Duomo, the cathedral and Via Belenzani at 11:35, the Sardagna cable car up for the view at 12:15, then lunch at the market at 13:10. Ponte Balandin over the Limarò canyon is an optional stop after Rango.
 - 9 Dec: the Mart is dropped and Casa Depero stays, at 14:55, parking at Parcheggio Municipio. Arco is reached about 16:45, so the market there gets about 2 h on its last day.
 - 9 Dec: night 5 is Active Living Residence in Arco, booked instead of Casa Alla Lega. It's 7 min on foot from the market and 23 min from Canale di Tenno.
+- 9 Dec: three food stops. The Renon Christmas market on the Soprabolzano station square before the cable car, so Sat 19 leaves Postal at 8:20 instead of 8:40. Optional: Di Gusto in Gusto in Riva after the parade, and the Fontanèl farm dairy in Fiavè after the Rango market.
 
 ## 4. Drive times
 
@@ -123,7 +127,8 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Fri 18 | 18:30 | Merano Christmas market | 26 Nov to 6 Jan. Fri 10:00-20:00, food stalls to 22:30 | Free | https://www.sudtirol.com/en/christmas-markets/merano.htm |
 | Fri 18 | 19:30 | LUMAGICA light park, Trauttmansdorff Gardens | Daily 16:30-21:00 | €19.90 online | https://lumagica.com |
 | Fri 18 | 21:15 | Gruberhof Burgstall, Postal | Check-in 14:00-18:00 | Paid | http://www.gruberhof-burgstall.it/ |
-| Sat 19 | 09:40 | Earth pyramids of Longomoso | Open all hours | Free | https://erdpyramiden.it/ |
+| Sat 19 | 09:20 | Earth pyramids of Longomoso | Open all hours | Free | https://erdpyramiden.it/ |
+| Sat 19 | 10:15 | Renon Christmas market (Rittner Christbahnl), Soprabolzano station square | Sat 19 Dec 10:00-18:00 | Free | https://www.ritten.com/en/3900-christbahnl |
 | Sat 19 | 10:40 | Renon cable car down, Soprabolzano | Sat 6:30-22:45 at the top, 7:02-21:48 at the bottom | €13 return, €8 single (2025 fares) | https://www.ritten.com/en/1203-cablecar |
 | Sat 19 | 11:15 | Ötzi museum | Tue-Sun 10:00-18:00 | €13 | https://www.iceman.it |
 | Sat 19 | 12:40 | Bolzano Christmas market | Daily 10:00-19:00 | Free |  |
@@ -138,10 +143,12 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Sat 19 | 17:05 | Vital Hotel Flora, Comano Terme, check in | Check-in 14:00-19:00 | €87.42, paid | http://www.hotelfloracomano.it/ |
 | Sat 19 |  | Ronzo-Chienis, Aspettando il Natale | Sat 19 Dec 16:30-20:30 | Free | https://www.gardatrentino.it/en/events/aspettando-il-natale_63457 |
 | Sat 19 | 18:00 | Krampus parade, Riva del Garda | Sat 19 Dec, 18:00 | Free | https://trentinoyouthsailing.com/en/events/the-krampus-are-coming_104775 |
+| Sat 19 |  | Di Gusto in Gusto food market, Riva (optional) | Fri-Sun until 20 Dec, 10:30-21:00 last year | Free | https://www.gardatrentino.it/en/events/di-gusto-in-gusto_9213 |
 | Sat 19 | 19:00 | Dinner in Riva |  |  |  |
 | Sat 19 | 20:15 | Riva del Garda lakefront and the Rocca |  |  |  |
 | Sat 19 | 21:20 | Back at Vital Hotel Flora |  |  |  |
 | Sun 20 | 09:30 | Rango market | Sat-Sun 9:30-18:30 | Free |  |
+| Sun 20 |  | Fontanèl farm dairy, Fiavè (optional) | Sat-Sun 10:00-17:30 (Google) | Free entry | https://www.fontanel.it/ |
 | Sun 20 | 11:25 | Car park, Piazza Fiera, Trento | Open 24 hours | Price to check |  |
 | Sun 20 | 11:35 | Piazza Duomo and the cathedral | Cathedral Sun 9:00-12:00, 14:30-18:00 | Free | http://www.cattedralesanvigilio.it/ |
 | Sun 20 | 12:15 | Sardagna cable car | Sun 7:00-22:30 | To check | https://www.trentinotrasporti.it/viaggia-con-noi/funivia |
@@ -180,7 +187,7 @@ Matan added places to the list. Each is now in `stops.csv`:
 | Ronzo-Chienis, Aspettando il Natale | r57 | Sat 19, optional: Sat 19 only, 16:30 to 20:30, lantern walk 17:30. Does not fit with the distillery and Castel Toblino (8 Dec) |
 | Santuario di San Romedio | r49 | Fri 18 at 10:45, after Cles. Lana becomes optional to make room |
 | Tappeinerweg, Waalweg di Lagundo | r50, r51 | Fri 18, optional walks: dark by 16:40 |
-| Piramidi di Terra di Longomoso | r52 | Sat 19 at 9:40, by car from Postal |
+| Piramidi di Terra di Longomoso | r52 | Sat 19 at 9:20, by car from Postal (moved from 9:40 on 9 Dec for the Renon market) |
 | A. Loacker AG, Auna di Sotto | r54 | Closed on Saturdays and no visits, so the Loacker Café on Waltherplatz instead, Sat 19 at 13:30 (asked again 7 Dec) |
 | Chocolate & more by Loacker, Bolzano (asked for on 6 Dec) | r63 | Sat 19 at 14:00, when it opens after lunch, then the cable car back up at 14:25 |
 | Funivia Renon, stazione a valle | r53, r65 | Sat 19: the cable car arrives at 10:55 and goes back up at 14:25 |

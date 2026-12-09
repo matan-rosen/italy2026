@@ -205,3 +205,14 @@ describe('travel lines and the Map box', () => {
     expect(html).toContain('<input type="checkbox" data-mapday="2" aria-label="Day 2 on the map">');
   });
 });
+
+describe('Waze', () => {
+  it('opens Waze driving to the row, and only for rows with coordinates', async () => {
+    const { wazeUrl } = await import('../src/data');
+    const { rowDetails } = await import('../src/drawer');
+    const r = trip.byId.get('r70')!;
+    expect(wazeUrl(r)).toBe(`https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes`);
+    expect(wazeUrl({ lat: '', lng: '' })).toBe('');
+    expect(rowDetails(trip, r, new Map(), new Map())).toContain('aria-label="Open in Waze"');
+  });
+});

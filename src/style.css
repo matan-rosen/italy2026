@@ -234,3 +234,10 @@ button.leg.on{background:var(--hi)}
 
 /* Booked or Paid, small and thin under the time */
 .row .t .pd{display:block;font:300 12px/1.2 Barlow,sans-serif;color:var(--ok);margin-top:1px}.row .t .pd.due{color:var(--due)}
+
+/* Waze: a small round blue button next to Google Maps, on phones only */
+.links a.wz{display:none}
+@media(max-width:899px){
+ .drawer .links a.wz,.card .links a.wz{display:inline-grid;place-items:center;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;background:#33ccff;color:#0b1b26;border:0}
+ .links a.wz .ic{width:24px;height:24px}
+}

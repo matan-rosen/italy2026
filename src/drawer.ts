@@ -1,10 +1,16 @@
-import { type Booking, type Leg, type Row, type Trip, dirUrl, mins, searchUrl } from './data';
+import { type Booking, type Leg, type Row, type Trip, dirUrl, mins, searchUrl, wazeUrl } from './data';
 import { esc, STATUS, type Live } from './list';
-import { icon } from './icons';
+import { icon, WAZE } from './icons';
 import type { RouteResult } from './routes';
 
 const btn = (href: string, label: string, sec = false) =>
   href ? `<a class="${sec ? 'sec' : ''}" href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>` : '';
+
+/** A small round Waze button, shown on phones only. */
+export const wazeBtn = (r: { lat: string; lng: string }) => {
+  const u = wazeUrl(r);
+  return u ? `<a class="wz" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Open in Waze" title="Open in Waze">${WAZE}</a>` : '';
+};
 
 const dl = (rows: [string, string][]) => {
   const r = rows.filter(([, v]) => v);
@@ -39,7 +45,7 @@ export function rowDetails(trip: Trip, r: Row, live: Live, bookings: Map<string,
     + dl([['Getting there', esc(go)], ['Hours', esc(r.hours)], ['Price', esc(r.price)],
       ['Website', r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(new URL(r.url).hostname.replace(/^www\./, ''))}</a>` : '']])
     + booking
-    + `<div class="links">${btn(searchUrl(r), 'Open in Google Maps')}`
+    + `<div class="links">${btn(searchUrl(r), 'Open in Google Maps')}${wazeBtn(r)}`
     + `<button class="sec" type="button" data-showmap="${esc(r.id)}">Show on map</button>`
     + (b?.doc ? btn(b.doc, 'Confirmation', true) : '')
     + (b?.email ? btn(b.email, 'Email', true) : '')
@@ -58,7 +64,7 @@ export function legDetails(trip: Trip, leg: Leg, from: Row, to: Row, res: RouteR
       ['No traffic', esc(csv) + ' <span class="mute">(checked 5 Dec)</span>'],
     ])
     + (leg.note ? `<p>${esc(leg.note)}</p>` : '')
-    + `<div class="links">${btn(dirUrl(from, to), 'Directions')}<button class="sec" type="button" data-showleg>Show on map</button></div>`;
+    + `<div class="links">${btn(dirUrl(from, to), 'Directions')}${wazeBtn(to)}<button class="sec" type="button" data-showleg>Show on map</button></div>`;
 }
 
 /** Everything confirmed, from bookings.csv on this phone. */

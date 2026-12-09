@@ -10,7 +10,7 @@ import { initMap, type TripMap } from './map';
 import { initSheet } from './sheet';
 import { MAPS_KEY } from './config';
 import { buildPlan, liveTimes, loadRoutes, type Plan, type RouteResult } from './routes';
-import { bookingsDetails, legDetails, rowDetails } from './drawer';
+import { bookingsDetails, legDetails, rowDetails, wazeBtn } from './drawer';
 import { checklistsHtml, groupChecks, settingsHtml, tickCount } from './screens';
 import { mountTable } from './table';
 import { mountAddStop } from './addstop';
@@ -318,7 +318,7 @@ function showCard() {
     <div class="meta">${esc(meta)}</div><h3>${esc(r.title)}</h3>
     <span class="st s-${esc(r.status)}">${icon(r.kind)}${STATUS[r.status] ?? ''}</span>
     ${r.note || r.price ? `<p>${esc(r.note)}${r.note && r.price ? ' · ' : ''}${esc(r.price)}</p>` : ''}
-    <div class="links">${gm ? `<a href="${esc(gm)}" target="_blank" rel="noopener">Google Maps</a>` : ''}<button class="sec" type="button" data-show="${esc(r.id)}">Show in the plan</button></div>`;
+    <div class="links">${gm ? `<a href="${esc(gm)}" target="_blank" rel="noopener">Google Maps</a>` : ''}${wazeBtn(r)}<button class="sec" type="button" data-show="${esc(r.id)}">Show in the plan</button></div>`;
   card.hidden = false;
 }
 

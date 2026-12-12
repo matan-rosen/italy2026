@@ -18,7 +18,7 @@ import { myMapsCsv } from './mymaps';
 import { saveFile } from './files';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
-const listEl = $('#list'), card = $('#card'), msg = $('#msg'), drawer = $('#drawer'), whole = $('#whole');
+const mapEl = $('main.map'), listEl = $('#list'), card = $('#card'), msg = $('#msg'), drawer = $('#drawer'), whole = $('#whole');
 const fileIn = $<HTMLInputElement>('#bkfile');
 const sheet = initSheet($('#sheet'), $('#grab'), listEl);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -168,6 +168,7 @@ function closeDrawer() {
   shown = null;
 }
 function redrawDrawer() {
+  if (cardBig && !card.hidden) { const top = card.scrollTop; showCard(); card.scrollTop = top; }
   if (!shown || drawer.hidden) return;
   if (shown.t === 'row') { const r = trip.byId.get(shown.id); if (r) drawer.innerHTML = rowDetails(trip, r, live, bookings); }
   if (shown.t === 'leg') { const h = legHtml(shown.id); if (h) drawer.innerHTML = h; }
@@ -303,14 +304,11 @@ function select(id: string | null, from: 'list' | 'map') {
   draw();
   if (r && map && map.day() !== +r.day && map.day() !== null) map.setDay(+r.day, false);
   restoreHop();
-  if (from === 'map') {
-    showCard();
-    if (r) scrollToRow(r.id);
-  } else {
-    card.hidden = true;
-    if (r) { shown = { t: 'row', id: r.id }; openDrawer(rowDetails(trip, r, live, bookings)); }
-    if (isPhone()) sheet.snap(25);
-  }
+  // Map or list, the item opens in the same floating card.
+  setBig(false);
+  showCard();
+  if (shown?.t === 'row' || shown?.t === 'leg') closeDrawer();
+  if (from === 'map') { if (r) scrollToRow(r.id); } else if (isPhone()) sheet.snap(25);
   map?.select(id, from === 'list');
 }
 
@@ -318,6 +316,7 @@ function select(id: string | null, from: 'list' | 'map') {
 function clearSelection() {
   if (!sel && !legSel && card.hidden) return;
   sel = null; legSel = null;
+  setBig(false);
   card.hidden = true;
   if (shown?.t === 'row' || shown?.t === 'leg') closeDrawer();
   draw();
@@ -325,19 +324,49 @@ function clearSelection() {
   map?.showHop(null, false);
 }
 
+/** The card's details view: full screen on phones, grown downwards on desktop. */
+let cardBig = false;
+function setBig(on: boolean) {
+  cardBig = on;
+  card.classList.toggle('big', on);
+  if (on) mapEl.classList.add('raised');
+}
+
+/** Opens or closes the card's details, easing from one size to the other. */
+function morphCard(big: boolean) {
+  const r = sel ? trip.byId.get(sel) : undefined;
+  if (!r || card.hidden || big === cardBig) return;
+  const from = card.getBoundingClientRect(), fromRadius = getComputedStyle(card).borderRadius;
+  setBig(big);
+  showCard();
+  card.scrollTop = 0;
+  const to = card.getBoundingClientRect(), toRadius = getComputedStyle(card).borderRadius;
+  const done = () => { if (!cardBig) mapEl.classList.remove('raised'); };
+  if (reduced.matches) { done(); } else {
+    // The card is fixed when it fills a phone screen, otherwise placed inside the map.
+    const o = getComputedStyle(card).position === 'fixed' ? { left: 0, top: 0 } : mapEl.getBoundingClientRect();
+    const box = (b: DOMRect, radius: string) => ({ left: `${b.left - o.left}px`, top: `${b.top - o.top}px`, width: `${b.width}px`, height: `${b.height}px`, borderRadius: radius });
+    const a = card.animate([box(from, fromRadius), box(to, toRadius)], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    a.onfinish = a.oncancel = done;
+  }
+  card.querySelector<HTMLElement>(big ? '[data-close]' : '[data-expand]')?.focus({ preventScroll: true });
+}
+
 function showCard() {
   const r = sel ? trip.byId.get(sel) : undefined;
   if (!r) { card.hidden = true; return; }
+  card.hidden = false;
+  if (cardBig) { card.innerHTML = rowDetails(trip, r, live, bookings); return; }
+  const toll = r.kind === 'toll';
   const day = trip.days.find(d => d.n === +r.day);
   const place = trip.places.get(r.place);
   const meta = [day ? `${day.label} - Day ${day.n}` : '', r.time, place?.name].filter(Boolean).join(' · ');
   const gm = searchUrl(r);
   card.innerHTML = `<button class="x" type="button" aria-label="Close">${icon('x')}</button>
     <div class="meta">${esc(meta)}</div><h3>${esc(r.title)}</h3>
-    <span class="st s-${esc(r.status)}">${icon(r.kind)}${STATUS[r.status] ?? ''}</span>
+    ${toll ? '' : `<span class="st s-${esc(r.status)}">${icon(r.kind)}${STATUS[r.status] ?? ''}</span>`}
     ${r.note || r.price ? `<p>${esc(r.note)}${r.note && r.price ? ' · ' : ''}${esc(r.price)}</p>` : ''}
-    <div class="links">${gm ? `<a href="${esc(gm)}" target="_blank" rel="noopener">Google Maps</a>` : ''}${wazeBtn(r)}<button class="sec" type="button" data-show="${esc(r.id)}">Show in the plan</button></div>`;
-  card.hidden = false;
+    <div class="links">${gm ? `<a href="${esc(gm)}" target="_blank" rel="noopener">Google Maps</a>` : ''}${wazeBtn(r)}<button class="sec" type="button" data-expand aria-expanded="false">Details</button></div>`;
 }
 
 /** Brings a row into the middle of the list without moving the sheet. */
@@ -350,20 +379,6 @@ function scrollToRow(id: string) {
     const head = listEl.querySelector<HTMLElement>('.dh')?.offsetHeight ?? 0;
     const want = isPhone() ? head + 8 : Math.max(head + 8, (listEl.clientHeight - el.offsetHeight) / 2);
     listEl.scrollTo({ top: listEl.scrollTop + top - want });
-  });
-}
-
-function showInPlan(id: string) {
-  const r = trip.byId.get(id);
-  if (!r) return;
-  if (r.day) open.add(+r.day);
-  draw();
-  closeDrawer();
-  if (isPhone()) sheet.snap(55);
-  requestAnimationFrame(() => {
-    const el = listEl.querySelector<HTMLElement>(`.row[data-id="${CSS.escape(id)}"]`);
-    el?.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' });
-    el?.focus({ preventScroll: true });
   });
 }
 
@@ -433,9 +448,11 @@ listEl.addEventListener('change', e => {
 
 card.addEventListener('click', e => {
   const t = e.target as HTMLElement;
+  if (t.closest('[data-close]')) { morphCard(false); return; }
   if (t.closest('.x')) { clearSelection(); return; }
-  const s = t.closest<HTMLElement>('[data-show]');
-  if (s) showInPlan(s.dataset.show!);
+  if (t.closest('[data-expand]')) { morphCard(true); return; }
+  const sm = t.closest<HTMLElement>('[data-showmap]');
+  if (sm) { morphCard(false); if (isPhone()) sheet.snap(25); map?.select(sm.dataset.showmap!, true); }
 });
 
 drawer.addEventListener('click', e => {
@@ -497,7 +514,7 @@ drawer.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!drawer.hidden) closeDrawer();
-  else if (table.isOpen()) table.close(); else if (!card.hidden) card.hidden = true;
+  else if (table.isOpen()) table.close(); else if (cardBig) morphCard(false); else if (!card.hidden) clearSelection();
 });
 
 fileIn.addEventListener('change', async () => {

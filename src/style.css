@@ -94,6 +94,12 @@ a.leg:hover span:last-child{text-decoration:underline}
 /* map card */
 .card{position:absolute;left:12px;top:12px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--paper);border-radius:12px;padding:16px 18px 14px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:3}
 .card[hidden]{display:none}
+.card.big{padding:18px 20px 24px;overscroll-behavior:contain}
+@media(max-width:899px){
+ .card.big{position:fixed;left:0;top:0;width:100%;height:100dvh;max-height:none;border-radius:0;box-shadow:none;
+  padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ .map.raised{z-index:30}
+}
 .card .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:10px;display:grid;place-items:center}
 .card .x .ic{width:22px;height:22px}
 .card .meta{font-size:14px;color:var(--mute);padding-right:40px}
@@ -131,24 +137,24 @@ button.leg.on{background:var(--hi)}
  .drawer{left:0;right:0;top:auto;bottom:0;width:auto;height:auto;max-height:70dvh;border-left:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.22);
   padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 }
-.drawer .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:10px;display:grid;place-items:center}
-.drawer .x .ic{width:22px;height:22px}
-.drawer .meta{font-size:14px;color:var(--mute);padding-right:44px}
-.drawer h3{margin:2px 0 8px;font-size:24px;line-height:1.1;font-weight:700;padding-right:36px}
-.drawer .st{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--c)}
-.drawer .st .ic{width:18px;height:18px;color:var(--ink)}
-.drawer p{margin:8px 0 0;font-size:15px}
-.drawer dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:14px 0 0;font-size:15px}
-.drawer dt{color:var(--mute)}.drawer dd{margin:0}
-.drawer .mute,.mute{color:var(--mute)}
-.drawer .bk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+:is(.drawer,.card.big) .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:10px;display:grid;place-items:center}
+:is(.drawer,.card.big) .x .ic{width:22px;height:22px}
+:is(.drawer,.card.big) .meta{font-size:14px;color:var(--mute);padding-right:44px}
+:is(.drawer,.card.big) h3{margin:2px 0 8px;font-size:24px;line-height:1.1;font-weight:700;padding-right:36px}
+:is(.drawer,.card.big) .st{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--c)}
+:is(.drawer,.card.big) .st .ic{width:18px;height:18px;color:var(--ink)}
+:is(.drawer,.card.big) p{margin:8px 0 0;font-size:15px}
+:is(.drawer,.card.big) dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:14px 0 0;font-size:15px}
+:is(.drawer,.card.big) dt{color:var(--mute)}:is(.drawer,.card.big) dd{margin:0}
+:is(.drawer,.card.big) .mute,.mute{color:var(--mute)}
+:is(.drawer,.card.big) .bk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .drawer .bks{list-style:none;margin:12px 0 0;padding:0}
 .drawer .bks li{padding:12px 0;border-top:1px solid var(--line)}
 .drawer .bks p{margin:2px 0 0;color:var(--mute);font-size:14px;white-space:pre-line}
-.drawer .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.drawer .links a,.drawer .links button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--paper);
+:is(.drawer,.card.big) .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+:is(.drawer,.card.big) .links a,:is(.drawer,.card.big) .links button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--paper);
  text-decoration:none;font:600 15px Barlow,sans-serif;border:0;cursor:pointer}
-.drawer .links .sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:is(.drawer,.card.big) .links .sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
 
 /* P2: quiet links above Day 1 */
 .tools{display:flex;flex-wrap:wrap;gap:0 18px;padding:4px 20px 6px 82px}
@@ -236,7 +242,7 @@ button.leg.on{background:var(--hi)}
 .row .t .pd{display:block;font:300 12px/1.2 Barlow,sans-serif;color:var(--ok);margin-top:1px}.row .t .pd.due{color:var(--due)}
 
 /* Waze: a small round blue button next to Google Maps, on phones only */
-.links a.wz{display:none}
+.links a.wz,:is(.drawer,.card) .links a.wz{display:none}
 @media(max-width:899px){
  .drawer .links a.wz,.card .links a.wz{display:inline-grid;place-items:center;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;background:#33ccff;color:#fff;border:0}
  .links a.wz .ic{width:28px;height:28px}

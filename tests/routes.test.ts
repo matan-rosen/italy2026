@@ -54,7 +54,7 @@ describe('plan of drives', () => {
   });
   it('shares segments between the day route and the go lines', () => {
     expect(plan.days.get(3)).toContain(plan.go.get('r44'));
-    expect(plan.segs.size).toBeLessThan(70);
+    expect(plan.segs.size).toBeLessThan(80);
   });
 });
 

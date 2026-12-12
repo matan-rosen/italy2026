@@ -90,6 +90,8 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - 9 Dec: three food stops. The Renon Christmas market on the Soprabolzano station square before the cable car, so Sat 19 leaves Postal at 8:20 instead of 8:40. Optional: Di Gusto in Gusto in Riva after the parade, and the Fontanèl farm dairy in Fiavè after the Rango market.
 - 9 Dec: the Neapolitan nativity scenes in Riva (from the Google Maps list) are an optional Sat 19 stop. The Bressanone and Ortisei markets and Ronzo-Chienis are dropped, since none fits on Sat 19. The Google Maps list drops the places the plan no longer has.
 - 12 Dec: Tue 22 is only the drive from the Milan hotel to MXP. Pinacoteca di Brera is dropped.
+- 12 Dec: Verona is a loop on foot that Matan drew, from the Cittadella underground car park: La Figaccia, Castelvecchio, up the river to the Duomo and Ponte Pietra, the market in Piazza dei Signori and the Cortile Mercato Vecchio, All'antico Vinaio, the Arena, back to the car. Leave Verona about 15:35, so Fondazione Prada is about 17:25. The Milan evening is not re-planned yet.
+- 12 Dec: the map has one menu button at its top right: search, Map, Satellite or Terrain, my location, traffic, Google places, tilt and rotate, Street View, and on desktop zoom buttons and a scale bar.
 
 ## 4. Drive times
 
@@ -97,7 +99,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 
 Drives where traffic matters most:
 - Thu 17, 9:00, Mozzate to Lovere: 1 h 33 without traffic, typically 1 h 40 to 2 h 50. If it is slow, skip the coffee: Naquane's last entry is 13:30.
-- Mon 21, 14:30, Verona to Milan: 1 h 47 without traffic, typically 1 h 40 to 2 h 40.
+- Mon 21, 15:35, Verona to Milan: 1 h 47 without traffic, Google gives about 1 h 55 on 12 Dec (it was 1 h 40 to 2 h 40 for 14:30).
 - Tue 22, 9:15, Milan to MXP: 53 min without traffic, typically 45 min to 1 h 20. The car is due by 11:00.
 
 ## 5. Facts and sources
@@ -163,11 +165,18 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Sun 20 | 17:00 | Arco Christmas market | 10:00-19:00 | Free |  |
 | Mon 21 | 09:10 | Canale di Tenno | Open all hours | Free |  |
 | Mon 21 | 10:00 | Varone waterfall cave park | Daily 10:00-17:00 | About €7 (check) | https://www.cascata-varone.com |
-| Mon 21 | 12:30 | Verona Christmas market | Daily | Free |  |
-| Mon 21 | 13:45 | Arena di Verona |  |  |  |
+| Mon 21 | 12:20 | Cittadella underground car park, APCOA | Open 24 hours | About €1 for 20 min, €3.50 an hour, €23 a day (check) | https://www.apcoa.it/parcheggi-in/verona/cittadella-piano-3/ |
+| Mon 21 | 12:30 | Focacceria La Figaccia | Mon 11:30-21:30 |  |  |
+| Mon 21 | 12:50 | Castelvecchio and its bridge | Museum closed on Mondays | Free |  |
+| Mon 21 | 13:25 | Verona Cathedral (Duomo) | Mon 10:00-17:30 (Google) | About €2.50 (check) | https://chieseverona.it/en/our-churches/the-cathedral-complex |
+| Mon 21 | 13:55 | Ponte Pietra | Open all hours | Free |  |
+| Mon 21 | 14:10 | Verona Christmas market | Daily | Free |  |
+| Mon 21 | 14:55 | All'antico Vinaio | Mon 10:00-22:00 |  |  |
+| Mon 21 | 15:10 | Arena di Verona |  |  |  |
+| Mon 21 | 15:30 | Back at the car, Cittadella |  |  |  |
 | Mon 21 |  | Bardolino |  |  |  |
 | Mon 21 |  | Il Villaggio di Natale Flover |  |  |  |
-| Mon 21 | 16:45 | Fondazione Prada | Wed-Mon 10:00-19:00 |  | https://www.fondazioneprada.org |
+| Mon 21 | 17:25 | Fondazione Prada | Wed-Mon 10:00-19:00 |  | https://www.fondazioneprada.org |
 | Mon 21 | 19:15 | Milan hotel with parking |  |  |  |
 | Mon 21 | 20:00 | Dinner near the hotel |  |  |  |
 | Tue 22 | 10:30 | Return the car, T1 car park B |  |  |  |
@@ -204,7 +213,11 @@ Matan added places to the list. Each is now in `stops.csv`:
 | Mercatini di Natale di Rango | r20 | Sun 20 at 9:30, 13 min from Vital Hotel Flora (8 Dec) |
 | Casa d'arte futurista Depero | r60 | Sun 20 at 14:55. The Mart is dropped (9 Dec) |
 | Borgo medievale Canale di Tenno | r61 | Mon 21 at 9:10 |
-| Varone Waterfall Cave Park | r62 | Mon 21 at 10:00, then Verona at 12:30 |
+| Varone Waterfall Cave Park | r62 | Mon 21 at 10:00, then Verona at 12:20 |
+| Focacceria La Figaccia (added 12 Dec) | r85 | Mon 21 at 12:30, lunch at the start of the Verona walk |
+| All'antico Vinaio, Verona (added 12 Dec) | r89 | Mon 21 at 14:55, after the market |
+| Courtyard Of The Old Market | r26 | Mon 21 at 14:10, with Piazza dei Signori |
+| Arena di Verona | r27 | Mon 21 at 15:10, last stop of the walk |
 
 Not added, still notes on the list: Karersee, Kronplatz, Rifugio Friedrich August.
 

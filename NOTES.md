@@ -89,6 +89,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - 9 Dec: night 5 is Active Living Residence in Arco, booked instead of Casa Alla Lega. It's 7 min on foot from the market and 23 min from Canale di Tenno.
 - 9 Dec: three food stops. The Renon Christmas market on the Soprabolzano station square before the cable car, so Sat 19 leaves Postal at 8:20 instead of 8:40. Optional: Di Gusto in Gusto in Riva after the parade, and the Fontanèl farm dairy in Fiavè after the Rango market.
 - 9 Dec: the Neapolitan nativity scenes in Riva (from the Google Maps list) are an optional Sat 19 stop. The Bressanone and Ortisei markets and Ronzo-Chienis are dropped, since none fits on Sat 19. The Google Maps list drops the places the plan no longer has.
+- 12 Dec: Tue 22 is only the drive from the Milan hotel to MXP. Pinacoteca di Brera is dropped.
 
 ## 4. Drive times
 
@@ -169,7 +170,6 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Mon 21 | 16:45 | Fondazione Prada | Wed-Mon 10:00-19:00 |  | https://www.fondazioneprada.org |
 | Mon 21 | 19:15 | Milan hotel with parking |  |  |  |
 | Mon 21 | 20:00 | Dinner near the hotel |  |  |  |
-| Tue 22 | 08:30 | Pinacoteca di Brera | Tue-Sun 8:30-19:20 | €15-20 | https://www.brerabooking.org |
 | Tue 22 | 10:30 | Return the car, T1 car park B |  |  |  |
 | Tue 22 | 13:05 | Fly to TLV |  |  |  |
 

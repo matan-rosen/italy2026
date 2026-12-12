@@ -14,10 +14,10 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 67 rows and hides the 10 skipped', () => {
+  it('shows 66 rows and hides the 11 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(67);
-    expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(10);
+    expect(rows).toHaveLength(66);
+    expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(11);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
   it('has 19 drive lines, one per leg', () => {

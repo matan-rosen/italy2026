@@ -47,7 +47,7 @@ describe('dropped rows', () => {
   it('show at the end when asked, without changing the plan', () => {
     const on = buildItems(trip, '2026-12-05', new Map(), true);
     const last = on[on.length - 1];
-    expect(last.t === 'dropped' && last.rows.length).toBe(10);
+    expect(last.t === 'dropped' && last.rows.length).toBe(11);
     expect(on.slice(0, -1)).toEqual(buildItems(trip, '2026-12-05'));
     expect(renderList(on, new Set([0]), null)).toContain('<h2>Dropped</h2>');
   });

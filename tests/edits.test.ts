@@ -47,7 +47,7 @@ describe('edits on this phone', () => {
     const trip = buildTrip(raw, e);
     const sat = trip.days.find(d => d.n === 4)!.rows.map(r => r.id);
     expect(sat.indexOf('r84')).toBe(sat.indexOf('r15') - 1);
-    expect(buildItems(trip, '2026-12-05').filter(i => i.t === 'row')).toHaveLength(68);
+    expect(buildItems(trip, '2026-12-05').filter(i => i.t === 'row')).toHaveLength(67);
   });
   it('an added row whose id the CSV now has is renumbered', () => {
     const pushed = [...csv, blank({ id: 'r84', title: 'Pushed from GitHub', status: 'skip' })];

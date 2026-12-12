@@ -2,6 +2,7 @@ import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
 import { MAP_ID, MAPS_KEY } from './config';
 import { type Trip, type Row, dayPoints, hasCoords } from './data';
 import { icon } from './icons';
+import { type Station, stationsAlong } from './fuel';
 import type { Plan, RouteResult } from './routes';
 
 /** One colour per day, used for the day routes. */
@@ -16,6 +17,8 @@ export interface MapOpts {
   /** the blue dot where the phone is */
   me: boolean;
   traffic: boolean;
+  /** fuel stations within 1 km of the day routes */
+  fuel: boolean;
   /** Google's own shops and restaurants open their details on a tap */
   places: boolean;
   /** turn and tilt with two fingers, with Google's compass */
@@ -26,7 +29,7 @@ export interface MapOpts {
   /** desktop only */
   scale: boolean;
 }
-export const MAP_OPTS: MapOpts = { style: 'map', me: false, traffic: false, places: false, tilt: false, street: false, zoom: false, scale: false };
+export const MAP_OPTS: MapOpts = { style: 'map', me: false, traffic: false, fuel: false, places: false, tilt: false, street: false, zoom: false, scale: false };
 export type LocState = 'wait' | 'on' | 'denied' | 'none' | 'off';
 
 export interface TripMap {
@@ -60,6 +63,8 @@ export interface MapHandlers {
   bottomInset(): number;
   /** called when the map's day changes */
   onDay(n: number | null): void;
+  /** a tap on a fuel station, with the days whose route passes it */
+  onFuel(s: Station, days: number[]): void;
   /** a tap on the map itself, not on a pin */
   onMapClick(): void;
   /** where the blue dot stands */
@@ -105,12 +110,14 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   };
   const drop = (pl: google.maps.Polyline) => { pl.setMap(null); shifted.delete(pl); };
   const OFF_DAY = 4, OFF_WALK = 3;
+  /** days whose whole route came back from the Routes API, so it follows the roads */
+  const routed = new Set<number>();
 
   /** Pins, car parks and straight day lines for a version of the plan. */
   function build(trip: Trip) {
     for (const p of pins.values()) p.m.map = null;
     for (const l of [...lines.values(), ...edges.values()]) drop(l);
-    pins.clear(); lines.clear(); edges.clear(); dayPaths.clear();
+    pins.clear(); lines.clear(); edges.clear(); dayPaths.clear(); routed.clear();
     const planRows = trip.days.flatMap(d => d.rows).filter(hasCoords);
     // Car parks of places (places.csv) that are not a row of the plan get a pin too.
     const parkRows = [...trip.parks.values()].filter(r => r.id.startsWith('p-'));
@@ -124,7 +131,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
       const z = r.kind === 'toll' ? 1 : r.status === 'booked' ? 3 : r.status === 'opt' ? 1 : 2;
       const m = new AdvancedMarkerElement({ map, position: pos(r), content: pin, title: r.title, zIndex: z, gmpClickable: true });
       m.addEventListener('gmp-click', () => h.onPin(r.id));
-      pin.addEventListener('pointerenter', () => h.onPinHover(r.id));
+      pin.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') h.onPinHover(r.id); });
       pin.addEventListener('pointerleave', () => h.onPinHover(null));
       const days = r.id.startsWith('p-') ? [...new Set(planRows.filter(x => x.place === r.place).map(x => +x.day))] : [+r.day];
       pins.set(r.id, { m, el: pin, z, days, at: pos(r) });
@@ -159,7 +166,11 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   };
   fitTo(rows.map(pos));
 
-  const zoomClass = () => el.classList.toggle('zoomed', (map.getZoom() ?? 0) >= 12);
+  const zoomClass = () => {
+    el.classList.toggle('zoomed', (map.getZoom() ?? 0) >= 12);
+    // Further out, fuel stations are small dots.
+    el.classList.toggle('fz', (map.getZoom() ?? 0) >= 11);
+  };
   map.addListener('zoom_changed', zoomClass);
   map.addListener('zoom_changed', () => {
     spread();
@@ -227,12 +238,58 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   let day: number | null = null;
   let hidden = new Set<number>();
 
+  /* ---------- fuel stations along the day routes, off until the map menu turns them on ---------- */
+  const fuel = new Map<string, { m: google.maps.marker.AdvancedMarkerElement; el: HTMLElement; days: number[] }>();
+  let fuelOn = false, fuelGen = 0, fuelTimer = 0;
+  const fuelPin = (s: Station) => {
+    const pin = document.createElement('div');
+    pin.className = 'pin fuel';
+    pin.innerHTML = `${icon('fuel')}<span class="lb">${escapeHtml(s.name)}</span>`;
+    const m = new AdvancedMarkerElement({ position: s, content: pin, title: s.name, zIndex: 0, gmpClickable: true });
+    m.addEventListener('gmp-click', () => h.onFuel(s, fuel.get(s.id)?.days ?? []));
+    return { m, el: pin, days: [] as number[] };
+  };
+  /** Looks up the stations of every day that follows the roads, all days at once, and shows each day as it comes. */
+  const loadFuel = async () => {
+    const my = ++fuelGen;
+    const got = new Map<string, number[]>();
+    const add = (n: number, st: Station[]) => {
+      for (const s of st) {
+        got.set(s.id, [...(got.get(s.id) ?? []), n].sort((a, b) => a - b));
+        const f = fuel.get(s.id) ?? fuelPin(s);
+        // Until every day is in, a pin keeps the days it had.
+        f.days = [...new Set([...f.days, ...got.get(s.id)!])];
+        fuel.set(s.id, f);
+      }
+      applyHidden();
+    };
+    await Promise.all([...routed].map(async n => {
+      try {
+        const st = await stationsAlong(dayPaths.get(n) ?? [], MAPS_KEY);
+        if (my === fuelGen && fuelOn) add(n, st);
+      } catch { /* that day shows no stations this time */ }
+    }));
+    if (my !== fuelGen || !fuelOn) return;
+    // Every day is in: stations no route passes any more go, the rest keep only their days.
+    for (const [id, f] of fuel) {
+      const days = got.get(id);
+      if (days) f.days = days; else { f.m.map = null; fuel.delete(id); }
+    }
+    applyHidden();
+  };
+  /** The routes come in a few at a time: look up the stations once they have settled. */
+  const refreshFuel = () => {
+    clearTimeout(fuelTimer);
+    if (fuelOn) fuelTimer = window.setTimeout(loadFuel, 700);
+  };
+
   /** Hidden days lose their line and pins. The selected pin always shows. */
   const applyHidden = () => {
     for (const [n, l] of lines) l.setMap(hidden.has(n) ? null : map);
     for (const [n, l] of edges) l.setMap(hidden.has(n) ? null : map);
     for (const [n, ws] of walks) for (const w of ws) w.setMap(hidden.has(n) ? null : map);
     for (const [id, p] of pins) { const on = p.days.some(n => !hidden.has(n)) || id === sel; if ((p.m.map != null) !== on) p.m.map = on ? map : null; }
+    for (const [id, f] of fuel) { const on = (fuelOn && f.days.some(n => !hidden.has(n))) || `g-${id}` === sel; if ((f.m.map != null) !== on) f.m.map = on ? map : null; }
     spread();
   };
 
@@ -298,9 +355,10 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   const api: TripMap = {
     select(id, pan) {
       if (sel) { const p = pins.get(sel); if (p) { p.el.classList.remove('on'); p.m.zIndex = p.z; } }
+      if (sel?.startsWith('g-')) { const f = fuel.get(sel.slice(2)); if (f) { f.el.classList.remove('on'); f.m.zIndex = 0; } }
       sel = id;
       applyHidden();
-      const p = id ? pins.get(id) : undefined;
+      const p = id ? pins.get(id) ?? fuel.get(id.slice(2)) : undefined;
       if (!p) return;
       p.el.classList.add('on');
       p.m.zIndex = 10;
@@ -346,11 +404,14 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
       applyHidden();
       for (const [n, keys] of plan.days) {
         const path: LatLng[] = [];
+        let roads = true;
         for (const k of keys) {
           const s = plan.segs.get(k)!;
           const r = res.get(k);
+          if (!r?.path.length) roads = false;
           path.push(...(r?.path.length ? r.path : [pos(s.from), pos(s.to)]));
         }
+        if (roads && path.length) routed.add(n); else routed.delete(n);
         if (path.length) {
           dayPaths.set(n, path);
           const l = lines.get(n), e = edges.get(n);
@@ -358,6 +419,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
           if (e) place(e, path, OFF_DAY);
         }
       }
+      refreshFuel();
     },
     showHop(path, walk) {
       place(hop, path ?? [], walk ? OFF_WALK : OFF_DAY);
@@ -381,6 +443,11 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
       map.setMapTypeId(o.style === 'satellite' ? 'hybrid' : o.style === 'terrain' ? 'terrain' : 'roadmap');
       if (o.traffic) traffic ??= new TrafficLayer();
       traffic?.setMap(o.traffic ? map : null);
+      if (o.fuel !== fuelOn) {
+        fuelOn = o.fuel;
+        if (fuelOn) loadFuel(); else { fuelGen++; clearTimeout(fuelTimer); }
+        applyHidden();
+      }
       map.setOptions({
         clickableIcons: o.places,
         headingInteractionEnabled: o.tilt, tiltInteractionEnabled: o.tilt,

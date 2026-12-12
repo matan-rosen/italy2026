@@ -15,6 +15,7 @@ type Switch = Exclude<keyof MapOpts, 'style'>;
 const STYLES: [MapStyle, string][] = [['map', 'Map'], ['satellite', 'Satellite'], ['terrain', 'Terrain']];
 const SWITCHES: [Switch, string, string, boolean?][] = [
   ['traffic', 'Traffic', 'Live traffic on the roads'],
+  ['fuel', 'Fuel stations', 'Within 1 km of the driving routes'],
   ['places', 'Google places', 'Tap a shop or restaurant on the map for its details'],
   ['tilt', 'Tilt and rotate', 'Turn and tilt with two fingers, with a compass to reset'],
   ['street', 'Street View', 'Drag the little person onto a road'],

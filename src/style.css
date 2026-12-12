@@ -337,3 +337,13 @@ button.leg.on{background:var(--hi)}
 .phb.next{right:6px}.phb.next .ic{transform:rotate(-90deg)}
 @media(hover:hover){.ph:hover .phb{display:grid}}
 .phb:focus-visible{display:grid}
+/* Google's map shows a blue box when it takes the keyboard focus; the map needs no focus ring. */
+#gmap :focus,#gmap:focus{outline:none}
+#gmap .gm-style iframe + div{border:none!important}
+/* fuel stations: small and quiet next to the plan's pins, dots when zoomed out */
+#gmap .pin.fuel{width:22px;height:22px;border:1.5px solid #fff;background:#5c6670;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+#gmap .pin.fuel .ic{width:12px;height:12px}
+#gmap:not(.fz) .pin.fuel:not(.on){width:10px;height:10px;border-width:1.5px}
+#gmap:not(.fz) .pin.fuel:not(.on) .ic{display:none}
+#gmap .pin.fuel:not(.on) .lb{display:none}
+#gmap .pin.fuel .lb{left:26px}

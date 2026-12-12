@@ -38,7 +38,7 @@ export function rowDetails(trip: Trip, r: Row, live: Live, bookings: Map<string,
   const day = trip.days.find(d => d.n === +r.day);
   const place = trip.places.get(r.place);
   if (r.kind === 'toll') return tollDetails(r, day ? `${day.label} - Day ${day.n}` : 'Not on a day yet');
-  const meta = [day ? `${day.label} - Day ${day.n}` : '', r.time, place?.name].filter(Boolean).join(' · ');
+  const meta = r.kind === 'fuel' ? 'Fuel station' : [day ? `${day.label} - Day ${day.n}` : '', r.time, place?.name].filter(Boolean).join(' · ');
   const lv = r.go_mode === 'cable' ? undefined : live.get(r.id);
   const how = r.go_mode === 'walk' ? 'on foot' : r.go_mode === 'metro' ? 'by metro' : r.go_mode === 'cable' ? 'by cable car' : r.go_mode ? 'by car' : '';
   const times = lv ? `${mins(lv.min)} · ${km(lv.km)}` : [r.go_time, r.go_dist].filter(Boolean).join(' · ');

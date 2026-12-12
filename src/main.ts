@@ -1,6 +1,6 @@
 import './style.css';
 import {
-  type Booking, type Check, type Edits, type Raw, type Trip, applyEdits, buildTrip, clearBookings, editCount, hasCoords, loadBookings, loadChecks,
+  type Booking, type Check, type Edits, type Raw, type Row, type Trip, applyEdits, buildTrip, clearBookings, editCount, hasCoords, loadBookings, loadChecks,
   loadEdits, loadHiddenDays, loadNotes, type Note, loadRaw, loadShowDropped, loadTicks, parseCsv, romeToday, saveBookings, saveEdits, saveHiddenDays, saveShowDropped, saveTicks,
   searchUrl, setCell, stopsCsv,
 } from './data';
@@ -18,6 +18,7 @@ import { mountAddStop } from './addstop';
 import { myMapsCsv } from './mymaps';
 import { saveFile } from './files';
 import { fillPhotos, stepPhotos } from './photos';
+import { fuelRow } from './fuel';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const mapEl = $('main.map'), listEl = $('#list'), card = $('#card'), msg = $('#msg'), drawer = $('#drawer'), whole = $('#whole');
@@ -50,6 +51,10 @@ let hiddenDays = loadHiddenDays();
 let legSel: string | null = null;
 let sent: Date | null = null;
 let routesDone = false;
+/** fuel stations tapped on the map, kept as rows so the card and details can show them */
+const fuelRows = new Map<string, Row>();
+/** The plan's rows and the fuel stations tapped on the map. */
+const withFuel = (t: Trip) => { for (const [id, r] of fuelRows) t.byId.set(id, r); return t; };
 /** what the drawer shows, so it can be redrawn when live times arrive */
 let shown: { t: 'row'; id: string } | { t: 'leg'; id: string } | { t: 'bookings' } | { t: 'checks' } | { t: 'settings' } | { t: 'add' } | null = null;
 
@@ -112,7 +117,7 @@ function applyPlan() {
   const fixed = applyEdits(raw.stops, edits).edits;
   // An added row whose id a pushed CSV took has a new id now: keep it.
   if (fixed.added.some((r, i) => r.id !== edits.added[i].id)) { edits = fixed; saveEdits(edits); }
-  trip = buildTrip(raw, edits);
+  trip = withFuel(buildTrip(raw, edits));
   if (sel && !trip.byId.has(sel)) sel = null;
   rebuild();
   plan = buildPlan(trip, items);
@@ -298,7 +303,7 @@ function select(id: string | null, from: 'list' | 'map', pan = from === 'list') 
   const r = id ? trip.byId.get(id) : undefined;
   if (r?.day) openOnly(+r.day);
   draw();
-  if (r && map && map.day() !== +r.day && map.day() !== null) map.setDay(+r.day, false);
+  if (r?.day && map && map.day() !== +r.day && map.day() !== null) map.setDay(+r.day, false);
   restoreHop();
   // Map or list, the item opens in the same floating card.
   setBig(false);
@@ -358,7 +363,7 @@ function showCard() {
   const toll = r.kind === 'toll';
   const day = trip.days.find(d => d.n === +r.day);
   const place = trip.places.get(r.place);
-  const meta = [day ? `${day.label} - Day ${day.n}` : '', r.time, place?.name].filter(Boolean).join(' · ');
+  const meta = r.kind === 'fuel' ? 'Fuel station' : [day ? `${day.label} - Day ${day.n}` : '', r.time, place?.name].filter(Boolean).join(' · ');
   const gm = searchUrl(r);
   card.innerHTML = `<button class="x" type="button" aria-label="Close">${icon('x')}</button>
     <div class="meta">${esc(meta)}</div><h3>${icon(r.kind)}<span>${esc(r.title)}</span></h3>
@@ -414,9 +419,9 @@ listEl.addEventListener('toggle', e => {
 let hovLeg: string | null = null;
 listEl.addEventListener('pointerover', e => {
   const t = e.target as HTMLElement;
-  const b = t.closest<HTMLElement>('.row');
-  map?.hover(b?.dataset.id ?? null);
+  // Only a mouse hovers: a tap would leave a ring on the pin.
   if (e.pointerType !== 'mouse') return;
+  map?.hover(t.closest<HTMLElement>('.row')?.dataset.id ?? null);
   const l = t.closest<HTMLElement>('[data-go],[data-leg]');
   const k = l ? (l.dataset.go ? `go:${l.dataset.go}` : `drive:${l.dataset.leg}`) : null;
   if (k === hovLeg) return;
@@ -539,6 +544,12 @@ async function startMap(todayN: number | null) {
   try {
     map = await initMap($('#gmap'), trip, {
       onPin: id => select(id, 'map'),
+      onFuel: (s, days) => {
+        const r = fuelRow(s, days.map(n => trip.days.find(d => d.n === n)?.label ?? '').filter(Boolean));
+        fuelRows.set(r.id, r);
+        trip.byId.set(r.id, r);
+        select(r.id, 'map');
+      },
       onPinHover: id => {
         listEl.querySelectorAll('.row.hov').forEach(x => x.classList.remove('hov'));
         if (id) listEl.querySelector(`.row[data-id="${CSS.escape(id)}"]`)?.classList.add('hov');
@@ -596,7 +607,7 @@ async function start() {
   try {
     raw = await loadRaw(import.meta.env.BASE_URL);
     sent = raw.sent ?? null;
-    trip = buildTrip(raw, applyEdits(raw.stops, edits).edits);
+    trip = withFuel(buildTrip(raw, applyEdits(raw.stops, edits).edits));
   } catch (err) {
     listEl.innerHTML = `<p class="pl">Could not load the plan. ${esc((err as Error).message)}</p>`;
     return;

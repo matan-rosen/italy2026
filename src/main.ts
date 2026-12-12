@@ -7,6 +7,7 @@ import {
 import { buildItems, esc, renderList, STATUS, tollInfoHtml, type Item, type Live } from './list';
 import { icon } from './icons';
 import { initMap, type TripMap } from './map';
+import { loadMapOpts, mountMapMenu } from './mapmenu';
 import { initSheet } from './sheet';
 import { MAPS_KEY } from './config';
 import { buildPlan, liveTimes, loadRoutes, type Plan, type RouteResult } from './routes';
@@ -31,13 +32,14 @@ let items: Item[] = [];
 let open = new Set<number>();
 let sel: string | null = null;
 let map: TripMap | null = null;
+let menu: ReturnType<typeof mountMapMenu> | null = null;
 let plan: Plan | null = null;
 let routes = new Map<string, RouteResult>();
 let live: Live = new Map();
 let bookings: Map<string, Booking> = loadBookings();
 let checks: Check[] = [];
 let notes: Note[] = [];
-/** the toll summary at the top of the list stays open across redraws */
+/** the toll summary at the bottom of the list stays open across redraws */
 let tollOpen = false;
 let ticks = loadTicks();
 let showDropped = loadShowDropped();
@@ -513,6 +515,7 @@ drawer.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if (menu?.close()) return;
   if (!drawer.hidden) closeDrawer();
   else if (table.isOpen()) table.close(); else if (cardBig) morphCard(false); else if (!card.hidden) clearSelection();
 });
@@ -548,8 +551,22 @@ async function startMap(todayN: number | null) {
       },
       bottomInset: inset,
       onDay: n => { whole.hidden = n === null; },
-      onMapClick: clearSelection,
+      // The tap that closes the map menu only closes it.
+      onMapClick: () => { if (!menu?.justClosed()) clearSelection(); },
+      onLocation: s => menu?.setLocation(s),
     });
+    const lowSheet = () => { if (isPhone() && sheet.pct() > 25) sheet.snap(25); };
+    const opts = loadMapOpts();
+    menu = mountMapMenu(mapEl, {
+      opts,
+      apply: o => map?.setOpts(o),
+      centerOnMe: () => { lowSheet(); map?.centerOnMe(); },
+      showFound: p => { if (p) lowSheet(); map?.showFound(p); },
+      isPhone,
+      onOpen: lowSheet,
+    });
+    map.addTopRight(menu.button);
+    map.setOpts(opts);
     msg.hidden = true;
     showNet();
     map.setHidden(hiddenDays);

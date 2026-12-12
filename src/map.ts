@@ -9,6 +9,26 @@ export const DAY_COLOURS = ['#d9480f', '#1c7ed6', '#2b8a3e', '#ae3ec9', '#e8590c
 
 type LatLng = { lat: number; lng: number };
 
+export type MapStyle = 'map' | 'satellite' | 'terrain';
+/** What the map menu sets. */
+export interface MapOpts {
+  style: MapStyle;
+  /** the blue dot where the phone is */
+  me: boolean;
+  traffic: boolean;
+  /** Google's own shops and restaurants open their details on a tap */
+  places: boolean;
+  /** turn and tilt with two fingers, with Google's compass */
+  tilt: boolean;
+  street: boolean;
+  /** desktop only */
+  zoom: boolean;
+  /** desktop only */
+  scale: boolean;
+}
+export const MAP_OPTS: MapOpts = { style: 'map', me: false, traffic: false, places: false, tilt: false, street: false, zoom: false, scale: false };
+export type LocState = 'wait' | 'on' | 'denied' | 'none' | 'off';
+
 export interface TripMap {
   select(id: string | null, pan: boolean): void;
   hover(id: string | null): void;
@@ -24,6 +44,13 @@ export interface TripMap {
   setTrip(trip: Trip): void;
   /** days whose route and pins stay off the map */
   setHidden(days: Set<number>): void;
+  setOpts(o: MapOpts): void;
+  /** brings the map to the blue dot, now or as soon as the phone knows where it is */
+  centerOnMe(): void;
+  /** a place found by the map search, or null to clear it */
+  showFound(p: { lat: number; lng: number; name: string } | null): void;
+  /** puts an element at the map's top right, before Google's own buttons */
+  addTopRight(el: HTMLElement): void;
 }
 
 export interface MapHandlers {
@@ -35,12 +62,14 @@ export interface MapHandlers {
   onDay(n: number | null): void;
   /** a tap on the map itself, not on a pin */
   onMapClick(): void;
+  /** where the blue dot stands */
+  onLocation(s: LocState): void;
 }
 
 export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Promise<TripMap> {
   if (!MAPS_KEY) throw new Error('nokey');
   setOptions({ key: MAPS_KEY, v: 'weekly' });
-  const [{ Map: GMap, Polyline }, { AdvancedMarkerElement }, core] = await Promise.all([
+  const [{ Map: GMap, Polyline, TrafficLayer, Circle }, { AdvancedMarkerElement }, core] = await Promise.all([
     importLibrary('maps'), importLibrary('marker'), importLibrary('core'),
   ]);
   let rows: Row[] = [];
@@ -137,6 +166,59 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   map.addListener('click', () => h.onMapClick());
   zoomClass();
 
+  /* ---------- the map menu's options ---------- */
+  // On phones the sheet covers the bottom, so Google's buttons go top right, under the menu button.
+  const phone = matchMedia('(max-width: 899px)').matches;
+  const at = { position: phone ? core.ControlPosition.RIGHT_TOP : core.ControlPosition.RIGHT_BOTTOM };
+  let traffic: google.maps.TrafficLayer | null = null;
+  let meMark: google.maps.marker.AdvancedMarkerElement | null = null;
+  let meAcc: google.maps.Circle | null = null;
+  let mePos: LatLng | null = null;
+  let watchId: number | null = null;
+  let centerSoon = false;
+  let found: google.maps.marker.AdvancedMarkerElement | null = null;
+
+  const panInView = (p: LatLng, zoom: number) => {
+    if ((map.getZoom() ?? 0) < zoom) map.setZoom(zoom);
+    map.panTo(p);
+    const inset = h.bottomInset();
+    if (inset) map.panBy(0, inset / 2);
+  };
+  const centerOnMe = () => {
+    if (mePos) { centerSoon = false; panInView(mePos, 15); } else centerSoon = true;
+  };
+  const locate = (on: boolean) => {
+    if (on === (watchId !== null)) return;
+    if (!on) {
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      watchId = null; mePos = null; centerSoon = false;
+      if (meMark) meMark.map = null;
+      meAcc?.setMap(null);
+      h.onLocation('off');
+      return;
+    }
+    if (!('geolocation' in navigator)) { h.onLocation('none'); return; }
+    h.onLocation('wait');
+    watchId = navigator.geolocation.watchPosition(p => {
+      mePos = { lat: p.coords.latitude, lng: p.coords.longitude };
+      if (!meMark) {
+        const dot = document.createElement('div');
+        dot.className = 'me';
+        meMark = new AdvancedMarkerElement({ content: dot, zIndex: 20, title: 'You are here' });
+      }
+      meMark.position = mePos;
+      meMark.map = map;
+      meAcc ??= new Circle({ clickable: false, strokeOpacity: 0, fillColor: '#1a73e8', fillOpacity: 0.12, zIndex: 0 });
+      meAcc.setCenter(mePos);
+      meAcc.setRadius(p.coords.accuracy);
+      meAcc.setMap(p.coords.accuracy < 3000 ? map : null);
+      h.onLocation('on');
+      if (centerSoon) centerOnMe();
+    }, e => {
+      if (e.code === e.PERMISSION_DENIED) { locate(false); h.onLocation('denied'); } else if (!mePos) h.onLocation('none');
+    }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+  };
+
   let sel: string | null = null;
   let hov: string | null = null;
   let day: number | null = null;
@@ -213,6 +295,37 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     setHidden(days) {
       hidden = new Set(days);
       applyHidden();
+    },
+    setOpts(o) {
+      map.setMapTypeId(o.style === 'satellite' ? 'hybrid' : o.style === 'terrain' ? 'terrain' : 'roadmap');
+      if (o.traffic) traffic ??= new TrafficLayer();
+      traffic?.setMap(o.traffic ? map : null);
+      map.setOptions({
+        clickableIcons: o.places,
+        headingInteractionEnabled: o.tilt, tiltInteractionEnabled: o.tilt,
+        rotateControl: o.tilt, rotateControlOptions: at,
+        streetViewControl: o.street, streetViewControlOptions: at,
+        zoomControl: o.zoom && !phone, zoomControlOptions: at,
+        scaleControl: o.scale && !phone,
+      });
+      if (!o.tilt) { map.setHeading(0); map.setTilt(0); }
+      locate(o.me);
+    },
+    centerOnMe,
+    showFound(p) {
+      if (found) found.map = null;
+      found = null;
+      if (!p) return;
+      const pin = document.createElement('div');
+      pin.className = 'pin found';
+      pin.innerHTML = `${icon('search')}<span class="lb">${escapeHtml(p.name)}</span>`;
+      found = new AdvancedMarkerElement({ map, position: p, content: pin, title: p.name, zIndex: 15 });
+      panInView(p, 15);
+    },
+    addTopRight(el) {
+      // A negative index puts it before Google's own buttons in the same corner.
+      Object.assign(el, { index: -1 });
+      map.controls[core.ControlPosition.RIGHT_TOP].push(el);
     },
   };
   return api;

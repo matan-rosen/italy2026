@@ -94,8 +94,6 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   const pins = new Map<string, { m: google.maps.marker.AdvancedMarkerElement; el: HTMLElement; z: number; days: number[]; at: LatLng }>();
   const dayPaths = new Map<number, LatLng[]>();
   const lines = new Map<number, google.maps.Polyline>();
-  /** a white edge under each day's route, so a line that crosses another stays readable */
-  const edges = new Map<number, google.maps.Polyline>();
   const walks = new Map<number, google.maps.Polyline[]>();
 
   /*
@@ -116,8 +114,8 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   /** Pins, car parks and straight day lines for a version of the plan. */
   function build(trip: Trip) {
     for (const p of pins.values()) p.m.map = null;
-    for (const l of [...lines.values(), ...edges.values()]) drop(l);
-    pins.clear(); lines.clear(); edges.clear(); dayPaths.clear(); routed.clear();
+    for (const l of lines.values()) drop(l);
+    pins.clear(); lines.clear(); dayPaths.clear(); routed.clear();
     const planRows = trip.days.flatMap(d => d.rows).filter(hasCoords);
     // Car parks of places (places.csv) that are not a row of the plan get a pin too.
     const parkRows = [...trip.parks.values()].filter(r => r.id.startsWith('p-'));
@@ -140,11 +138,8 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     // Day routes: straight between stops until the Routes API answers.
     for (const d of trip.days) {
       dayPaths.set(d.n, dayPoints(trip, d.n).map(pos));
-      const edge = new Polyline({ map, strokeColor: '#ffffff', strokeOpacity: 0.9, strokeWeight: 7, clickable: false });
       const line = new Polyline({ map, strokeColor: DAY_COLOURS[(d.n - 1) % DAY_COLOURS.length], strokeOpacity: 0.9, strokeWeight: 4, clickable: false });
-      place(edge, dayPaths.get(d.n)!, OFF_DAY);
       place(line, dayPaths.get(d.n)!, OFF_DAY);
-      edges.set(d.n, edge);
       lines.set(d.n, line);
     }
   }
@@ -286,7 +281,6 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   /** Hidden days lose their line and pins. The selected pin always shows. */
   const applyHidden = () => {
     for (const [n, l] of lines) l.setMap(hidden.has(n) ? null : map);
-    for (const [n, l] of edges) l.setMap(hidden.has(n) ? null : map);
     for (const [n, ws] of walks) for (const w of ws) w.setMap(hidden.has(n) ? null : map);
     for (const [id, p] of pins) { const on = p.days.some(n => !hidden.has(n)) || id === sel; if ((p.m.map != null) !== on) p.m.map = on ? map : null; }
     for (const [id, f] of fuel) { const on = (fuelOn && f.days.some(n => !hidden.has(n))) || `g-${id}` === sel; if ((f.m.map != null) !== on) f.m.map = on ? map : null; }
@@ -338,12 +332,11 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   const walkIcons = (colour: string, opacity: number, weight: number): google.maps.IconSequence[] =>
     [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: opacity, strokeWeight: weight, strokeColor: colour, scale: 2 }, offset: '0', repeat: '10px' }];
   const styleLines = () => {
-    // Each day sits on its own white edge; later days over earlier ones, the chosen day over all.
+    // Later days over earlier ones, the chosen day over all.
     for (const [n, l] of lines) {
       const on = day === null || n === day;
       const w = day === n ? 6 : on ? 4 : 2, z = day === n ? 40 : 2 * n;
       l.setOptions({ strokeWeight: w, strokeOpacity: on ? 0.9 : 0.3, zIndex: z + 1 });
-      edges.get(n)?.setOptions({ strokeWeight: w + 3, strokeOpacity: on ? 0.9 : 0.25, zIndex: z });
     }
     for (const [n, ws] of walks) {
       const on = day === null || n === day;
@@ -414,9 +407,8 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
         if (roads && path.length) routed.add(n); else routed.delete(n);
         if (path.length) {
           dayPaths.set(n, path);
-          const l = lines.get(n), e = edges.get(n);
+          const l = lines.get(n);
           if (l) place(l, path, OFF_DAY);
-          if (e) place(e, path, OFF_DAY);
         }
       }
       refreshFuel();

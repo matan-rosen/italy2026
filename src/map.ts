@@ -85,71 +85,68 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     zoom: 8,
   });
 
-  const pins = new Map<string, { m: google.maps.marker.AdvancedMarkerElement; el: HTMLElement; z: number; day: number }>();
-  /** car parks, with the days their place is visited */
-  const parks: { m: google.maps.marker.AdvancedMarkerElement; days: number[] }[] = [];
+  /** One pin per row with coordinates and per car park, with the days it belongs to. */
+  const pins = new Map<string, { m: google.maps.marker.AdvancedMarkerElement; el: HTMLElement; z: number; days: number[]; at: LatLng }>();
   const dayPaths = new Map<number, LatLng[]>();
   const lines = new Map<number, google.maps.Polyline>();
+  /** a white edge under each day's route, so a line that crosses another stays readable */
+  const edges = new Map<number, google.maps.Polyline>();
   const walks = new Map<number, google.maps.Polyline[]>();
+
+  /*
+   * Every travel line is drawn a few pixels to the right of its direction of travel.
+   * A road taken there and back shows two lines side by side. The shift is in pixels,
+   * so the paths are worked out again when the zoom changes.
+   */
+  const shifted = new Map<google.maps.Polyline, { path: LatLng[]; off: number }>();
+  const place = (pl: google.maps.Polyline, path: LatLng[], off: number) => {
+    shifted.set(pl, { path, off });
+    pl.setPath(offsetPath(path, off, map.getZoom() ?? 8));
+  };
+  const drop = (pl: google.maps.Polyline) => { pl.setMap(null); shifted.delete(pl); };
+  const OFF_DAY = 4, OFF_WALK = 3;
 
   /** Pins, car parks and straight day lines for a version of the plan. */
   function build(trip: Trip) {
     for (const p of pins.values()) p.m.map = null;
-    for (const p of parks) p.m.map = null;
-    for (const l of lines.values()) l.setMap(null);
-    pins.clear(); parks.length = 0; lines.clear(); dayPaths.clear();
-    rows = trip.days.flatMap(d => d.rows).filter(hasCoords);
-    // Pins sharing a spot are spread in a small circle so each can be tapped.
-    const groups = new Map<string, Row[]>();
+    for (const l of [...lines.values(), ...edges.values()]) drop(l);
+    pins.clear(); lines.clear(); edges.clear(); dayPaths.clear();
+    const planRows = trip.days.flatMap(d => d.rows).filter(hasCoords);
+    // Car parks of places (places.csv) that are not a row of the plan get a pin too.
+    const parkRows = [...trip.parks.values()].filter(r => r.id.startsWith('p-'));
+    rows = [...planRows, ...parkRows];
+
     for (const r of rows) {
-      const k = `${(+r.lat).toFixed(4)},${(+r.lng).toFixed(4)}`;
-      groups.set(k, [...(groups.get(k) ?? []), r]);
-    }
-
-    for (const group of groups.values()) {
-      group.forEach((r, i) => {
-        const pin = document.createElement('div');
-        pin.className = r.kind === 'toll' ? 'pin toll' : `pin st-${r.status}`;
-        pin.dataset.id = r.id;
-        pin.innerHTML = `${icon(r.kind)}<span class="lb">${escapeHtml(r.title)}</span>`;
-        if (group.length > 1) {
-          const a = -Math.PI / 2 + (2 * Math.PI * i) / group.length, rad = group.length > 3 ? 22 : 17;
-          pin.style.setProperty('--dx', `${Math.round(Math.cos(a) * rad)}px`);
-          pin.style.setProperty('--dy', `${Math.round(Math.sin(a) * rad)}px`);
-        }
-        const z = r.kind === 'toll' ? 1 : r.status === 'booked' ? 3 : r.status === 'opt' ? 1 : 2;
-        const m = new AdvancedMarkerElement({ map, position: pos(r), content: pin, title: r.title, zIndex: z, gmpClickable: true });
-        m.addEventListener('gmp-click', () => h.onPin(r.id));
-        pin.addEventListener('pointerenter', () => h.onPinHover(r.id));
-        pin.addEventListener('pointerleave', () => h.onPinHover(null));
-        pins.set(r.id, { m, el: pin, z, day: +r.day });
-      });
-    }
-
-    // P pins for places with a car park.
-    for (const p of trip.places.values()) {
-      if (!p.park_lat || !p.park_lng) continue;
-      const pe = document.createElement('div');
-      pe.className = 'pin park';
-      pe.innerHTML = `<b>P</b><span class="lb">${escapeHtml(p.park_name)}</span>`;
-      const days = [...new Set(rows.filter(r => r.place === p.id).map(r => +r.day))];
-      parks.push({ m: new AdvancedMarkerElement({ map, position: { lat: +p.park_lat, lng: +p.park_lng }, content: pe, title: p.park_name, zIndex: 0 }), days });
+      const pin = document.createElement('div');
+      pin.className = r.kind === 'toll' ? 'pin toll' : r.kind === 'park' ? `pin park st-${r.status}` : `pin st-${r.status}`;
+      pin.dataset.id = r.id;
+      pin.innerHTML = `${r.kind === 'park' ? '<b>P</b>' : icon(r.kind)}<span class="lb">${escapeHtml(r.title)}</span>`;
+      const z = r.kind === 'toll' ? 1 : r.status === 'booked' ? 3 : r.status === 'opt' ? 1 : 2;
+      const m = new AdvancedMarkerElement({ map, position: pos(r), content: pin, title: r.title, zIndex: z, gmpClickable: true });
+      m.addEventListener('gmp-click', () => h.onPin(r.id));
+      pin.addEventListener('pointerenter', () => h.onPinHover(r.id));
+      pin.addEventListener('pointerleave', () => h.onPinHover(null));
+      const days = r.id.startsWith('p-') ? [...new Set(planRows.filter(x => x.place === r.place).map(x => +x.day))] : [+r.day];
+      pins.set(r.id, { m, el: pin, z, days, at: pos(r) });
     }
 
     // Day routes: straight between stops until the Routes API answers.
     for (const d of trip.days) {
       dayPaths.set(d.n, dayPoints(trip, d.n).map(pos));
-      lines.set(d.n, new Polyline({
-        map, path: dayPaths.get(d.n), strokeColor: DAY_COLOURS[(d.n - 1) % DAY_COLOURS.length], strokeOpacity: 0.9, strokeWeight: 4, zIndex: 1, clickable: false,
-      }));
+      const edge = new Polyline({ map, strokeColor: '#ffffff', strokeOpacity: 0.9, strokeWeight: 7, clickable: false });
+      const line = new Polyline({ map, strokeColor: DAY_COLOURS[(d.n - 1) % DAY_COLOURS.length], strokeOpacity: 0.9, strokeWeight: 4, clickable: false });
+      place(edge, dayPaths.get(d.n)!, OFF_DAY);
+      place(line, dayPaths.get(d.n)!, OFF_DAY);
+      edges.set(d.n, edge);
+      lines.set(d.n, line);
     }
   }
   build(trip);
 
   // The hop to the selected row: solid for drives, dotted for walks.
   // A white edge keeps it apart from the orange day routes.
-  const hopEdge = new Polyline({ map, zIndex: 4, strokeColor: '#ffffff', strokeWeight: 9, strokeOpacity: 0.95, clickable: false });
-  const hop = new Polyline({ map, zIndex: 5, strokeColor: '#f29a0d', strokeWeight: 5, strokeOpacity: 0.95, clickable: false });
+  const hopEdge = new Polyline({ map, zIndex: 60, strokeColor: '#ffffff', strokeWeight: 9, strokeOpacity: 0.95, clickable: false });
+  const hop = new Polyline({ map, zIndex: 61, strokeColor: '#f29a0d', strokeWeight: 5, strokeOpacity: 0.95, clickable: false });
   const dots: google.maps.IconSequence[] = [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeWeight: 5, strokeColor: '#f29a0d', scale: 2 }, offset: '0', repeat: '12px' }];
 
   const fitTo = (pts: LatLng[]) => {
@@ -164,6 +161,11 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
 
   const zoomClass = () => el.classList.toggle('zoomed', (map.getZoom() ?? 0) >= 12);
   map.addListener('zoom_changed', zoomClass);
+  map.addListener('zoom_changed', () => {
+    spread();
+    const z = map.getZoom() ?? 8;
+    for (const [pl, s] of shifted) pl.setPath(offsetPath(s.path, s.off, z));
+  });
   map.addListener('click', () => h.onMapClick());
   zoomClass();
 
@@ -228,24 +230,68 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   /** Hidden days lose their line and pins. The selected pin always shows. */
   const applyHidden = () => {
     for (const [n, l] of lines) l.setMap(hidden.has(n) ? null : map);
+    for (const [n, l] of edges) l.setMap(hidden.has(n) ? null : map);
     for (const [n, ws] of walks) for (const w of ws) w.setMap(hidden.has(n) ? null : map);
-    for (const [id, p] of pins) { const on = !hidden.has(p.day) || id === sel; if ((p.m.map != null) !== on) p.m.map = on ? map : null; }
-    for (const p of parks) { const on = p.days.some(n => !hidden.has(n)); if ((p.m.map != null) !== on) p.m.map = on ? map : null; }
+    for (const [id, p] of pins) { const on = p.days.some(n => !hidden.has(n)) || id === sel; if ((p.m.map != null) !== on) p.m.map = on ? map : null; }
+    spread();
   };
+
+  /**
+   * Pins that would cover each other at this zoom spread in a ring around their middle,
+   * each label on the outside: right, left, above or below its pin.
+   */
+  const spread = () => {
+    const zoom = map.getZoom() ?? 8;
+    const scale = 256 * 2 ** zoom;
+    // Labels show from zoom 12. Further out only pins on almost the same spot spread,
+    // so the whole trip keeps every pin where it is.
+    const near = zoom >= 12 ? 30 : 6;
+    const px = (p: LatLng) => {
+      const s = Math.sin((p.lat * Math.PI) / 180);
+      return { x: ((p.lng + 180) / 360) * scale, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * scale };
+    };
+    const vis = [...pins.values()].filter(p => p.m.map).map(p => ({ p, ...px(p.at) }));
+    const up = vis.map((_, i) => i);
+    const root = (i: number): number => (up[i] === i ? i : (up[i] = root(up[i])));
+    for (let i = 0; i < vis.length; i++)
+      for (let j = i + 1; j < vis.length; j++)
+        if (Math.hypot(vis[i].x - vis[j].x, vis[i].y - vis[j].y) < near) up[root(i)] = root(j);
+    const groups = new Map<number, typeof vis>();
+    vis.forEach((v, i) => groups.set(root(i), [...(groups.get(root(i)) ?? []), v]));
+    for (const g of groups.values()) {
+      const cx = g.reduce((a, v) => a + v.x, 0) / g.length, cy = g.reduce((a, v) => a + v.y, 0) / g.length;
+      const rad = g.length === 1 ? 0 : g.length === 2 ? 18 : g.length <= 4 ? 22 : Math.min(60, 14 + g.length * 3);
+      // Keep the ring in the order the pins lie around the middle, starting from the top.
+      g.sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+      g.forEach((v, i) => {
+        const a = -Math.PI / 2 + (2 * Math.PI * i) / g.length;
+        const dx = g.length === 1 ? 0 : cx + Math.cos(a) * rad - v.x, dy = g.length === 1 ? 0 : cy + Math.sin(a) * rad - v.y;
+        v.p.el.style.setProperty('--dx', `${Math.round(dx)}px`);
+        v.p.el.style.setProperty('--dy', `${Math.round(dy)}px`);
+        const c = Math.cos(a), side = g.length === 1 || c > 0.38 ? 'r' : c < -0.38 ? 'l' : Math.sin(a) < 0 ? 't' : 'b';
+        v.p.el.classList.remove('lb-l', 'lb-t', 'lb-b');
+        if (side !== 'r') v.p.el.classList.add(`lb-${side}`);
+      });
+    }
+  };
+  spread();
   const shownRows = () => rows.filter(r => !hidden.has(+r.day));
 
   /** Walks drawn dashed in their day's colour, faded like the day's route when another day is shown. */
   const walkIcons = (colour: string, opacity: number, weight: number): google.maps.IconSequence[] =>
     [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: opacity, strokeWeight: weight, strokeColor: colour, scale: 2 }, offset: '0', repeat: '10px' }];
   const styleLines = () => {
+    // Each day sits on its own white edge; later days over earlier ones, the chosen day over all.
     for (const [n, l] of lines) {
       const on = day === null || n === day;
-      l.setOptions({ strokeWeight: day === n ? 6 : on ? 4 : 2, strokeOpacity: on ? 0.9 : 0.3, zIndex: day === n ? 3 : 1 });
+      const w = day === n ? 6 : on ? 4 : 2, z = day === n ? 40 : 2 * n;
+      l.setOptions({ strokeWeight: w, strokeOpacity: on ? 0.9 : 0.3, zIndex: z + 1 });
+      edges.get(n)?.setOptions({ strokeWeight: w + 3, strokeOpacity: on ? 0.9 : 0.25, zIndex: z });
     }
     for (const [n, ws] of walks) {
       const on = day === null || n === day;
       const c = DAY_COLOURS[(n - 1) % DAY_COLOURS.length];
-      for (const w of ws) w.setOptions({ icons: walkIcons(c, on ? 0.95 : 0.3, day === n ? 4 : on ? 3 : 2), zIndex: day === n ? 3 : 2 });
+      for (const w of ws) w.setOptions({ icons: walkIcons(c, on ? 0.95 : 0.3, day === n ? 4 : on ? 3 : 2), zIndex: day === n ? 43 : 30 });
     }
   };
 
@@ -279,19 +325,21 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     day: () => day,
     setRoutes(plan, res) {
       // The walks and metro rides of every day, from the go lines not by car.
-      for (const ws of walks.values()) for (const w of ws) w.setMap(null);
+      for (const ws of walks.values()) for (const w of ws) drop(w);
       walks.clear();
       for (const key of new Set(plan.go.values())) {
         const s = plan.segs.get(key);
         if (!s?.walk || !s.to.day) continue;
         const n = +s.to.day;
         const r = res.get(key);
-        const w = new Polyline({ path: r?.path.length ? r.path : [pos(s.from), pos(s.to)], strokeOpacity: 0, clickable: false, zIndex: 2 });
+        const w = new Polyline({ strokeOpacity: 0, clickable: false });
+        place(w, r?.path.length ? r.path : [pos(s.from), pos(s.to)], OFF_WALK);
         walks.set(n, [...(walks.get(n) ?? []), w]);
       }
       // Cable car rides: a straight dashed line between the stations.
       for (const c of plan.cable) {
-        const w = new Polyline({ path: [pos(c.from), pos(c.to)], strokeOpacity: 0, clickable: false, zIndex: 2 });
+        const w = new Polyline({ strokeOpacity: 0, clickable: false });
+        place(w, [pos(c.from), pos(c.to)], OFF_WALK);
         walks.set(c.day, [...(walks.get(c.day) ?? []), w]);
       }
       styleLines();
@@ -303,12 +351,17 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
           const r = res.get(k);
           path.push(...(r?.path.length ? r.path : [pos(s.from), pos(s.to)]));
         }
-        if (path.length) { dayPaths.set(n, path); lines.get(n)?.setPath(path); }
+        if (path.length) {
+          dayPaths.set(n, path);
+          const l = lines.get(n), e = edges.get(n);
+          if (l) place(l, path, OFF_DAY);
+          if (e) place(e, path, OFF_DAY);
+        }
       }
     },
     showHop(path, walk) {
-      hop.setPath(path ?? []);
-      hopEdge.setPath(walk ? [] : path ?? []);
+      place(hop, path ?? [], walk ? OFF_WALK : OFF_DAY);
+      place(hopEdge, walk ? [] : path ?? [], OFF_DAY);
       hop.setOptions(walk ? { strokeOpacity: 0, icons: dots } : { strokeOpacity: 0.95, icons: [] });
     },
     fitTo,
@@ -357,6 +410,43 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     },
   };
   return api;
+}
+
+/**
+ * A path moved `off` pixels to the right of its direction of travel at a zoom level,
+ * in Web Mercator pixels. Points closer than 2 px are merged first, so small wiggles
+ * in a road do not make the shifted line jagged.
+ */
+export function offsetPath(path: LatLng[], off: number, zoom: number): LatLng[] {
+  if (path.length < 2 || !off) return path;
+  const scale = 256 * 2 ** zoom;
+  const pts: [number, number][] = [];
+  for (const p of path) {
+    const s = Math.sin((p.lat * Math.PI) / 180);
+    const q: [number, number] = [((p.lng + 180) / 360) * scale, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * scale];
+    const last = pts[pts.length - 1];
+    if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= 2) pts.push(q);
+  }
+  const end = path[path.length - 1];
+  if (pts.length < 2) return path;
+  // The last point stays the true end, even when it was close to the one before.
+  const s = Math.sin((end.lat * Math.PI) / 180);
+  pts[pts.length - 1] = [((end.lng + 180) / 360) * scale, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * scale];
+  // The right-hand normal of each segment, with y pointing down the screen.
+  const nrm = pts.slice(1).map((q, i) => {
+    const dx = q[0] - pts[i][0], dy = q[1] - pts[i][1], l = Math.hypot(dx, dy) || 1;
+    return [-dy / l, dx / l] as [number, number];
+  });
+  return pts.map((p, i) => {
+    const a = nrm[Math.max(0, i - 1)], b = nrm[Math.min(nrm.length - 1, i)];
+    let mx = a[0] + b[0], my = a[1] + b[1];
+    const ml = Math.hypot(mx, my);
+    if (ml < 1e-6) { mx = b[0]; my = b[1]; } else { mx /= ml; my /= ml; }
+    // A sharp bend needs a longer shift at its corner, up to twice the offset.
+    const k = off / Math.max(0.5, mx * a[0] + my * a[1]);
+    const x = p[0] + mx * k, y = p[1] + my * k;
+    return { lat: (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / scale))) * 180) / Math.PI, lng: (x / scale) * 360 - 180 };
+  });
 }
 
 function escapeHtml(s: string) {

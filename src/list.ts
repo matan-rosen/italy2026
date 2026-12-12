@@ -10,7 +10,7 @@ export const STATUS: Record<string, string> = {
 
 export type Item =
   | { t: 'day'; n: number; label: string; date: string; today: boolean; open: boolean; km: number; min: number; toll: number }
-  | { t: 'place'; day: number; place: Place; summary: string }
+  | { t: 'place'; day: number; place: Place; summary: string; park?: Row }
   | { t: 'drive'; day: number; leg: Leg; from: Row; to: Row; text: string }
   | { t: 'go'; day: number; row: Row; walk: boolean; metro: boolean; cable: boolean; text: string }
   /** a toll booth on the drive just above it */
@@ -44,7 +44,7 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
   for (const d of trip.days) {
     const day: Extract<Item, { t: 'day' }> = {
       t: 'day', n: d.n, label: d.label, date: d.date, today: d.n === todayN,
-      open: todayN ? d.n === todayN : true, km: 0, min: 0, toll: 0,
+      open: todayN ? d.n === todayN : false, km: 0, min: 0, toll: 0,
     };
     items.push(day);
     let cur: string | null = null;
@@ -79,7 +79,7 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
         if (place) {
           // A place visited twice in a day (out and back) shows its summary the first time only.
           const s = seen.has(r.place) ? undefined : trip.sums.find(x => x.place === r.place && +x.day === d.n);
-          items.push({ t: 'place', day: d.n, place, summary: s?.summary ?? '' });
+          items.push({ t: 'place', day: d.n, place, summary: s?.summary ?? '', park: trip.parks.get(place.id) });
           seen.add(r.place);
         }
         cur = r.place;
@@ -185,10 +185,12 @@ export function tollInfoHtml(trip: Trip, notes: Note[], open = false): string {
     + `<ul class="tsum">${days.join('')}${loose.join('')}</ul>${groups}</details>`;
 }
 
-function parkHtml(p: Place): string {
-  if (!p.park_lat || !p.park_lng) return '';
-  const q = encodeURIComponent(p.park_query || `${p.park_lat},${p.park_lng}`);
-  return `<a class="leg park" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener"><span></span>${icon('park')}<span>${esc(p.park_name)}${p.park_note ? ' · ' + esc(p.park_note) : ''}</span></a>`;
+/** The place's car park. A tap opens its card, like a row: Google Maps and Waze only from there. */
+function parkHtml(p: Place, park: Row | undefined, sel: string | null): string {
+  // A car park that is a row of the plan already shows as that row.
+  if (!park || !park.id.startsWith('p-')) return '';
+  const on = sel === park.id;
+  return `<button class="leg park${on ? ' on' : ''}" type="button" aria-pressed="${on}" data-park="${esc(park.id)}"><span></span>${icon('park')}<span>${esc(p.park_name)}${p.park_note ? ' · ' + esc(p.park_note) : ''}</span></button>`;
 }
 
 /**
@@ -210,7 +212,7 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null,
         break;
       }
       case 'place':
-        html += `<div class="pl"><h3>${esc(it.place.name)}</h3>${it.summary ? `<p>${esc(it.summary)}</p>` : ''}</div>${parkHtml(it.place)}`;
+        html += `<div class="pl"><h3>${esc(it.place.name)}</h3>${it.summary ? `<p>${esc(it.summary)}</p>` : ''}</div>${parkHtml(it.place, it.park, sel)}`;
         break;
       case 'drive':
         html += `<button class="leg drive${leg === `drive:${it.leg.from}>${it.leg.to}` ? ' on' : ''}" type="button" aria-pressed="${leg === `drive:${it.leg.from}>${it.leg.to}`}" data-leg="${esc(it.leg.from)}>${esc(it.leg.to)}"><span></span>${icon('car')}<span>${esc(it.text)}</span></button>`;

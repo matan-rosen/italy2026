@@ -69,7 +69,7 @@ a.leg:hover span:last-child{text-decoration:underline}
 .row b{font-weight:600;display:block;line-height:1.3}
 .row small{display:block;color:var(--mute);font-size:14px;line-height:1.35;margin-top:1px}
 .row small .pr{color:var(--ink);font-weight:500}
-.s-booked{--c:var(--booked)}.s-list{--c:var(--list)}.s-sugg{--c:var(--sugg)}.s-opt{--c:var(--opt)}.s-skip{--c:var(--skip)}
+.s-booked{--c:var(--booked)}.s-list{--c:var(--mute)}.s-sugg{--c:var(--mute)}.s-opt{--c:var(--opt)}.s-skip{--c:var(--skip)}
 .tag{font:600 13px/1 Barlow,sans-serif;color:var(--c);margin-left:6px;white-space:nowrap}
 .opts{margin:0 20px 8px 98px;font-size:14px}
 .opts summary{cursor:pointer;color:var(--mute);font-weight:600;padding:10px 0;list-style-position:inside}
@@ -90,15 +90,21 @@ a.leg:hover span:last-child{text-decoration:underline}
 .pin .lb{position:absolute;left:34px;top:50%;transform:translateY(-50%);white-space:nowrap;font:600 13px/1.2 "Barlow Semi Condensed",sans-serif;color:var(--ink);
  text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 3px var(--paper);pointer-events:none;display:none}
 .zoomed .pin .lb,.pin.on .lb{display:block}
+/* Pins spread around a shared spot keep their label on the outside. */
+.pin.lb-l .lb{left:auto;right:34px}
+.pin.lb-t .lb{left:50%;top:auto;bottom:34px;transform:translateX(-50%)}
+.pin.lb-b .lb{left:50%;top:34px;transform:translateX(-50%)}
+.pin.park .lb{left:30px}.pin.park.lb-l .lb{left:auto;right:30px}.pin.park.lb-t .lb{left:50%;bottom:30px}.pin.park.lb-b .lb{left:50%;top:30px}
 
 /* map card */
 .card{position:absolute;left:12px;top:12px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--paper);border-radius:12px;padding:16px 18px 14px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:3}
 .card[hidden]{display:none}
-.card.big{padding:18px 20px 24px;overscroll-behavior:contain}
+.card.big{overscroll-behavior:contain}
 @media(max-width:899px){
  .card.big{position:fixed;left:0;top:0;width:100%;height:100dvh;max-height:none;border-radius:0;box-shadow:none;
-  padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
  .map.raised{z-index:30}
+ .card.big .x{top:calc(6px + env(safe-area-inset-top))}
 }
 .card .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:10px;display:grid;place-items:center}
 .card .x .ic{width:22px;height:22px}
@@ -137,10 +143,13 @@ button.leg.on{background:var(--hi)}
  .drawer{left:0;right:0;top:auto;bottom:0;width:auto;height:auto;max-height:70dvh;border-left:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.22);
   padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 }
-:is(.drawer,.card.big) .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:10px;display:grid;place-items:center}
+.drawer .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:10px;display:grid;place-items:center}
 :is(.drawer,.card.big) .x .ic{width:22px;height:22px}
 :is(.drawer,.card.big) .meta{font-size:14px;color:var(--mute);padding-right:44px}
 :is(.drawer,.card.big) h3{margin:2px 0 8px;font-size:24px;line-height:1.1;font-weight:700;padding-right:36px}
+/* The kind icon sits in front of the title. */
+:is(.drawer,.card) h3{display:flex;align-items:flex-start;gap:8px}
+:is(.drawer,.card) h3 > .ic{flex:none;width:22px;height:22px;margin-top:1px}
 :is(.drawer,.card.big) .st{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--c)}
 :is(.drawer,.card.big) .st .ic{width:18px;height:18px;color:var(--ink)}
 :is(.drawer,.card.big) p{margin:8px 0 0;font-size:15px}
@@ -161,9 +170,7 @@ button.leg.on{background:var(--hi)}
 .tools button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0;border:0;background:none;color:var(--mute);font:500 14px Barlow,sans-serif;cursor:pointer}
 .tools button:hover{color:var(--ink);text-decoration:underline}
 .tools .ic{width:16px;height:16px}
-.tools .alld{margin-left:auto}
 @media(max-width:600px){.tools{padding-left:20px}}
-@media(max-width:420px){.tools .alld span{display:none}.tools .alld .ic{width:20px;height:20px}}
 
 /* the dropped rows, after Day 7 */
 .dropped .row b{color:var(--mute);font-weight:500}
@@ -314,3 +321,19 @@ button.leg.on{background:var(--hi)}
 .pin.found{background:var(--ink);color:var(--paper)}
 .pin.found .lb{display:block}
 @media(max-width:899px){.card:not(.big){width:calc(100% - 80px)}}
+
+/* Photos from Google Maps in the details: swiped on phones, arrows on a computer */
+.ph{position:relative;margin:12px 0 2px}
+.ph.wait{height:190px;border-radius:10px;background:var(--bg)}
+.phs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:10px}
+.phs::-webkit-scrollbar{display:none}
+.phs figure{flex:0 0 86%;height:190px;margin:0;position:relative;scroll-snap-align:start;border-radius:10px;overflow:hidden;background:var(--bg)}
+.phs figure:only-child{flex-basis:100%}
+.phs img{display:block;width:100%;height:100%;object-fit:cover}
+.phs figcaption{position:absolute;left:8px;bottom:6px;right:8px;font-size:11px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phb{position:absolute;top:calc(50% - 18px);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#16181b;box-shadow:0 1px 4px rgba(0,0,0,.3);display:none;place-items:center;cursor:pointer}
+.phb .ic{width:20px;height:20px}
+.phb.prev{left:6px}.phb.prev .ic{transform:rotate(90deg)}
+.phb.next{right:6px}.phb.next .ic{transform:rotate(-90deg)}
+@media(hover:hover){.ph:hover .phb{display:grid}}
+.phb:focus-visible{display:grid}

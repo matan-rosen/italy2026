@@ -126,6 +126,11 @@ export interface Trip {
   legs: Leg[];
   sums: DaySum[];
   options: Option[];
+  /**
+   * The car park of each place with one (places.csv park_*), as a row the map and the card can show.
+   * When a parking row of the plan stands at the same spot, it is that row.
+   */
+  parks: Map<string, Row>;
 }
 
 const dayFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -157,10 +162,27 @@ export function buildTrip(raw: Raw, edits: Edits = EMPTY_EDITS): Trip {
     const date = rows.find(r => r.date)?.date ?? '';
     return { n, date, label: date ? dayLabel(date) : `Day ${n}`, rows };
   });
+  const byId = new Map(all.map(r => [r.id, r]));
+  const parks = new Map<string, Row>();
+  for (const p of raw.places) {
+    if (!hasCoords({ lat: p.park_lat, lng: p.park_lng })) continue;
+    const near = (r: Row) => r.kind === 'park' && hasCoords(r) && Math.hypot(+r.lat - +p.park_lat, (+r.lng - +p.park_lng) * 0.7) < 0.0008;
+    const same = shown.find(r => r.place === p.id && near(r)) ?? shown.find(near);
+    if (same) { parks.set(p.id, same); continue; }
+    const first = shown.find(r => r.place === p.id);
+    const row: Row = {
+      ...Object.fromEntries(STOP_COLS.map(c => [c, ''])) as unknown as StopRow,
+      id: `p-${p.id}`, place: p.id, day: first?.day ?? '', date: first?.date ?? '', kind: 'park',
+      title: p.park_name, note: p.park_note, lat: p.park_lat, lng: p.park_lng, query: p.park_query,
+      status: '' as Status, idx: -1,
+    };
+    parks.set(p.id, row);
+    byId.set(row.id, row);
+  }
   return {
     places: new Map(raw.places.map(p => [p.id, p])),
-    all, byId: new Map(all.map(r => [r.id, r])), days,
-    legs: raw.legs, sums: raw.days, options: raw.options,
+    all, byId, days,
+    legs: raw.legs, sums: raw.days, options: raw.options, parks,
   };
 }
 

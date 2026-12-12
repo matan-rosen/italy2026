@@ -15,7 +15,7 @@ const ICONS: Record<string, IconNode> = {
 };
 
 /** The row kinds of stops.csv. */
-export const KINDS = ['plane', 'train', 'car', 'bed', 'food', 'cafe', 'museum', 'church', 'ruins', 'market', 'view', 'spa', 'farm', 'activity', 'walk', 'cable', 'castle', 'wine', 'toll'];
+export const KINDS = ['plane', 'train', 'car', 'bed', 'food', 'cafe', 'museum', 'church', 'ruins', 'market', 'view', 'spa', 'farm', 'activity', 'walk', 'cable', 'castle', 'wine', 'toll', 'park'];
 
 const attr = (a: Record<string, string | number | undefined>) =>
   Object.entries(a).map(([k, v]) => `${k}="${String(v)}"`).join(' ');

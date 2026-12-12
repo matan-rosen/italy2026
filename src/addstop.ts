@@ -77,7 +77,7 @@ export function hoursOn(desc: string[] | undefined, date: string): string {
 }
 
 const KIND_BY_TYPE: [RegExp, string][] = [
-  [/airport/, 'plane'], [/train_station|transit_station/, 'train'], [/parking|car_rental|gas_station/, 'car'],
+  [/airport/, 'plane'], [/train_station|transit_station/, 'train'], [/parking/, 'park'], [/car_rental|gas_station/, 'car'],
   [/lodging|hotel|bed_and_breakfast|guest_house|hostel|inn|resort/, 'bed'], [/cafe|coffee|bakery|pastry|chocolate|confection|dessert|ice_cream/, 'cafe'],
   [/restaurant|food|bar|pizza|meal/, 'food'], [/museum|art_gallery|gallery/, 'museum'], [/church|place_of_worship|monastery|chapel/, 'church'],
   [/castle|fortress/, 'castle'], [/historical|monument|ruins/, 'ruins'], [/market|christmas/, 'market'], [/spa|thermal|sauna|swimming/, 'spa'],

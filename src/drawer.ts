@@ -1,4 +1,4 @@
-import { type Booking, type Leg, type Row, type Trip, dirUrl, mins, searchUrl, wazeUrl } from './data';
+import { type Booking, type Leg, type Row, type Trip, dirUrl, hasCoords, mins, searchUrl, wazeUrl } from './data';
 import { esc, STATUS, type Live } from './list';
 import { icon, WAZE } from './icons';
 import type { RouteResult } from './routes';
@@ -17,14 +17,16 @@ const dl = (rows: [string, string][]) => {
   return r.length ? `<dl>${r.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>` : '';
 };
 
-const head = (meta: string, title: string) =>
-  `<button class="x" type="button" data-close aria-label="Close">${icon('x')}</button><div class="meta">${esc(meta)}</div><h3>${esc(title)}</h3>`;
+/** The close button, the day and time, then the title with its kind icon in front. */
+const head = (meta: string, title: string, kind = '') =>
+  `<button class="x" type="button" data-close aria-label="Close">${icon('x')}</button><div class="meta">${esc(meta)}</div>`
+  + `<h3>${kind ? icon(kind) : ''}<span>${esc(title)}</span></h3>`;
 
 const km = (k: number) => (k < 1 ? `${Math.round(k * 1000)} m` : `${Math.round(k)} km`);
 
 /** A toll booth: where it is, the motorway, the price and the note. The time is only roughly when you pass. */
 function tollDetails(r: Row, meta: string): string {
-  return head(meta + (r.time ? ` · about ${r.time}` : ''), r.title)
+  return head(meta + (r.time ? ` · about ${r.time}` : ''), r.title, 'toll')
     + dl([['Motorway', esc(r.note)], ['Price', r.price ? esc(r.price) : 'No price yet']])
     + (r.more ? `<p>${esc(r.more)}</p>` : '')
     + `<div class="links">${btn(searchUrl(r), 'Open in Google Maps')}${wazeBtn(r)}`
@@ -48,8 +50,10 @@ export function rowDetails(trip: Trip, r: Row, live: Live, bookings: Map<string,
   } else if (r.booking) {
     booking = '<p class="mute">Booking details show here once the bookings file is loaded on this phone.</p>';
   }
-  return head(meta, r.title)
-    + `<span class="st s-${esc(r.status)}">${icon(r.kind)}${STATUS[r.status] ?? ''}</span>`
+  return head(meta, r.title, r.kind)
+    + (STATUS[r.status] ? `<span class="st s-${esc(r.status)}">${STATUS[r.status]}</span>` : '')
+    // Photos from Google Maps, filled in once the details are on screen.
+    + (hasCoords(r) ? `<div class="ph wait" data-photos="${esc(r.id)}"></div>` : '')
     + (r.note ? `<p>${esc(r.note)}</p>` : '')
     + (r.more ? `<p>${esc(r.more)}</p>` : '')
     + dl([['Getting there', esc(go)], ['Hours', esc(r.hours)], ['Price', esc(r.price)],

@@ -92,9 +92,11 @@ describe('optional rows are side trips', () => {
   });
   it('cable car hops get no road route, only a straight line between the stations', () => {
     expect(plan.go.has('r53')).toBe(false);
-    expect(plan.go.has('r66')).toBe(false);
+    expect(plan.go.has('r95')).toBe(false);
     expect(plan.go.has('r14')).toBe(true);
-    expect(plan.cable.map(c => `${c.day} ${c.from.id}>${c.to.id}`)).toEqual(['4 r64>r53', '4 r65>r66']);
+    // The ride up ends at the upper station, then a walk to the car park.
+    expect(plan.cable.map(c => `${c.day} ${c.from.id}>${c.to.id}`)).toEqual(['4 r64>r53', '4 r65>r95']);
+    expect(plan.segs.get(plan.go.get('r66')!)!.walk).toBe(true);
   });
   it('metro rides are routed as public transport and drawn like walks', () => {
     for (const id of ['r92', 'r32']) {

@@ -29,7 +29,7 @@ describe('stops.csv export', () => {
 });
 
 describe('edits on this phone', () => {
-  it('next free id is r95', () => expect(nextId(csv)).toBe('r95'));
+  it('next free id is r95', () => expect(nextId(csv)).toBe('r97'));
   it('a changed cell shows in the list and is marked', () => {
     const e = setCell(EMPTY_EDITS, csv, 'r14', 'title', 'Ötzi museum, early');
     const trip = buildTrip(raw, e);
@@ -43,21 +43,21 @@ describe('edits on this phone', () => {
     expect(e.changed).toEqual({});
   });
   it('an added row lands on its day, in time order', () => {
-    const e: Edits = { added: [blank({ id: 'r95', place: 'boz', day: '4', date: '2026-12-19', time: '12:00', kind: 'food', title: 'Lunch', lat: '46.4983', lng: '11.3548' })], changed: {} };
+    const e: Edits = { added: [blank({ id: 'r97', place: 'boz', day: '4', date: '2026-12-19', time: '12:00', kind: 'food', title: 'Lunch', lat: '46.4983', lng: '11.3548' })], changed: {} };
     const trip = buildTrip(raw, e);
     const sat = trip.days.find(d => d.n === 4)!.rows.map(r => r.id);
-    expect(sat.indexOf('r95')).toBe(sat.indexOf('r15') - 1);
-    expect(buildItems(trip, '2026-12-05').filter(i => i.t === 'row')).toHaveLength(78);
+    expect(sat.indexOf('r97')).toBe(sat.indexOf('r15') - 1);
+    expect(buildItems(trip, '2026-12-05').filter(i => i.t === 'row')).toHaveLength(80);
   });
   it('an added row whose id the CSV now has is renumbered', () => {
-    const pushed = [...csv, blank({ id: 'r95', title: 'Pushed from GitHub', status: 'skip' })];
-    const e: Edits = { added: [blank({ id: 'r95', title: 'Mine' }), blank({ id: 'r96', title: 'Also mine' })], changed: {} };
+    const pushed = [...csv, blank({ id: 'r97', title: 'Pushed from GitHub', status: 'skip' })];
+    const e: Edits = { added: [blank({ id: 'r97', title: 'Mine' }), blank({ id: 'r98', title: 'Also mine' })], changed: {} };
     const { stops, edits } = applyEdits(pushed, e);
-    expect(stops.slice(-3).map(r => `${r.id} ${r.title}`)).toEqual(['r95 Pushed from GitHub', 'r96 Mine', 'r97 Also mine']);
-    expect(edits.added.map(r => r.id)).toEqual(['r96', 'r97']);
+    expect(stops.slice(-3).map(r => `${r.id} ${r.title}`)).toEqual(['r97 Pushed from GitHub', 'r98 Mine', 'r99 Also mine']);
+    expect(edits.added.map(r => r.id)).toEqual(['r98', 'r99']);
   });
   it('editing an added row changes it in place', () => {
-    const e = setCell({ added: [blank({ id: 'r95', title: 'A' })], changed: {} }, csv, 'r95', 'title', 'B');
+    const e = setCell({ added: [blank({ id: 'r97', title: 'A' })], changed: {} }, csv, 'r97', 'title', 'B');
     expect(e.added[0].title).toBe('B');
     expect(e.changed).toEqual({});
   });

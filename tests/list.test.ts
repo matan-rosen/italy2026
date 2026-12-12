@@ -14,9 +14,9 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 77 rows and hides the 11 skipped', () => {
+  it('shows 79 rows and hides the 11 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(77);
+    expect(rows).toHaveLength(79);
     expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(11);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
@@ -25,10 +25,10 @@ describe('acceptance 1: counts', () => {
     expect(drives).toHaveLength(19);
     expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(19);
   });
-  it('row ids are unique and the next free id is r95', () => {
+  it('row ids are unique and the next free id is r97', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(95);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(97);
   });
 });
 
@@ -38,9 +38,9 @@ describe('acceptance 2: today', () => {
     expect(days.filter(d => d.t === 'day' && d.open).map(d => d.t === 'day' && d.n)).toEqual([3]);
     expect(days.filter(d => d.t === 'day' && d.today).map(d => d.t === 'day' && d.n)).toEqual([3]);
   });
-  it('on 5 Dec all days are open', () => {
+  it('on 5 Dec all days are closed, so the list is an overview', () => {
     const days = items.filter(i => i.t === 'day');
-    expect(days.every(d => d.t === 'day' && d.open && !d.today)).toBe(true);
+    expect(days.every(d => d.t === 'day' && !d.open && !d.today)).toBe(true);
   });
   it('uses Europe/Rome for today', () => {
     expect(romeToday(new Date('2026-12-17T23:30:00Z'))).toBe('2026-12-18');
@@ -144,11 +144,11 @@ describe('Sat 19 by cable car', () => {
   const d4 = items.filter(i => 'day' in i && i.day === 4);
   it('cable car hops show the cable car and do not count as driving', () => {
     const cable = d4.filter(i => i.t === 'go' && i.cable).map(i => i.t === 'go' && i.row.id);
-    expect(cable).toEqual(['r53', 'r66']);
+    expect(cable).toEqual(['r53', 'r95']);
     expect(html).toContain('<path d="M10 3h.01"');
   });
   it('the day route skips the cable car and the walks in Bolzano', () => {
-    expect(dayPoints(trip, 4).map(r => r.id).slice(0, 5)).toEqual(['r12', 'r52', 'r64', 'r69', 'r70']);
+    expect(dayPoints(trip, 4).map(r => r.id).slice(0, 5)).toEqual(['r12', 'r52', 'r96', 'r69', 'r70']);
   });
   it('the drive to Santa Massenza leaves from the Soprabolzano car park', () => {
     const drive = d4.find(i => i.t === 'drive' && i.leg.to === 'vdl');
@@ -236,5 +236,30 @@ describe('Waze', () => {
     expect(wazeUrl(r)).toBe(`https://www.waze.com/ul?ll=${+r.lat}%2C${+r.lng}&navigate=yes&zoom=17`);
     expect(wazeUrl({ lat: '', lng: '' })).toBe('');
     expect(rowDetails(trip, r, new Map(), new Map())).toContain('aria-label="Open in Waze"');
+  });
+});
+
+describe('car parks', () => {
+  it('car park rows use the parking icon, the rental car rows keep the car', () => {
+    for (const id of ['r47', 'r66', 'r68', 'r84', 'r90', 'r91', 'r94', 'r96']) expect(trip.byId.get(id)?.kind).toBe('park');
+    for (const id of ['r02', 'r34']) expect(trip.byId.get(id)?.kind).toBe('car');
+  });
+  it('each place car park is the parking row at that spot, or its own row for the map', () => {
+    expect(trip.parks.get('sop')?.id).toBe('r96');
+    expect(trip.parks.get('tre')?.id).toBe('r68');
+    expect(trip.parks.get('tret')?.id).toBe('r47');
+    const ren = trip.parks.get('ren')!;
+    expect(ren.id).toBe('p-ren');
+    expect(ren.kind).toBe('park');
+    expect(trip.byId.get('p-ren')).toBe(ren);
+    // Not a row of the plan: the list and the day routes do not change.
+    expect(trip.days.flatMap(d => d.rows).some(r => r.id.startsWith('p-'))).toBe(false);
+  });
+  it('the parking line is a button for the card, not a link to Google Maps', () => {
+    const html = renderList(buildItems(trip, '2026-12-05'), new Set([4]), 'p-ren');
+    expect(html).toContain('<button class="leg park on" type="button" aria-pressed="true" data-park="p-ren">');
+    expect(html).not.toMatch(/<a class="leg park"/);
+    // Soprabolzano's car park is a row of the plan, so no second line for it.
+    expect(html).not.toContain('data-park="r96"');
   });
 });

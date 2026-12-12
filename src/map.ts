@@ -90,6 +90,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   const parks: { m: google.maps.marker.AdvancedMarkerElement; days: number[] }[] = [];
   const dayPaths = new Map<number, LatLng[]>();
   const lines = new Map<number, google.maps.Polyline>();
+  const walks = new Map<number, google.maps.Polyline[]>();
 
   /** Pins, car parks and straight day lines for a version of the plan. */
   function build(trip: Trip) {
@@ -227,15 +228,24 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
   /** Hidden days lose their line and pins. The selected pin always shows. */
   const applyHidden = () => {
     for (const [n, l] of lines) l.setMap(hidden.has(n) ? null : map);
+    for (const [n, ws] of walks) for (const w of ws) w.setMap(hidden.has(n) ? null : map);
     for (const [id, p] of pins) { const on = !hidden.has(p.day) || id === sel; if ((p.m.map != null) !== on) p.m.map = on ? map : null; }
     for (const p of parks) { const on = p.days.some(n => !hidden.has(n)); if ((p.m.map != null) !== on) p.m.map = on ? map : null; }
   };
   const shownRows = () => rows.filter(r => !hidden.has(+r.day));
 
+  /** Walks drawn dashed in their day's colour, faded like the day's route when another day is shown. */
+  const walkIcons = (colour: string, opacity: number, weight: number): google.maps.IconSequence[] =>
+    [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: opacity, strokeWeight: weight, strokeColor: colour, scale: 2 }, offset: '0', repeat: '10px' }];
   const styleLines = () => {
     for (const [n, l] of lines) {
       const on = day === null || n === day;
       l.setOptions({ strokeWeight: day === n ? 6 : on ? 4 : 2, strokeOpacity: on ? 0.9 : 0.3, zIndex: day === n ? 3 : 1 });
+    }
+    for (const [n, ws] of walks) {
+      const on = day === null || n === day;
+      const c = DAY_COLOURS[(n - 1) % DAY_COLOURS.length];
+      for (const w of ws) w.setOptions({ icons: walkIcons(c, on ? 0.95 : 0.3, day === n ? 4 : on ? 3 : 2), zIndex: day === n ? 3 : 2 });
     }
   };
 
@@ -268,6 +278,19 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     },
     day: () => day,
     setRoutes(plan, res) {
+      // The walks of every day, from the go lines reached on foot.
+      for (const ws of walks.values()) for (const w of ws) w.setMap(null);
+      walks.clear();
+      for (const key of new Set(plan.go.values())) {
+        const s = plan.segs.get(key);
+        if (!s?.walk || !s.to.day) continue;
+        const n = +s.to.day;
+        const r = res.get(key);
+        const w = new Polyline({ path: r?.path.length ? r.path : [pos(s.from), pos(s.to)], strokeOpacity: 0, clickable: false, zIndex: 2 });
+        walks.set(n, [...(walks.get(n) ?? []), w]);
+      }
+      styleLines();
+      applyHidden();
       for (const [n, keys] of plan.days) {
         const path: LatLng[] = [];
         for (const k of keys) {

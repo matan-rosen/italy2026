@@ -61,8 +61,8 @@ function draw() {
     + `<button type="button" data-checklists>${icon('checks')}Checklists</button>`
     + `<button type="button" data-settings>${icon('settings')}Settings</button>`
     + `<button type="button" ${allDays(anyOpen)}</button></nav>`
-    + tollInfoHtml(trip, notes, tollOpen)
-    + renderList(items, open, sel, hiddenDays, legSel);
+    + renderList(items, open, sel, hiddenDays, legSel)
+    + tollInfoHtml(trip, notes, tollOpen);
 }
 
 /** The attributes and inside of the Collapse all / Expand all button. The words hide on narrow phones. */

@@ -162,7 +162,7 @@ function tollHtml(r: Row, sel: string | null): string {
 const NOTE_TOPICS: [string, string][] = [['tolls', 'At the booths'], ['a36', 'A36 Pedemontana, no booths']];
 
 /**
- * The toll row at the top of the list: the trip total, each day's subtotal, tolls not on a day yet,
+ * The toll row at the bottom of the list: the trip total, each day's subtotal, tolls not on a day yet,
  * and the notes from notes.csv. Empty when the plan has no tolls.
  */
 export function tollInfoHtml(trip: Trip, notes: Note[], open = false): string {

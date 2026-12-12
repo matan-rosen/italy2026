@@ -250,7 +250,7 @@ button.leg.on{background:var(--hi)}
 .pin.toll{border-radius:7px;width:26px;height:26px;background:#2b8a3e;border-color:#fff;color:#fff}
 .pin.toll .ic{width:15px;height:15px}
 .dh .dk + .dk{margin-left:6px}
-.tollinfo{margin:0 20px 8px 82px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.tollinfo{margin:16px 20px 24px 82px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .tollinfo summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;cursor:pointer;list-style:none;font-size:15px}
 .tollinfo summary::-webkit-details-marker{display:none}
 .tollinfo summary > .ic:first-child{width:17px;height:17px;color:var(--ok)}
@@ -260,7 +260,8 @@ button.leg.on{background:var(--hi)}
 .tollinfo[open] summary > .ic:last-child{transform:none}
 .tollinfo .tsum,.tollinfo .tn{margin:0;padding:0 12px 8px;list-style:none;font-size:14px}
 .tollinfo .tsum li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-top:1px solid var(--line)}
-.tollinfo .tsum .pr{font-weight:600;white-space:nowrap}
+.tollinfo .tsum li > span:first-child{flex:1 1 auto;min-width:0}
+.tollinfo .tsum .pr{flex:none;font-weight:600;white-space:nowrap}
 .tollinfo .mute{color:var(--mute)}
 .tollinfo h4{margin:6px 12px 2px;font-size:14px;font-weight:600}
 .tollinfo .tn li{padding:2px 0 2px 12px;position:relative;color:var(--mute);line-height:1.35}

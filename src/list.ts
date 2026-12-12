@@ -1,6 +1,6 @@
 import {
   type Trip, type Row, type Place, type Leg, type Option, type Note,
-  euros, findLeg, isToll, money, hasCoords, hotelOptions, mins, parseMins, romeToday,
+  euros, findLeg, isToll, money, hasCoords, hotelOptions, mins, notByCar, parseMins, romeToday,
 } from './data';
 import { icon } from './icons';
 
@@ -12,7 +12,7 @@ export type Item =
   | { t: 'day'; n: number; label: string; date: string; today: boolean; open: boolean; km: number; min: number; toll: number }
   | { t: 'place'; day: number; place: Place; summary: string }
   | { t: 'drive'; day: number; leg: Leg; from: Row; to: Row; text: string }
-  | { t: 'go'; day: number; row: Row; walk: boolean; cable: boolean; text: string }
+  | { t: 'go'; day: number; row: Row; walk: boolean; metro: boolean; cable: boolean; text: string }
   /** a toll booth on the drive just above it */
   | { t: 'toll'; day: number; row: Row }
   | { t: 'row'; day: number; row: Row; opts: Option[] }
@@ -88,9 +88,9 @@ export function buildItems(trip: Trip, today = romeToday(), live: Live = new Map
       const lv = cable ? undefined : live.get(r.id);
       const hop = lv ? `${mins(lv.min)} · ${km(lv.km)}` : [r.go_time, r.go_dist].filter(Boolean).join(' · ');
       if (hop && !afterLeg) {
-        items.push({ t: 'go', day: d.n, row: r, walk: r.go_mode === 'walk', cable, text: hop });
-        // The day's driving: drive lines and car go lines of the main plan, not walks, cable cars or optional side trips.
-        if (r.go_mode !== 'walk' && !cable && r.status !== 'opt') {
+        items.push({ t: 'go', day: d.n, row: r, walk: r.go_mode === 'walk', metro: r.go_mode === 'metro', cable, text: hop });
+        // The day's driving: drive lines and car go lines of the main plan, not walks, the metro, cable cars or optional side trips.
+        if (!notByCar(r.go_mode) && r.status !== 'opt') {
           day.km += lv ? lv.km : goKm(r.go_dist);
           day.min += lv ? lv.min : parseMins(r.go_time);
         }
@@ -216,7 +216,7 @@ export function renderList(items: Item[], open: Set<number>, sel: string | null,
         html += `<button class="leg drive${leg === `drive:${it.leg.from}>${it.leg.to}` ? ' on' : ''}" type="button" aria-pressed="${leg === `drive:${it.leg.from}>${it.leg.to}`}" data-leg="${esc(it.leg.from)}>${esc(it.leg.to)}"><span></span>${icon('car')}<span>${esc(it.text)}</span></button>`;
         break;
       case 'go':
-        html += `<button class="leg${leg === `go:${it.row.id}` ? ' on' : ''}" type="button" aria-pressed="${leg === `go:${it.row.id}`}" data-go="${esc(it.row.id)}"><span></span>${icon(it.walk ? 'walk' : it.cable ? 'cable' : 'car')}<span>${esc(it.text)}</span></button>`;
+        html += `<button class="leg${leg === `go:${it.row.id}` ? ' on' : ''}" type="button" aria-pressed="${leg === `go:${it.row.id}`}" data-go="${esc(it.row.id)}"><span></span>${icon(it.walk ? 'walk' : it.metro ? 'metro' : it.cable ? 'cable' : 'car')}<span>${esc(it.text)}</span></button>`;
         break;
       case 'row':
         html += rowHtml(it.row, it.opts, sel);

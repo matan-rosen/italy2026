@@ -22,7 +22,11 @@ rango-arco,Rango market,"Casa Alla Lega, Arco",5,,car,27.5,39,,2026-12-05
 r28,Verona market,Bardolino (option),6,,car,33.5,41,,2026-12-05
 r29,Verona market,Villaggio di Natale Flover (option),6,,car,17.9,24,,2026-12-05
 ver-mil,"Cittadella car park, Verona","Fondazione Prada, Milan",6,15:35,car,165.7,107,1 h 55,2026-12-12
-mil-mxp,Milan centre,Malpensa T1,7,09:15,car,51.5,53,45 min to 1 h 20,2026-12-05
+prada-park,Fondazione Prada,Gambara car park,6,18:45,car,7.7,,26 min,2026-12-12
+park-hotel,Gambara car park,c-hotels Rubens,6,19:10,walk,0.5,7,7 min,2026-12-12
+hotel-duomo,c-hotels Rubens,Duomo,6,19:45,metro,4.6,21,21 min,2026-12-12
+duomo-pesa,Duomo,Trattoria La Pesa,6,21:00,metro,5.2,29,29 min,2026-12-12
+mil-mxp,Gambara car park,Malpensa T1,7,09:15,car,48.3,41,43 min,2026-12-12
 r49,"Lake view terrace, Cles",Santuario di San Romedio,3,10:20,car,12.9,22,23 min,2026-12-06
 vds-tret,Santuario di San Romedio,Parkplatz Wasserfall von St. Felix,3,11:15,car,23.2,34,36 min,2026-12-06
 ref-tret-m2000,Parkplatz Wasserfall von St. Felix,"Merano 2000 valley station (direct, without Lana)",3,12:45,car,35.3,46,49 min,2026-12-06

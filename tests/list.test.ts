@@ -14,9 +14,9 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 73 rows and hides the 11 skipped', () => {
+  it('shows 77 rows and hides the 11 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
-    expect(rows).toHaveLength(73);
+    expect(rows).toHaveLength(77);
     expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(11);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
@@ -25,10 +25,10 @@ describe('acceptance 1: counts', () => {
     expect(drives).toHaveLength(19);
     expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(19);
   });
-  it('row ids are unique and the next free id is r91', () => {
+  it('row ids are unique and the next free id is r95', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(91);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(95);
   });
 });
 
@@ -72,9 +72,9 @@ describe('parity with the reference page', () => {
   const ref = readFileSync(new URL('../reference/spots-page.html', import.meta.url), 'utf8');
   const line = ref.split('\n').find(l => l.startsWith('const D='))!;
   const days = JSON.parse(line.match(/"days": (\[.*?\]), "legs"/)![1]) as { n: number; gm: string }[];
-  // The reference is frozen at the 5 Dec plan. Days 3 to 6 changed on 6 Dec (San Romedio, Riva Krampus).
+  // The reference is frozen at the 5 Dec plan. Days 3 to 6 changed on 6 Dec (San Romedio, Riva Krampus), day 7 on 12 Dec (it starts at the Gambara car park).
   it('builds the same Day in Google Maps links for the days that did not change', () => {
-    for (const d of days.filter(x => [1, 2, 7].includes(x.n))) expect(dayMapsUrl(trip, d.n)).toBe(d.gm);
+    for (const d of days.filter(x => [1, 2].includes(x.n))) expect(dayMapsUrl(trip, d.n)).toBe(d.gm);
   });
   it('hides the hotel options once a night is booked', () => {
     const opts = items.filter(i => i.t === 'row' && i.opts.length);
@@ -94,9 +94,9 @@ describe('privacy', () => {
 describe('driving per day', () => {
   const day = (n: number) => items.find(i => i.t === 'day' && i.n === n) as Extract<(typeof items)[number], { t: 'day' }>;
   it('adds up the drive lines and car go lines of the main plan', () => {
-    // Day 1: MXP to Mozzate only. Day 7: Milan to MXP only.
+    // Day 1: MXP to Mozzate only. Day 7: the Gambara car park to MXP only.
     expect(Math.round(day(1).km)).toBe(29);
-    expect(Math.round(day(7).km)).toBe(52);
+    expect(Math.round(day(7).km)).toBe(48);
   });
   it('leaves out walks and optional side trips', () => {
     // Sat 19: Postal 45, pyramids to Soprabolzano 9, Soprabolzano to Santa Massenza 95, Castel Toblino 2, Comano Terme 13, Riva and back 54. No cable car, walks, Bressanone or Reinbach.
@@ -129,7 +129,7 @@ describe('Booked and Paid under the time', () => {
   });
   it('rows still to book say To book in red', () => {
     const due = [...html.matchAll(/data-id="(r\d+)"[^]*?<\/button>/g)].filter(m => m[0].includes('class="pd due">To book')).map(m => m[1]);
-    expect(due.sort()).toEqual(['r11', 'r31', 'r46']);
+    expect(due.sort()).toEqual(['r11', 'r32', 'r46']);
   });
   it('a booked night is not to book', () => expect(row('r07')).not.toContain('To book'));
   it('a paid night says Paid and has no other hotels', () => {
@@ -195,6 +195,20 @@ describe('Sat 19 night at Vital Hotel Flora, Sun 20 Rango', () => {
     const pts = dayPoints(trip, 6).map(r => r.id);
     expect(pts).toContain('r84');
     expect(pts.filter(id => ['r85', 'r86', 'r87', 'r88', 'r26', 'r89', 'r27', 'r90'].includes(id))).toEqual([]);
+  });
+  it('Milan: Prada, the Gambara car park, then the hotel and the evening on foot and by metro', () => {
+    const d6 = seq(items.filter(i => 'day' in i && i.day === 6));
+    expect(d6.slice(d6.indexOf('ver>mil'))).toEqual(['ver>mil', 'r30', 'r91', 'r31', 'r92', 'r32', 'r93']);
+    expect(dayPoints(trip, 6).slice(-2).map(r => r.id)).toEqual(['r30', 'r91']);
+    // The metro ride is not driving, and its go line has the metro icon.
+    const go = items.find(i => i.t === 'go' && i.row.id === 'r92');
+    expect(go && go.t === 'go' && go.metro).toBe(true);
+    expect(renderList(items, new Set([6]), null)).toContain(`data-go="r92"><span></span>${icon('metro')}`);
+  });
+  it('Tue 22 starts at the car park, where the car spent the night, then a walk to it', () => {
+    expect(dayPoints(trip, 7).map(r => r.id)).toEqual(['r91', 'r34']);
+    const d7 = seq(items.filter(i => 'day' in i && i.day === 7));
+    expect(d7[0]).toBe('r94');
   });
 });
 

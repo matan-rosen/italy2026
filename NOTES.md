@@ -15,10 +15,11 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Night 3, Fri 18: Gruberhof Burgstall, a farm stay at Via Stazione 8, Postal (+39 333 821 2933, gruberhof-burgstall.it). Booked on Booking.com, €144 paid, breakfast included, city tax €4.20 at the farm. Check-in is 14:00-18:00, so tell the farm you arrive about 21:15.
 - Night 4, Sat 19: Vital Hotel Flora, Località Maso da Pont 1, Stenico (Comano Terme), +39 0465 701549. Booked on Booking.com, €87.42 paid, breakfast included, city tax €5 at the hotel by card only (no cash). Check-in 14:00-19:00, so check in on the way to Riva at about 17:05. Check-out Sun 08:00-10:00.
 - Night 5, Sun 20: Active Living Residence, Via Strappazocche 14, Arco, +39 0464 517799. A self check-in studio, booked on Booking.com, €54.48 paid, no breakfast, city tax €4 at the residence. Check-in 15:00-00:00, check-out Mon by 10:00. Parking is limited, so tell them you arrive about 16:45 and ask for a space. They ask for ID and a card at check-in.
+- Night 6, Mon 21: c-hotels Rubens, Via Rubens 21, Milan, 02 40302. Booked on Traveloka, €54.97 paid, breakfast for 2 included. Check-in from 15:00, check-out Tue by 11:00. Everyone shows a passport at check-in. The car goes in the Gambara car park (APCOA, Via Pasquale Fornari 15/a), 7 min on foot.
 - Flight back: Wizz Air W4 6403, MXP T1 13:05 to TLV 18:00, Tue 22 Dec.
 
-**Not booked yet** (candidates in `data/options.csv`)
-- Night 6, Mon 21: a Milan hotel with parking, outside Area C, ideally on the north-west side toward MXP. Nothing picked yet.
+**Not booked yet**
+- All nights are booked.
 
 **To book or check before going**
 - LUMAGICA (Fri 18): book a time slot online.
@@ -91,6 +92,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - 9 Dec: the Neapolitan nativity scenes in Riva (from the Google Maps list) are an optional Sat 19 stop. The Bressanone and Ortisei markets and Ronzo-Chienis are dropped, since none fits on Sat 19. The Google Maps list drops the places the plan no longer has.
 - 12 Dec: Tue 22 is only the drive from the Milan hotel to MXP. Pinacoteca di Brera is dropped.
 - 12 Dec: Verona is a loop on foot that Matan drew, from the Cittadella underground car park: La Figaccia, Castelvecchio, up the river to the Duomo and Ponte Pietra, the market in Piazza dei Signori and the Cortile Mercato Vecchio, All'antico Vinaio, the Arena, back to the car. Leave Verona about 15:35, so Fondazione Prada is about 17:25. The Milan evening is not re-planned yet.
+- 12 Dec: Night 6 is booked at c-hotels Rubens, on the west side outside Area C. After Prada the car goes in the Gambara car park until Tuesday. The evening is on foot and by metro: the M1 to the Duomo and the Galleria, then dinner at Trattoria La Pesa near the hotel. The app gets a metro go mode, routed by Google as public transport and drawn dashed like walks, and cable car rides are drawn dashed too.
 - 12 Dec: the map has one menu button at its top right: search, Map, Satellite or Terrain, my location, traffic, Google places, tilt and rotate, Street View, and on desktop zoom buttons and a scale bar.
 
 ## 4. Drive times
@@ -100,7 +102,9 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 Drives where traffic matters most:
 - Thu 17, 9:00, Mozzate to Lovere: 1 h 33 without traffic, typically 1 h 40 to 2 h 50. If it is slow, skip the coffee: Naquane's last entry is 13:30.
 - Mon 21, 15:35, Verona to Milan: 1 h 47 without traffic, Google gives about 1 h 55 on 12 Dec (it was 1 h 40 to 2 h 40 for 14:30).
-- Tue 22, 9:15, Milan to MXP: 53 min without traffic, typically 45 min to 1 h 20. The car is due by 11:00.
+- Mon 21, 18:45, Fondazione Prada to the Gambara car park: 26 min, 7.7 km (Google, 12 Dec).
+- Mon 21 evening, metro M1 from Gambara to Duomo: 8 stops, 21 min door to door. Duomo back to Trattoria La Pesa: 29 min, the M1 to Gambara then on foot.
+- Tue 22, 9:15, the Gambara car park to MXP: 41 min without traffic, Google gives 43 min (12 Dec). The car is due by 11:00.
 
 ## 5. Facts and sources
 
@@ -176,9 +180,13 @@ Hours and prices as set in `stops.csv`. The `url` column links the source page w
 | Mon 21 | 15:30 | Back at the car, Cittadella |  |  |  |
 | Mon 21 |  | Bardolino |  |  |  |
 | Mon 21 |  | Il Villaggio di Natale Flover |  |  |  |
-| Mon 21 | 17:25 | Fondazione Prada | Wed-Mon 10:00-19:00 |  | https://www.fondazioneprada.org |
-| Mon 21 | 19:15 | Milan hotel with parking |  |  |  |
-| Mon 21 | 20:00 | Dinner near the hotel |  |  |  |
+| Mon 21 | 17:30 | Fondazione Prada | Wed-Mon 10:00-19:00 |  | https://www.fondazioneprada.org |
+| Mon 21 | 19:10 | Gambara car park, APCOA | Open 24 hours | Price to check | https://www.apcoa.it/parcheggi-in/milano/gambara/ |
+| Mon 21 | 19:20 | c-hotels Rubens | Check-in from 15:00 | €54.97, paid | https://www.hotelrubensmilano.com/ |
+| Mon 21 | 20:05 | Duomo and the Galleria at night | Open all hours | Free |  |
+| Mon 21 | 21:30 | Trattoria La Pesa dal 1902 | Mon 19:00-24:00 (Google) | Book a table | http://www.trattorialapesa1902.it/ |
+| Mon 21 | 23:00 | Back at the hotel |  |  |  |
+| Tue 22 | 09:05 | Back at the car, Gambara | Open 24 hours |  |  |
 | Tue 22 | 10:30 | Return the car, T1 car park B |  |  |  |
 | Tue 22 | 13:05 | Fly to TLV |  |  |  |
 

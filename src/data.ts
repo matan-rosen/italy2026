@@ -177,14 +177,21 @@ export function euros(price: string): number {
 }
 export const money = (v: number) => `€${v.toFixed(2)}`;
 
-/** Rows that the day's drive goes through: booked, list or sugg, with coordinates, not reached on foot or by cable car. */
-export const isDrivingStop = (r: Row) =>
-  (r.status === 'booked' || r.status === 'list' || r.status === 'sugg') && hasCoords(r) && r.go_mode !== 'walk' && r.go_mode !== 'cable' && !isToll(r);
+/** Go modes that are not by car: on foot, by metro or by cable car. */
+export const notByCar = (mode: string) => mode === 'walk' || mode === 'metro' || mode === 'cable';
 
-/** The bed of the night before day n: the last bed row of the previous day that is on the route. */
+/** Rows that the day's drive goes through: booked, list or sugg, with coordinates, not reached on foot, by metro or by cable car. */
+export const isDrivingStop = (r: Row) =>
+  (r.status === 'booked' || r.status === 'list' || r.status === 'sugg') && hasCoords(r) && !notByCar(r.go_mode) && !isToll(r);
+
+/**
+ * Where the car spent the night before day n: the last bed row of the previous day that is on the route.
+ * When the bed is reached on foot (the car is in a car park), the day's last driving stop.
+ */
 export function prevBed(trip: Trip, n: number): Row | undefined {
   const prev = trip.days.find(d => d.n === n - 1);
-  return prev?.rows.filter(r => r.kind === 'bed' && isDrivingStop(r)).pop();
+  return prev?.rows.filter(r => r.kind === 'bed' && isDrivingStop(r)).pop()
+    ?? (prev?.rows.some(r => r.kind === 'bed') ? prev.rows.filter(isDrivingStop).pop() : undefined);
 }
 
 /** Points of the day's drive, in order: last night's bed, then the driving stops. Repeated points are merged. */

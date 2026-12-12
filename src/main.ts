@@ -223,7 +223,7 @@ function legPath(k: string) {
     const x = items[j];
     if (x.t === 'row' && x.row.status !== 'opt' && hasCoords(x.row)) {
       // Same spot: nothing to draw.
-      return x.row.lat === r.lat && x.row.lng === r.lng ? null : { walk: false, path: [pos(x.row), pos(r)] };
+      return x.row.lat === r.lat && x.row.lng === r.lng ? null : { walk: true, path: [pos(x.row), pos(r)] };
     }
   }
   return null;

@@ -278,7 +278,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     },
     day: () => day,
     setRoutes(plan, res) {
-      // The walks of every day, from the go lines reached on foot.
+      // The walks and metro rides of every day, from the go lines not by car.
       for (const ws of walks.values()) for (const w of ws) w.setMap(null);
       walks.clear();
       for (const key of new Set(plan.go.values())) {
@@ -288,6 +288,11 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
         const r = res.get(key);
         const w = new Polyline({ path: r?.path.length ? r.path : [pos(s.from), pos(s.to)], strokeOpacity: 0, clickable: false, zIndex: 2 });
         walks.set(n, [...(walks.get(n) ?? []), w]);
+      }
+      // Cable car rides: a straight dashed line between the stations.
+      for (const c of plan.cable) {
+        const w = new Polyline({ path: [pos(c.from), pos(c.to)], strokeOpacity: 0, clickable: false, zIndex: 2 });
+        walks.set(c.day, [...(walks.get(c.day) ?? []), w]);
       }
       styleLines();
       applyHidden();

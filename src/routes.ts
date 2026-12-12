@@ -6,7 +6,10 @@ export interface Seg {
   key: string;
   from: Row;
   to: Row;
+  /** on foot or by metro: drawn dashed, never part of the day's drive */
   walk: boolean;
+  /** by metro: routed as public transport */
+  transit?: boolean;
   /** planned departure, only when it is in the future (for traffic) */
   depart?: Date;
 }
@@ -29,9 +32,11 @@ export interface Plan {
   go: Map<string, string>;
   /** "from>to" place ids to the segment of the drive line */
   drive: Map<string, string>;
+  /** cable car rides: no route, a straight line from the station before */
+  cable: { day: number; from: Row; to: Row }[];
 }
 
-const segKey = (a: Row, b: Row, walk: boolean) => `${ll(a)}>${ll(b)}|${walk ? 'w' : 'd'}`;
+const segKey = (a: Row, b: Row, walk: boolean, transit = false) => `${ll(a)}>${ll(b)}|${transit ? 't' : walk ? 'w' : 'd'}`;
 
 /** "18 min", "1 h 33", "1 h" to minutes. */
 export { parseMins };
@@ -57,10 +62,10 @@ export function romeTime(date: string, time: string): Date | undefined {
 export function buildPlan(trip: Trip, items: Item[], now = new Date()): Plan {
   const segs = new Map<string, Seg>();
   const future = (d?: Date) => (d && d > now ? d : undefined);
-  const add = (from: Row, to: Row, walk: boolean, depart?: Date) => {
-    const key = segKey(from, to, walk);
+  const add = (from: Row, to: Row, walk: boolean, depart?: Date, transit = false) => {
+    const key = segKey(from, to, walk, transit);
     const s = segs.get(key);
-    if (!s) segs.set(key, { key, from, to, walk, depart: future(depart) });
+    if (!s) segs.set(key, { key, from, to, walk, transit, depart: future(depart) });
     else if (!s.depart) s.depart = future(depart);
     return key;
   };
@@ -71,6 +76,7 @@ export function buildPlan(trip: Trip, items: Item[], now = new Date()): Plan {
   };
 
   const go = new Map<string, string>(), drive = new Map<string, string>();
+  const cable: Plan['cable'] = [];
   let prev: Row | null = null;
   for (const it of items) {
     if (it.t === 'drive') {
@@ -78,8 +84,9 @@ export function buildPlan(trip: Trip, items: Item[], now = new Date()): Plan {
       drive.set(`${it.leg.from}>${it.leg.to}`, add(it.from, it.to, false, d && romeTime(d.date, it.leg.dep_time)));
     }
     // Cable car hops have no road route: the CSV time stays.
-    if (it.t === 'go' && !it.cable && prev && hasCoords(it.row) && ll(prev) !== ll(it.row)) {
-      go.set(it.row.id, add(prev, it.row, it.walk, arriveBy(it.row)));
+    if (it.t === 'go' && prev && hasCoords(it.row) && ll(prev) !== ll(it.row)) {
+      if (it.cable) cable.push({ day: it.day, from: prev, to: it.row });
+      else go.set(it.row.id, add(prev, it.row, it.walk || it.metro, arriveBy(it.row), it.metro));
     }
     if (it.t === 'row' && hasCoords(it.row) && it.row.status !== 'opt') prev = it.row;
   }
@@ -89,7 +96,7 @@ export function buildPlan(trip: Trip, items: Item[], now = new Date()): Plan {
     const pts = dayPoints(trip, d.n);
     days.set(d.n, pts.slice(1).map((to, i) => add(pts[i], to, false, arriveBy(to))));
   }
-  return { segs, days, go, drive };
+  return { segs, days, go, drive, cable };
 }
 
 /** Google's encoded polyline format. */
@@ -119,13 +126,16 @@ function readCache(): Cache {
   try { return JSON.parse(localStorage.getItem(CACHE) || '{}'); } catch { return {}; }
 }
 
-export async function compute(s: Pick<Seg, 'from' | 'to' | 'walk' | 'depart'>, key: string): Promise<RouteResult> {
+export async function compute(s: Pick<Seg, 'from' | 'to' | 'walk' | 'transit' | 'depart'>, key: string): Promise<RouteResult> {
   const body: Record<string, unknown> = {
     origin: { location: { latLng: { latitude: +s.from.lat, longitude: +s.from.lng } } },
     destination: { location: { latLng: { latitude: +s.to.lat, longitude: +s.to.lng } } },
-    travelMode: s.walk ? 'WALK' : 'DRIVE',
+    travelMode: s.transit ? 'TRANSIT' : s.walk ? 'WALK' : 'DRIVE',
   };
-  if (!s.walk) {
+  if (s.transit) {
+    body.transitPreferences = { allowedTravelModes: ['SUBWAY'] };
+    if (s.depart) body.departureTime = s.depart.toISOString();
+  } else if (!s.walk) {
     body.routingPreference = s.depart ? 'TRAFFIC_AWARE' : 'TRAFFIC_UNAWARE';
     if (s.depart) body.departureTime = s.depart.toISOString();
   }

@@ -33,6 +33,8 @@ export interface MapHandlers {
   bottomInset(): number;
   /** called when the map's day changes */
   onDay(n: number | null): void;
+  /** a tap on the map itself, not on a pin */
+  onMapClick(): void;
 }
 
 export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Promise<TripMap> {
@@ -108,7 +110,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
     for (const d of trip.days) {
       dayPaths.set(d.n, dayPoints(trip, d.n).map(pos));
       lines.set(d.n, new Polyline({
-        map, path: dayPaths.get(d.n), strokeColor: DAY_COLOURS[(d.n - 1) % DAY_COLOURS.length], strokeOpacity: 0.9, strokeWeight: 4, zIndex: 1,
+        map, path: dayPaths.get(d.n), strokeColor: DAY_COLOURS[(d.n - 1) % DAY_COLOURS.length], strokeOpacity: 0.9, strokeWeight: 4, zIndex: 1, clickable: false,
       }));
     }
   }
@@ -132,6 +134,7 @@ export async function initMap(el: HTMLElement, trip: Trip, h: MapHandlers): Prom
 
   const zoomClass = () => el.classList.toggle('zoomed', (map.getZoom() ?? 0) >= 12);
   map.addListener('zoom_changed', zoomClass);
+  map.addListener('click', () => h.onMapClick());
   zoomClass();
 
   let sel: string | null = null;

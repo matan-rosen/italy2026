@@ -305,12 +305,24 @@ function select(id: string | null, from: 'list' | 'map') {
   restoreHop();
   if (from === 'map') {
     showCard();
+    if (r) scrollToRow(r.id);
   } else {
     card.hidden = true;
     if (r) { shown = { t: 'row', id: r.id }; openDrawer(rowDetails(trip, r, live, bookings)); }
     if (isPhone()) sheet.snap(25);
   }
   map?.select(id, from === 'list');
+}
+
+/** Nothing selected: no row or travel line, no pin card, no hop on the map. Other drawers stay open. */
+function clearSelection() {
+  if (!sel && !legSel && card.hidden) return;
+  sel = null; legSel = null;
+  card.hidden = true;
+  if (shown?.t === 'row' || shown?.t === 'leg') closeDrawer();
+  draw();
+  map?.select(null, false);
+  map?.showHop(null, false);
 }
 
 function showCard() {
@@ -326,6 +338,19 @@ function showCard() {
     ${r.note || r.price ? `<p>${esc(r.note)}${r.note && r.price ? ' · ' : ''}${esc(r.price)}</p>` : ''}
     <div class="links">${gm ? `<a href="${esc(gm)}" target="_blank" rel="noopener">Google Maps</a>` : ''}${wazeBtn(r)}<button class="sec" type="button" data-show="${esc(r.id)}">Show in the plan</button></div>`;
   card.hidden = false;
+}
+
+/** Brings a row into the middle of the list without moving the sheet. */
+function scrollToRow(id: string) {
+  requestAnimationFrame(() => {
+    const el = listEl.querySelector<HTMLElement>(`.row[data-id="${CSS.escape(id)}"]`);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top - listEl.getBoundingClientRect().top;
+    // The phone sheet shows only its top part, so there the row goes just under the sticky day header.
+    const head = listEl.querySelector<HTMLElement>('.dh')?.offsetHeight ?? 0;
+    const want = isPhone() ? head + 8 : Math.max(head + 8, (listEl.clientHeight - el.offsetHeight) / 2);
+    listEl.scrollTo({ top: listEl.scrollTop + top - want });
+  });
 }
 
 function showInPlan(id: string) {
@@ -408,7 +433,7 @@ listEl.addEventListener('change', e => {
 
 card.addEventListener('click', e => {
   const t = e.target as HTMLElement;
-  if (t.closest('.x')) { sel = null; legSel = null; card.hidden = true; draw(); map?.select(null, false); map?.showHop(null, false); return; }
+  if (t.closest('.x')) { clearSelection(); return; }
   const s = t.closest<HTMLElement>('[data-show]');
   if (s) showInPlan(s.dataset.show!);
 });
@@ -506,6 +531,7 @@ async function startMap(todayN: number | null) {
       },
       bottomInset: inset,
       onDay: n => { whole.hidden = n === null; },
+      onMapClick: clearSelection,
     });
     msg.hidden = true;
     showNet();

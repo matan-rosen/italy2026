@@ -14,10 +14,10 @@ const items = buildItems(trip, '2026-12-05');
 
 describe('acceptance 1: counts', () => {
   it('has 7 day sections', () => expect(items.filter(i => i.t === 'day')).toHaveLength(7));
-  it('shows 79 rows and hides the 11 skipped', () => {
+  it('shows 79 rows and hides the 12 skipped', () => {
     const rows = items.filter(i => i.t === 'row');
     expect(rows).toHaveLength(79);
-    expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(11);
+    expect(trip.all.filter(r => r.status === 'skip')).toHaveLength(12);
     expect(rows.some(i => i.t === 'row' && i.row.status === 'skip')).toBe(false);
   });
   it('has 19 drive lines, one per leg', () => {
@@ -25,10 +25,10 @@ describe('acceptance 1: counts', () => {
     expect(drives).toHaveLength(19);
     expect(new Set(drives.map(i => i.t === 'drive' && `${i.leg.from}>${i.leg.to}`)).size).toBe(19);
   });
-  it('row ids are unique and the next free id is r97', () => {
+  it('row ids are unique and the next free id is r98', () => {
     const ids = trip.all.map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(97);
+    expect(Math.max(...ids.map(i => +i.slice(1))) + 1).toBe(98);
   });
 });
 

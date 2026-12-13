@@ -42,7 +42,7 @@ NOTES.md goes into a public repo: no confirmation codes, PINs, seat numbers or t
 - Castel Toblino (Sat 19): where to park. Google lists no car park within 600 m, so look on arrival.
 - Casa Depero (Sun 20): the price of a Casa Depero only ticket. The joint Mart, Casa Depero and Civica Trento ticket is €15.
 - Parcheggio Municipio, Rovereto (Sun 20): the price.
-- Active Living Residence, Arco (Sun 20): a parking space, and where to park if they have none.
+- Active Living Residence, Arco (Sun 20): the residence has a garage (their message of 9 Dec). Ask them to keep a space for about 16:45.
 - Gruberhof (Sat 19): breakfast time, since you leave about 8:20.
 - Fontanèl farm dairy, Fiavè (Sun 20, optional): Sunday hours. Google gives 10:00-17:30, other listings give none.
 - Di Gusto in Gusto, Riva (Sat 19, optional): the 2026 hours. Last year 10:30-21:00.
@@ -95,6 +95,7 @@ The CSV files in `data/` are the master copy. These copies were kept in sync by 
 - 12 Dec: Night 6 is booked at c-hotels Rubens, on the west side outside Area C. After Prada the car goes in the Gambara car park until Tuesday. The evening is on foot and by metro: the M1 to the Duomo and the Galleria, then dinner at Trattoria La Pesa near the hotel. The app gets a metro go mode, routed by Google as public transport and drawn dashed like walks, and cable car rides are drawn dashed too.
 - 12 Dec: Sat 19 at Soprabolzano now has a car park row in the morning (r96) and an upper station row (r95) for the ride back up, then 6 min on foot to the car. Car park rows use a parking kind with a P pin. Each place's car park from places.csv is a pin you can tap; its line in the list opens the card instead of Google Maps. Days open one at a time. Travel lines have white edges and run side by side where a road is used both ways. The details show photos from Google Maps.
 - 12 Dec: the map has one menu button at its top right: search, Map, Satellite or Terrain, my location, traffic, Google places, tilt and rotate, Street View, and on desktop zoom buttons and a scale bar.
+- 13 Dec: Sat 19 from Soprabolzano takes the A22 from Bolzano Nord to Trento Nord (Google, 54 km), so that toll is on the day, about €4 to check at the booth (Bolzano Sud to Trento Nord is €3.90 in 2026). The Bolzano Sud to Verona Nord toll is dropped, since no day drives it. On Tue 22 both go to the Wizz Air desk at MXP T1 first: non-EU passports need a document check before security.
 
 ## 4. Drive times
 

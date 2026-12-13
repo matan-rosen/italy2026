@@ -36,15 +36,16 @@ describe('tolls', () => {
     const d7 = seq(7);
     expect(d7.slice(d7.indexOf('mil>mxp'), d7.indexOf('mil>mxp') + 2)).toEqual(['mil>mxp', 'toll:r81']);
   });
-  it('add up per day and for the trip, with the one not on a day listed', () => {
+  it('add up per day and for the trip, without the dropped one', () => {
     const days = Object.fromEntries(items.flatMap(i => (i.t === 'day' ? [[i.n, +i.toll.toFixed(2)]] : [])));
-    expect(days).toEqual({ 1: 0, 2: 5.7, 3: 0, 4: 0, 5: 0, 6: 11.9, 7: 1.9 });
+    expect(days).toEqual({ 1: 0, 2: 5.7, 3: 0, 4: 4, 5: 0, 6: 11.9, 7: 1.9 });
     const html = renderList(items, new Set([2]), null);
     expect(html).toContain('€5.70 tolls');
     expect(html).toContain('data-id="r78"');
     const info = tollInfoHtml(trip, notes);
-    expect(info).toContain('€29.80 for the trip');
-    expect(info).toContain('Bolzano Sud, exit Verona Nord, A22 <span class="mute">(not on a day yet)</span>');
+    expect(info).toContain('€23.50 for the trip');
+    expect(info).not.toContain('Bolzano Sud, exit Verona Nord');
+    expect(info).not.toContain('not on a day yet');
     expect(info).toContain('A36 price to check');
     expect(info).toContain('yellow Telepass sign');
     expect(info).toContain('16 Dec 23:00 to 22 Dec 11:00');

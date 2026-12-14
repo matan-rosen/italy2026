@@ -26,10 +26,39 @@ function tripData(): Plugin {
   };
 }
 
+/**
+ * Put the stylesheet inside index.html. A page that loads is then always styled: a failed or
+ * stale request for a separate CSS file left the live page bare.
+ */
+function inlineCss(): Plugin {
+  return {
+    name: 'inline-css',
+    apply: 'build',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const bundle = ctx.bundle;
+        if (!bundle) return html;
+        for (const [name, chunk] of Object.entries(bundle)) {
+          if (chunk.type !== 'asset' || !name.endsWith('.css')) continue;
+          const link = new RegExp(`<link rel="stylesheet"[^>]*href="[^"]*/${name.replace(/[.]/g, '\\.')}"[^>]*>`);
+          if (!link.test(html)) continue;
+          const css = String(chunk.source).replace(/<\/style/gi, '<\\/style');
+          html = html.replace(link, () => `<style>${css}</style>`);
+          delete bundle[name];
+        }
+        return html;
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: '/italy2026/',
   plugins: [
     tripData(),
+    inlineCss(),
     VitePWA({
       // A new deploy takes over on the next load, with no prompt.
       registerType: 'autoUpdate',

@@ -12,18 +12,56 @@ c11,Before the flight,"Phone holder for the car, car charger, power bank",
 c12,Before the flight,"Warm layers, gloves, hats, shoes with grip",The steps at Tret and the earth pyramids path may be icy.
 c13,Before the flight,Swimsuits for Terme Merano,
 c14,Before the flight,Some euro coins and notes,"For parking meters, tolls and small market stalls."
+c50,Before the flight,"Book a table at Trattoria La Pesa, Milan, Mon 21 at 21:30",Phone 02 3651 4525.
+c51,Before the flight,Be at Ben Gurion by 16:00 on Wed 16,The flight leaves at 18:55. Book the taxi or the airport parking.
+c52,Before the flight,Weigh both checked bags at home,26 kg each. Leave room for cheese and wine on the way back.
+c53,Before the flight,Cabin bags: the small free bag fits under the seat,"Wizz Air: 40 x 30 x 20 cm. Liquids in 100 ml bottles, in one clear bag."
+c54,Before the flight,Photos of both passports and the licence on both phones,
+c55,Before the flight,"Travel insurance with medical cover, policy on both phones",
+c56,Before the flight,"Cards work abroad, and pay in euros when asked","When a card machine or ATM offers shekels, choose euros: it costs less."
+c57,Before the flight,"Phone chargers and cables, one set each",
+c58,Before the flight,A USB cable for the car screen,"For Android Auto or CarPlay, and to charge on the road."
+c59,Before the flight,A plug adapter,Two-pin round plugs fit as they are. Israeli three-pin plugs need one.
+c60,Before the flight,"Headphones, and playlists and podcasts downloaded for the drives",
+c61,Before the flight,"Medicines you take, painkillers, plasters, pills for car sickness",The mountain roads have many bends.
+c62,Before the flight,"Toothbrushes, toothpaste, deodorant, shampoo, razor",
+c63,Before the flight,Lip balm and hand cream,The cold air is dry.
+c64,Before the flight,Sunglasses and sunscreen,The sun on snow is strong in the mountains.
+c65,Before the flight,"Glasses or contact lenses, with spares",
+c66,Before the flight,"Thermal underwear and warm socks, a pair a day",
+c67,Before the flight,A waterproof jacket and a small umbrella,
+c68,Before the flight,A second pair of shoes,In case one pair gets wet.
+c69,Before the flight,Flip-flops for Terme Merano,
+c70,Before the flight,"Pyjamas, underwear and clothes for 7 days",
+c71,Before the flight,A small backpack for the day walks,
+c72,Before the flight,An empty water bottle,Fill it after security.
+c73,Before the flight,Snacks for the flight,
+c74,Before the flight,Zip bags and a cool bag for cheese to bring home,
+c75,Before the flight,Plastic bags for wet shoes and laundry,
+c76,Before the flight,At home: empty the fridge and take out the rubbish,
+c77,Before the flight,"At home: water the plants, close the windows, switch off the water heater",
+c78,Before the flight,"Keys, wallet and phone before locking the door",
 c20,After landing,Turn on roaming or the eSIM,
 c21,After landing,"At the car: photograph it all round, wheels and windscreen included",
 c22,After landing,Check the winter tyres or the chains in the boot,
 c23,After landing,Check the vest and the warning triangle are in the car,
 c24,After landing,"Note the fuel type, the fuel level and the return rule",
 c25,After landing,Set up the phone holder and start the route to Mozzate,"The A36 Pedemontana has no toll booths: pay online within 15 days, see Driving in Italy."
+c79,After landing,Tell the family you landed,
+c80,After landing,"Before driving off: set the seats and mirrors, find the lights and the wipers",
+c81,After landing,Connect a phone to the car and start the music,
+c82,After landing,Water and a snack for the drive,
 c30,Every day,Open this app online before leaving,So the offline copy and the drive times are fresh.
 c31,Every day,"Check the roads and the weather for today's drive","Passo del Tonale on Thu 17, Passo Palade on Fri 18."
 c32,Every day,Fill up before the mountain roads,
 c33,Every day,"Charge both phones and the power bank overnight",
 c34,Every day,Check opening hours for today's stops,The details of each row show them.
 c35,Every day,Park outside the ZTL before walking into an old town,
+c83,Every day,"Passports, licence, cards and phones before leaving the room",
+c84,Every day,A last look round the room,"Chargers by the bed, the safe, the bathroom."
+c85,Every day,Water and a snack in the car,
+c86,Every day,Photograph where you parked and the parking ticket,
+c87,Every day,Keep the toll and fuel receipts,
 c40,Driving in Italy,"ZTL: a white sign with a red circle at the entry to old towns","Cameras fine every entry, and the bill arrives months later through the rental company. When the sign says Attivo, do not drive in."
 c41,Driving in Italy,"Parking lines: white free, blue paid, yellow reserved","On blue lines pay at the meter or in an app and leave the ticket on the dashboard. White lines may need a parking disc for a time limit."
 c42,Driving in Italy,"Tolls: take a ticket at the entry, pay at the exit","Use the lanes marked Carte or with a cash sign. Never the yellow Telepass lane."
@@ -34,4 +72,9 @@ c46,Driving in Italy,"Speed limits: 130 on motorways, 110 in rain, 90 on other r
 c47,Driving in Italy,Put on the vest before getting out on a road outside town,The warning triangle goes behind the car.
 c48,Driving in Italy,Milan Area C costs €7.50 a day to enter,The hotel and the Gambara car park are outside it.
 c49,Driving in Italy,Fuel: Fai da te is self service and cheaper than Servito,
-c50,Before the flight,"Book a table at Trattoria La Pesa, Milan, Mon 21 at 21:30",Phone 02 3651 4525.
+c88,Driving in Italy,"Fuel names: Gasolio is diesel, Benzina is petrol",Check the car before the first fill-up.
+c89,Driving in Italy,Roundabouts: give way to cars already on them,
+c90,Driving in Italy,No turning right on a red light,
+c91,Driving in Italy,Phone hands-free only,Holding the phone brings a big fine.
+c92,Driving in Italy,Alcohol limit 0.5 g/l,Zero for drivers with a licence under 3 years old.
+c93,Driving in Italy,"Fit the chains once in a car park, before you need them",

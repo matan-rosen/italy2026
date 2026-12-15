@@ -21,7 +21,7 @@ describe('checklists', () => {
   });
   it('no em dashes in the copy', () => expect(read('checklists')).not.toMatch(/—/));
   it('counts and draws ticks', () => {
-    const ticks = new Set(['c01', 'c02']);
+    const ticks = new Set(['c06', 'c07']);
     const before = groupChecks(checks).get('Before the flight')!;
     expect(tickCount(before, ticks)).toBe(`2 of ${before.length}`);
     const html = checklistsHtml(checks, ticks);
